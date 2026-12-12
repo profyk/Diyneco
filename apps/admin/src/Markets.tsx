@@ -1,6 +1,6 @@
 "use client";
 
-import { type components, formatDate, ok } from "@diyneco/api-client";
+import { type components, formatDate, formatMoney, ok, parseAmount } from "@diyneco/api-client";
 import {
   Badge,
   Button,
@@ -192,6 +192,7 @@ function MarketDetail({ code }: { code: string }) {
           ))}
         </ul>
       </Card>
+      <ChargesCard code={code} currency={m.currency} />
       {moving ? <StatusDialog code={code} to={moving} onClose={() => setMoving(null)} /> : null}
     </div>
   );
@@ -325,5 +326,146 @@ function RequirementButton({ code }: { code: string }) {
         </Dialog>
       ) : null}
     </>
+  );
+}
+
+
+type ChargeKind = components["schemas"]["ChargeIn"]["kind"];
+const CHARGE_KINDS: Record<ChargeKind, string> = {
+  percent: "% of accommodation (excl. VAT)",
+  per_night: "Per room per night",
+  per_person_night: "Per person per night",
+  per_stay: "Per stay",
+};
+
+/** Levies and accommodation taxes (D103). Drafts never reach a quote; confirmed ones are ended, never deleted. */
+function ChargesCard({ code, currency }: { code: string; currency: string }) {
+  const { api } = useSession();
+  const path = { params: { path: { code } } };
+  const charges = useQuery({ queryKey: ["charges", code], queryFn: () => ok(api.GET("/api/v1/admin/markets/{code}/charges", path)) });
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ code: "", name: "", kind: "percent" as ChargeKind, value: "", vat: false, collected_for: "", starts_on: "", region: "" });
+  const [problem, setProblem] = useState<string | null>(null);
+  const add = useAction(
+    () => {
+      const percent = f.kind === "percent";
+      const minor = percent ? null : parseAmount(f.value, currency);
+      return ok(
+        api.POST("/api/v1/admin/markets/{code}/charges", {
+          ...path,
+          body: {
+            code: f.code.trim(),
+            name: f.name.trim(),
+            kind: f.kind,
+            rate_bp: percent ? Math.round(Number(f.value) * 100) : null,
+            amount: minor != null ? { amount_minor: minor, currency } : null,
+            region_code: f.region.trim() || null,
+            vat_applies: f.vat,
+            collected_for: f.collected_for.trim() || null,
+            starts_on: f.starts_on,
+          },
+        }),
+      );
+    },
+    { success: "Charge added as a draft. Confirm it to apply it to prices.", onDone: () => setOpen(false) },
+  );
+  const confirm = useAction(
+    (id: string) => ok(api.POST("/api/v1/admin/markets/{code}/charges/{charge_id}/confirm", { params: { path: { code, charge_id: id } } })),
+    { success: "Charge confirmed: new quotes include it." },
+  );
+  const remove = useAction(
+    (id: string) => ok(api.DELETE("/api/v1/admin/markets/{code}/charges/{charge_id}", { params: { path: { code, charge_id: id } } })),
+    { success: "Charge removed or ended." },
+  );
+  const rows = charges.data?.data ?? [];
+  return (
+    <Card>
+      <CardHeader
+        title="Levies and accommodation taxes"
+        description={`Added to every stay in this country. Fixed amounts are in ${currency}; drafts are never charged.`}
+        actions={<Button onClick={() => setOpen(true)}>Add charge</Button>}
+      />
+      <ErrorNotice error={charges.error ?? confirm.error ?? remove.error} className="mx-5 mt-3" />
+      <ul className="divide-y divide-line text-sm">
+        {rows.length === 0 ? <li className="px-5 py-4 text-muted">No charges.</li> : null}
+        {rows.map((c) => (
+          <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
+            <div>
+              <span className="font-medium">{c.name}</span>{" "}
+              <span className="tabular-nums">{c.rate_bp != null ? `${c.rate_bp / 100}%` : c.amount ? formatMoney(c.amount) : ""}</span>{" "}
+              {c.draft ? <Badge tone="warn">Draft</Badge> : <Badge tone="good">Applied</Badge>}
+              <div className="text-xs text-muted">
+                {CHARGE_KINDS[c.kind as ChargeKind] ?? c.kind} · from {c.starts_on}
+                {c.ends_on ? ` to ${c.ends_on}` : ""}
+                {c.region_code ? ` · region ${c.region_code}` : ""}
+                {c.collected_for ? ` · for ${c.collected_for}` : ""}
+                {c.vat_applies ? " · VAT added" : ""}
+              </div>
+            </div>
+            <div className="flex gap-1">
+              {c.draft ? (
+                <Button size="sm" onClick={() => confirm.mutate(c.id)}>
+                  Confirm
+                </Button>
+              ) : null}
+              {!c.ends_on ? (
+                <Button size="sm" variant="ghost" onClick={() => remove.mutate(c.id)}>
+                  {c.draft ? "Delete" : "End"}
+                </Button>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {open ? (
+        <Dialog open title="Add a levy or tax" onClose={() => setOpen(false)}>
+          <form
+            className="grid gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (f.kind !== "percent" && parseAmount(f.value, currency) == null) {
+                setProblem(`Enter the amount in ${currency}.`);
+                return;
+              }
+              setProblem(null);
+              add.mutate(undefined);
+            }}
+          >
+            <Field label="Code" hint="Lower case, e.g. zw_tourism_levy">
+              {(p) => <Input {...p} required pattern="[a-z0-9_]{2,40}" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} />}
+            </Field>
+            <Field label="Name shown to guests">{(p) => <Input {...p} required maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />}</Field>
+            <Field label="How it is charged">
+              {(p) => (
+                <Select {...p} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as ChargeKind })}>
+                  {Object.entries(CHARGE_KINDS).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            <Field label={f.kind === "percent" ? "Rate in %" : `Amount (${currency})`}>
+              {(p) => <Input {...p} required inputMode="decimal" value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} />}
+            </Field>
+            <Field label="Applies from">{(p) => <Input {...p} type="date" required value={f.starts_on} onChange={(e) => setF({ ...f, starts_on: e.target.value })} />}</Field>
+            <Field label="Region code (optional)" hint="Only properties in this province or state">
+              {(p) => <Input {...p} maxLength={10} value={f.region} onChange={(e) => setF({ ...f, region: e.target.value })} />}
+            </Field>
+            <Field label="Collected for (optional)">{(p) => <Input {...p} maxLength={120} value={f.collected_for} onChange={(e) => setF({ ...f, collected_for: e.target.value })} />}</Field>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={f.vat} onChange={(e) => setF({ ...f, vat: e.target.checked })} />
+              VAT is added to this charge
+            </label>
+            {problem ? <p className="text-sm text-crit">{problem}</p> : null}
+            <ErrorNotice error={add.error} />
+            <Button type="submit" disabled={add.isPending}>
+              Add as draft
+            </Button>
+          </form>
+        </Dialog>
+      ) : null}
+    </Card>
   );
 }

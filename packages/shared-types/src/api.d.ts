@@ -736,6 +736,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/markets/{code}/charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Charges */
+        get: operations["list_charges_api_v1_admin_markets__code__charges_get"];
+        put?: never;
+        /**
+         * Add Charge
+         * @description Adds a levy or accommodation tax as a draft; it applies to quotes once confirmed.
+         */
+        post: operations["add_charge_api_v1_admin_markets__code__charges_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/markets/{code}/charges/{charge_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Charge */
+        delete: operations["remove_charge_api_v1_admin_markets__code__charges__charge_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/markets/{code}/charges/{charge_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Charge */
+        post: operations["confirm_charge_api_v1_admin_markets__code__charges__charge_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/markets/{code}/checks/{item}": {
         parameters: {
             query?: never;
@@ -2082,6 +2137,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Availability
+         * @description Per room type and night: rooms, booked, out of order, free, closed, the night's rate and
+         *     restrictions. At most 93 days.
+         */
+        get: operations["availability_api_v1_availability_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/billing-profiles": {
         parameters: {
             query?: never;
@@ -2973,6 +3049,44 @@ export interface paths {
          */
         post: operations["add_property_api_v1_hotels_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Blocks */
+        get: operations["blocks_api_v1_inventory_blocks_get"];
+        put?: never;
+        /**
+         * Add Block
+         * @description Close a room type (or the whole property) or take one room out of order for some nights.
+         */
+        post: operations["add_block_api_v1_inventory_blocks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/blocks/{block_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Block */
+        delete: operations["remove_block_api_v1_inventory_blocks__block_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4079,6 +4193,65 @@ export interface paths {
          */
         post: operations["group_sandbox_api_v1_portfolio_payments__group_id__sandbox_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pricing/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Quote
+         * @description What a stay would cost and whether it can be booked, from the server's own rules.
+         */
+        post: operations["quote_api_v1_pricing_quote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rates/periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Periods */
+        get: operations["periods_api_v1_rates_periods_get"];
+        put?: never;
+        /**
+         * Add Period
+         * @description A period that sets or adjusts a rate needs step-up, like any rate change.
+         */
+        post: operations["add_period_api_v1_rates_periods_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rates/periods/{period_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit Period */
+        put: operations["edit_period_api_v1_rates_periods__period_id__put"];
+        post?: never;
+        /** Remove Period */
+        delete: operations["remove_period_api_v1_rates_periods__period_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6536,6 +6709,68 @@ export interface components {
             /** Trials */
             trials: number;
         };
+        /** BlockIn */
+        BlockIn: {
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "closure" | "maintenance";
+            /** Reason */
+            reason?: string | null;
+            /** Room Id */
+            room_id?: string | null;
+            /** Room Type Id */
+            room_type_id?: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+        };
+        /** BlockList */
+        BlockList: {
+            /** Data */
+            data: components["schemas"]["BlockOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** BlockOut */
+        BlockOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Reason */
+            reason: string | null;
+            /** Room Id */
+            room_id: string | null;
+            /** Room Type Id */
+            room_type_id: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+        };
         /** Breakdown */
         Breakdown: {
             /** Activated */
@@ -6630,6 +6865,64 @@ export interface components {
             trading_name: string | null;
             /** Version */
             version: number;
+        };
+        /** CalendarNight */
+        CalendarNight: {
+            /** Available */
+            available: number;
+            /** Blocked */
+            blocked: number;
+            /** Booked */
+            booked: number;
+            /** Closed */
+            closed: boolean;
+            /** Closed To Arrival */
+            closed_to_arrival: boolean;
+            /** Closed To Departure */
+            closed_to_departure: boolean;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Min Stay */
+            min_stay: number | null;
+            /** Period */
+            period: string | null;
+            rate: components["schemas"]["Money"];
+            /** Rooms */
+            rooms: number;
+        };
+        /** CalendarOut */
+        CalendarOut: {
+            /** Currency */
+            currency: string;
+            /**
+             * From
+             * Format: date
+             */
+            from: string;
+            /** Room Types */
+            room_types: components["schemas"]["CalendarRoomType"][];
+            /**
+             * To
+             * Format: date
+             */
+            to: string;
+        };
+        /** CalendarRoomType */
+        CalendarRoomType: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Listed */
+            listed: boolean;
+            /** Name */
+            name: string;
+            /** Nights */
+            nights: components["schemas"]["CalendarNight"][];
         };
         /** CallToAction */
         CallToAction: {
@@ -6857,6 +7150,71 @@ export interface components {
             name: string;
             /** Vat Rate Bp */
             vat_rate_bp: number | null;
+        };
+        /** ChargeIn */
+        ChargeIn: {
+            amount?: components["schemas"]["Money"] | null;
+            /** Code */
+            code: string;
+            /** Collected For */
+            collected_for?: string | null;
+            /** Ends On */
+            ends_on?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "percent" | "per_night" | "per_person_night" | "per_stay";
+            /** Name */
+            name: string;
+            /** Rate Bp */
+            rate_bp?: number | null;
+            /** Region Code */
+            region_code?: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Vat Applies */
+            vat_applies?: boolean | null;
+        };
+        /** ChargeList */
+        ChargeList: {
+            /** Data */
+            data: components["schemas"]["ChargeOut"][];
+        };
+        /** ChargeOut */
+        ChargeOut: {
+            amount: components["schemas"]["Money"] | null;
+            /** Code */
+            code: string;
+            /** Collected For */
+            collected_for: string | null;
+            /** Draft */
+            draft: boolean;
+            /** Ends On */
+            ends_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Rate Bp */
+            rate_bp: number | null;
+            /** Region Code */
+            region_code: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Vat Applies */
+            vat_applies: boolean;
         };
         /** ChargeRequest */
         ChargeRequest: {
@@ -10726,6 +11084,84 @@ export interface components {
             plan_name: string;
             price: components["schemas"]["SignedMoney"];
         };
+        /** PeriodIn */
+        PeriodIn: {
+            /** Adjust Bp */
+            adjust_bp?: number | null;
+            /** Closed To Arrival */
+            closed_to_arrival?: boolean | null;
+            /** Closed To Departure */
+            closed_to_departure?: boolean | null;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Max Stay */
+            max_stay?: number | null;
+            /** Min Stay */
+            min_stay?: number | null;
+            /** Name */
+            name: string;
+            /** Priority */
+            priority?: number | null;
+            rate?: components["schemas"]["Money"] | null;
+            /** Room Type Id */
+            room_type_id?: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Weekdays */
+            weekdays?: number | null;
+        };
+        /** PeriodList */
+        PeriodList: {
+            /** Data */
+            data: components["schemas"]["PeriodOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** PeriodOut */
+        PeriodOut: {
+            /** Adjust Bp */
+            adjust_bp: number | null;
+            /** Closed To Arrival */
+            closed_to_arrival: boolean;
+            /** Closed To Departure */
+            closed_to_departure: boolean;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Max Stay */
+            max_stay: number | null;
+            /** Min Stay */
+            min_stay: number | null;
+            /** Name */
+            name: string;
+            /** Priority */
+            priority: number;
+            rate: components["schemas"]["Money"] | null;
+            /** Room Type Id */
+            room_type_id: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Version */
+            version: number;
+            /** Weekdays */
+            weekdays: number;
+        };
         /** PermissionList */
         PermissionList: {
             /** Data */
@@ -11440,6 +11876,38 @@ export interface components {
             total: components["schemas"]["Money"];
             vat_included: components["schemas"]["Money"];
         };
+        /** QuoteCharge */
+        QuoteCharge: {
+            amount: components["schemas"]["Money"];
+            /** Code */
+            code: string;
+            /** Collected For */
+            collected_for: string | null;
+            /** Name */
+            name: string;
+        };
+        /** QuoteIn */
+        QuoteIn: {
+            /** Adults */
+            adults: number;
+            /**
+             * Arrival
+             * Format: date
+             */
+            arrival: string;
+            /** Children */
+            children?: number | null;
+            /**
+             * Departure
+             * Format: date
+             */
+            departure: string;
+            /**
+             * Room Type Id
+             * Format: uuid
+             */
+            room_type_id: string;
+        };
         /** QuoteModifier */
         QuoteModifier: {
             /** Group */
@@ -11452,6 +11920,19 @@ export interface components {
             /** Name */
             name: string;
             price_delta: components["schemas"]["Money"];
+        };
+        /** QuoteNight */
+        QuoteNight: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            extra_guests: components["schemas"]["Money"];
+            /** Period */
+            period: string | null;
+            rate: components["schemas"]["Money"];
+            total: components["schemas"]["Money"];
         };
         /** QuoteOut */
         QuoteOut: {
@@ -11503,6 +11984,23 @@ export interface components {
             total_minor: number;
             /** Trial Days */
             trial_days: number;
+        };
+        /** QuoteProblem */
+        QuoteProblem: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+        };
+        /** QuoteRoomType */
+        QuoteRoomType: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
         };
         /** ReadinessItem */
         ReadinessItem: {
@@ -12092,6 +12590,8 @@ export interface components {
         RoomTypeCreate: {
             /** Amenities */
             amenities?: string[];
+            /** Base Occupancy */
+            base_occupancy?: number | null;
             base_rate: components["schemas"]["Money"];
             /** Beds */
             beds?: components["schemas"]["Bed"][] | null;
@@ -12102,6 +12602,8 @@ export interface components {
             capacity: number;
             /** Description */
             description?: string | null;
+            extra_adult?: components["schemas"]["Money"] | null;
+            extra_child?: components["schemas"]["Money"] | null;
             /** Listed */
             listed?: boolean | null;
             /** Max Adults */
@@ -12124,6 +12626,11 @@ export interface components {
         RoomTypeOut: {
             /** Amenities */
             amenities: string[];
+            /**
+             * Base Occupancy
+             * @default 2
+             */
+            base_occupancy: number;
             base_rate: components["schemas"]["Money"];
             /** Beds */
             beds?: components["schemas"]["Bed"][];
@@ -12136,6 +12643,8 @@ export interface components {
             created_at: string;
             /** Description */
             description?: string | null;
+            extra_adult?: components["schemas"]["Money"] | null;
+            extra_child?: components["schemas"]["Money"] | null;
             /**
              * Id
              * Format: uuid
@@ -12171,6 +12680,8 @@ export interface components {
         RoomTypePatch: {
             /** Amenities */
             amenities?: string[] | null;
+            /** Base Occupancy */
+            base_occupancy?: number | null;
             base_rate?: components["schemas"]["Money"] | null;
             /** Beds */
             beds?: components["schemas"]["Bed"][] | null;
@@ -12178,6 +12689,8 @@ export interface components {
             capacity?: number | null;
             /** Description */
             description?: string | null;
+            extra_adult?: components["schemas"]["Money"] | null;
+            extra_child?: components["schemas"]["Money"] | null;
             /** Listed */
             listed?: boolean | null;
             /** Max Adults */
@@ -12856,6 +13369,25 @@ export interface components {
             traveller_name: string | null;
             /** Version */
             version: number;
+        };
+        /** StayQuoteOut */
+        StayQuoteOut: {
+            accommodation: components["schemas"]["Money"];
+            /** Available */
+            available: number;
+            /** Bookable */
+            bookable: boolean;
+            /** Charges */
+            charges: components["schemas"]["QuoteCharge"][];
+            /** Engine */
+            engine: string;
+            /** Nights */
+            nights: components["schemas"]["QuoteNight"][];
+            /** Problems */
+            problems: components["schemas"]["QuoteProblem"][];
+            room_type: components["schemas"]["QuoteRoomType"];
+            total: components["schemas"]["Money"];
+            vat: components["schemas"]["Money"];
         };
         /** StepItem */
         StepItem: {
@@ -15464,6 +15996,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarketOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_charges_api_v1_admin_markets__code__charges_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChargeList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_charge_api_v1_admin_markets__code__charges_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChargeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChargeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_charge_api_v1_admin_markets__code__charges__charge_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                charge_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_charge_api_v1_admin_markets__code__charges__charge_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                charge_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChargeOut"];
                 };
             };
             /** @description Validation Error */
@@ -18192,6 +18852,38 @@ export interface operations {
             };
         };
     };
+    availability_api_v1_availability_get: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     search_profiles_api_v1_billing_profiles_get: {
         parameters: {
             query?: {
@@ -19835,6 +20527,100 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AddPropertyOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    blocks_api_v1_inventory_blocks_get: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_block_api_v1_inventory_blocks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_block_api_v1_inventory_blocks__block_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -22134,6 +22920,156 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["GroupPaymentOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quote_api_v1_pricing_quote_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StayQuoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    periods_api_v1_rates_periods_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodList"];
+                };
+            };
+        };
+    };
+    add_period_api_v1_rates_periods_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_period_api_v1_rates_periods__period_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_period_api_v1_rates_periods__period_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -1,5 +1,29 @@
 # Progress
 
+## 2026-12-13: E2 rates, availability and pricing engine (D103)
+
+### Done
+
+- Pricing engine `app/billing/stay_pricing.py` (pure, integer minor units, 9 unit tests):
+  seasons and weekday periods with priorities, extra guests, VAT inclusive/on top/unregistered,
+  country levies and taxes, restrictions (min/max stay, closed to arrival/departure).
+- Migration 0041: `rate_periods`, `inventory_blocks` (closures, rooms out of order),
+  room-type extra-guest pricing, control-plane `country_charges` (ZW 2 % levy as a draft).
+- API: `/availability`, `/rates/periods`, `/inventory/blocks`, `/pricing/quote`,
+  `/admin/markets/{code}/charges`; 4 API tests (stays, blocks and closures in availability,
+  step-up for prices, tenant isolation, charges only once confirmed).
+- Merchant app: Front office > Rates & availability (14-night grid, close/out-of-order dialog,
+  rate periods, price-a-stay); room type editor gains guests in the rate and extra-guest
+  charges. Admin > Markets gains levies and taxes.
+- Found and fixed by the tests: a minimum-stay rule hid the season's rate on the same night.
+
+### Next
+
+- E3: traveller accounts and the marketplace app (search over the projection with live
+  availability and quotes, property pages, SEO, languages).
+- E4: booking engine (holds, row lock per room type, bookings become stays, policies, pay at
+  property).
+
 ## 2026-12-12: Ecosystem brief, slice E1: marketplace listings and property verification (D99, D100)
 
 ### Done

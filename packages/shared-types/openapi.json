@@ -3381,6 +3381,174 @@
         "title": "BillingSummary",
         "type": "object"
       },
+      "BlockIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "closure",
+              "maintenance"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "room_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Id"
+          },
+          "room_type_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Type Id"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "starts_on",
+          "ends_on"
+        ],
+        "title": "BlockIn",
+        "type": "object"
+      },
+      "BlockList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/BlockOut"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "BlockList",
+        "type": "object"
+      },
+      "BlockOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "room_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Id"
+          },
+          "room_type_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Type Id"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "room_type_id",
+          "room_id",
+          "starts_on",
+          "ends_on",
+          "reason",
+          "created_at"
+        ],
+        "title": "BlockOut",
+        "type": "object"
+      },
       "Breakdown": {
         "properties": {
           "activated": {
@@ -3787,6 +3955,148 @@
           "version"
         ],
         "title": "BusinessOut",
+        "type": "object"
+      },
+      "CalendarNight": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "blocked": {
+            "title": "Blocked",
+            "type": "integer"
+          },
+          "booked": {
+            "title": "Booked",
+            "type": "integer"
+          },
+          "closed": {
+            "title": "Closed",
+            "type": "boolean"
+          },
+          "closed_to_arrival": {
+            "title": "Closed To Arrival",
+            "type": "boolean"
+          },
+          "closed_to_departure": {
+            "title": "Closed To Departure",
+            "type": "boolean"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "min_stay": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Stay"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          },
+          "rate": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "rooms": {
+            "title": "Rooms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "rooms",
+          "booked",
+          "blocked",
+          "available",
+          "closed",
+          "rate",
+          "period",
+          "min_stay",
+          "closed_to_arrival",
+          "closed_to_departure"
+        ],
+        "title": "CalendarNight",
+        "type": "object"
+      },
+      "CalendarOut": {
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "from": {
+            "format": "date",
+            "title": "From",
+            "type": "string"
+          },
+          "room_types": {
+            "items": {
+              "$ref": "#/components/schemas/CalendarRoomType"
+            },
+            "title": "Room Types",
+            "type": "array"
+          },
+          "to": {
+            "format": "date",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "currency",
+          "room_types"
+        ],
+        "title": "CalendarOut",
+        "type": "object"
+      },
+      "CalendarRoomType": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "listed": {
+            "title": "Listed",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "nights": {
+            "items": {
+              "$ref": "#/components/schemas/CalendarNight"
+            },
+            "title": "Nights",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "listed",
+          "nights"
+        ],
+        "title": "CalendarRoomType",
         "type": "object"
       },
       "CallToAction": {
@@ -4541,6 +4851,237 @@
           "vat_rate_bp"
         ],
         "title": "ChargeCategoryOut",
+        "type": "object"
+      },
+      "ChargeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "code": {
+            "pattern": "^[a-z0-9_]{2,40}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "collected_for": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collected For"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "kind": {
+            "enum": [
+              "percent",
+              "per_night",
+              "per_person_night",
+              "per_stay"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "rate_bp": {
+            "anyOf": [
+              {
+                "maximum": 5000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Bp"
+          },
+          "region_code": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Code"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "vat_applies": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vat Applies"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "kind",
+          "starts_on"
+        ],
+        "title": "ChargeIn",
+        "type": "object"
+      },
+      "ChargeList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ChargeOut"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ChargeList",
+        "type": "object"
+      },
+      "ChargeOut": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "collected_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collected For"
+          },
+          "draft": {
+            "title": "Draft",
+            "type": "boolean"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rate_bp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Bp"
+          },
+          "region_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Code"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "vat_applies": {
+            "title": "Vat Applies",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "kind",
+          "rate_bp",
+          "amount",
+          "region_code",
+          "vat_applies",
+          "collected_for",
+          "starts_on",
+          "ends_on",
+          "draft"
+        ],
+        "title": "ChargeOut",
         "type": "object"
       },
       "ChargeRequest": {
@@ -16394,6 +16935,286 @@
         "title": "PendingChange",
         "type": "object"
       },
+      "PeriodIn": {
+        "additionalProperties": false,
+        "properties": {
+          "adjust_bp": {
+            "anyOf": [
+              {
+                "maximum": 50000.0,
+                "minimum": -9000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjust Bp"
+          },
+          "closed_to_arrival": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed To Arrival"
+          },
+          "closed_to_departure": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed To Departure"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "max_stay": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Stay"
+          },
+          "min_stay": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Stay"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "room_type_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Type Id"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "weekdays": {
+            "anyOf": [
+              {
+                "maximum": 127.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekdays"
+          }
+        },
+        "required": [
+          "name",
+          "starts_on",
+          "ends_on"
+        ],
+        "title": "PeriodIn",
+        "type": "object"
+      },
+      "PeriodList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PeriodOut"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "PeriodList",
+        "type": "object"
+      },
+      "PeriodOut": {
+        "properties": {
+          "adjust_bp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjust Bp"
+          },
+          "closed_to_arrival": {
+            "title": "Closed To Arrival",
+            "type": "boolean"
+          },
+          "closed_to_departure": {
+            "title": "Closed To Departure",
+            "type": "boolean"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "max_stay": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Stay"
+          },
+          "min_stay": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Stay"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "integer"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "room_type_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Type Id"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "weekdays": {
+            "title": "Weekdays",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "room_type_id",
+          "name",
+          "starts_on",
+          "ends_on",
+          "weekdays",
+          "rate",
+          "adjust_bp",
+          "priority",
+          "min_stay",
+          "max_stay",
+          "closed_to_arrival",
+          "closed_to_departure",
+          "version"
+        ],
+        "title": "PeriodOut",
+        "type": "object"
+      },
       "PermissionList": {
         "properties": {
           "data": {
@@ -18686,6 +19507,87 @@
         "title": "Quote",
         "type": "object"
       },
+      "QuoteCharge": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "collected_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collected For"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "amount",
+          "collected_for"
+        ],
+        "title": "QuoteCharge",
+        "type": "object"
+      },
+      "QuoteIn": {
+        "additionalProperties": false,
+        "properties": {
+          "adults": {
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Adults",
+            "type": "integer"
+          },
+          "arrival": {
+            "format": "date",
+            "title": "Arrival",
+            "type": "string"
+          },
+          "children": {
+            "anyOf": [
+              {
+                "maximum": 20.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Children"
+          },
+          "departure": {
+            "format": "date",
+            "title": "Departure",
+            "type": "string"
+          },
+          "room_type_id": {
+            "format": "uuid",
+            "title": "Room Type Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "room_type_id",
+          "arrival",
+          "departure",
+          "adults"
+        ],
+        "title": "QuoteIn",
+        "type": "object"
+      },
       "QuoteModifier": {
         "properties": {
           "group": {
@@ -18712,6 +19614,44 @@
           "price_delta"
         ],
         "title": "QuoteModifier",
+        "type": "object"
+      },
+      "QuoteNight": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "extra_guests": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          },
+          "rate": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "date",
+          "rate",
+          "extra_guests",
+          "total",
+          "period"
+        ],
+        "title": "QuoteNight",
         "type": "object"
       },
       "QuoteOut": {
@@ -18841,6 +19781,43 @@
           "trial_days"
         ],
         "title": "QuoteOut",
+        "type": "object"
+      },
+      "QuoteProblem": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "QuoteProblem",
+        "type": "object"
+      },
+      "QuoteRoomType": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "QuoteRoomType",
         "type": "object"
       },
       "ReadinessItem": {
@@ -20623,6 +21600,19 @@
             "title": "Amenities",
             "type": "array"
           },
+          "base_occupancy": {
+            "anyOf": [
+              {
+                "maximum": 20.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Occupancy"
+          },
           "base_rate": {
             "$ref": "#/components/schemas/Money"
           },
@@ -20660,6 +21650,26 @@
               }
             ],
             "title": "Description"
+          },
+          "extra_adult": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "extra_child": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "listed": {
             "anyOf": [
@@ -20761,6 +21771,11 @@
             "title": "Amenities",
             "type": "array"
           },
+          "base_occupancy": {
+            "default": 2,
+            "title": "Base Occupancy",
+            "type": "integer"
+          },
           "base_rate": {
             "$ref": "#/components/schemas/Money"
           },
@@ -20790,6 +21805,26 @@
               }
             ],
             "title": "Description"
+          },
+          "extra_adult": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "extra_child": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "id": {
             "format": "uuid",
@@ -20880,6 +21915,19 @@
             ],
             "title": "Amenities"
           },
+          "base_occupancy": {
+            "anyOf": [
+              {
+                "maximum": 20.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Occupancy"
+          },
           "base_rate": {
             "anyOf": [
               {
@@ -20930,6 +21978,26 @@
               }
             ],
             "title": "Description"
+          },
+          "extra_adult": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "extra_child": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "listed": {
             "anyOf": [
@@ -23190,6 +24258,69 @@
           "version"
         ],
         "title": "StayOut",
+        "type": "object"
+      },
+      "StayQuoteOut": {
+        "properties": {
+          "accommodation": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "bookable": {
+            "title": "Bookable",
+            "type": "boolean"
+          },
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteCharge"
+            },
+            "title": "Charges",
+            "type": "array"
+          },
+          "engine": {
+            "title": "Engine",
+            "type": "string"
+          },
+          "nights": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteNight"
+            },
+            "title": "Nights",
+            "type": "array"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteProblem"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "room_type": {
+            "$ref": "#/components/schemas/QuoteRoomType"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "vat": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "room_type",
+          "bookable",
+          "available",
+          "problems",
+          "nights",
+          "accommodation",
+          "charges",
+          "vat",
+          "total",
+          "engine"
+        ],
+        "title": "StayQuoteOut",
         "type": "object"
       },
       "StepItem": {
@@ -28878,6 +30009,200 @@
         ]
       }
     },
+    "/api/v1/admin/markets/{code}/charges": {
+      "get": {
+        "operationId": "list_charges_api_v1_admin_markets__code__charges_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Z]{2}$",
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargeList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Charges",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "description": "Adds a levy or accommodation tax as a draft; it applies to quotes once confirmed.",
+        "operationId": "add_charge_api_v1_admin_markets__code__charges_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Z]{2}$",
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Charge",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/markets/{code}/charges/{charge_id}": {
+      "delete": {
+        "operationId": "remove_charge_api_v1_admin_markets__code__charges__charge_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Z]{2}$",
+              "title": "Code",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "charge_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Charge Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Charge",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/markets/{code}/charges/{charge_id}/confirm": {
+      "post": {
+        "operationId": "confirm_charge_api_v1_admin_markets__code__charges__charge_id__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Z]{2}$",
+              "title": "Code",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "charge_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Charge Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Charge",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/markets/{code}/checks/{item}": {
       "put": {
         "operationId": "put_market_check_api_v1_admin_markets__code__checks__item__put",
@@ -32908,6 +34233,60 @@
         ]
       }
     },
+    "/api/v1/availability": {
+      "get": {
+        "description": "Per room type and night: rooms, booked, out of order, free, closed, the night's rate and\nrestrictions. At most 93 days.",
+        "operationId": "availability_api_v1_availability_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Availability",
+        "tags": [
+          "inventory"
+        ]
+      }
+    },
     "/api/v1/billing-profiles": {
       "get": {
         "operationId": "search_profiles_api_v1_billing_profiles_get",
@@ -35189,6 +36568,135 @@
         "summary": "Add Property",
         "tags": [
           "properties"
+        ]
+      }
+    },
+    "/api/v1/inventory/blocks": {
+      "get": {
+        "operationId": "blocks_api_v1_inventory_blocks_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Blocks",
+        "tags": [
+          "inventory"
+        ]
+      },
+      "post": {
+        "description": "Close a room type (or the whole property) or take one room out of order for some nights.",
+        "operationId": "add_block_api_v1_inventory_blocks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Block",
+        "tags": [
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/inventory/blocks/{block_id}": {
+      "delete": {
+        "operationId": "remove_block_api_v1_inventory_blocks__block_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "block_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Block Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Block",
+        "tags": [
+          "inventory"
         ]
       }
     },
@@ -38521,6 +40029,196 @@
         "summary": "Group Sandbox",
         "tags": [
           "properties"
+        ]
+      }
+    },
+    "/api/v1/pricing/quote": {
+      "post": {
+        "description": "What a stay would cost and whether it can be booked, from the server's own rules.",
+        "operationId": "quote_api_v1_pricing_quote_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StayQuoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Quote",
+        "tags": [
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/rates/periods": {
+      "get": {
+        "operationId": "periods_api_v1_rates_periods_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Periods",
+        "tags": [
+          "inventory"
+        ]
+      },
+      "post": {
+        "description": "A period that sets or adjusts a rate needs step-up, like any rate change.",
+        "operationId": "add_period_api_v1_rates_periods_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeriodIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Period",
+        "tags": [
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/rates/periods/{period_id}": {
+      "delete": {
+        "operationId": "remove_period_api_v1_rates_periods__period_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "period_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Period Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Period",
+        "tags": [
+          "inventory"
+        ]
+      },
+      "put": {
+        "operationId": "edit_period_api_v1_rates_periods__period_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "period_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Period Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeriodIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Period",
+        "tags": [
+          "inventory"
         ]
       }
     },

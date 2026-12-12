@@ -52,6 +52,9 @@ def room_type_payload(rt: RoomType, room_count: int) -> dict[str, Any]:
         "beds": list(rt.beds),
         "size_m2": rt.size_m2,
         "listed": rt.listed,
+        "base_occupancy": rt.base_occupancy,
+        "extra_adult": money(rt.extra_adult_minor, rt.currency),
+        "extra_child": money(rt.extra_child_minor, rt.currency),
         "room_count": room_count,
         "version": rt.version,
         "created_at": rt.created_at,
@@ -130,6 +133,9 @@ def room_type_audit(rt: RoomType) -> dict[str, Any]:
         "beds": list(rt.beds),
         "size_m2": rt.size_m2,
         "listed": rt.listed,
+        "base_occupancy": rt.base_occupancy,
+        "extra_adult_minor": rt.extra_adult_minor,
+        "extra_child_minor": rt.extra_child_minor,
     }
 
 
@@ -176,15 +182,35 @@ async def create_room_type(uow: UnitOfWork, ctx: TenantContext, body: dict[str, 
             "capacity": body.get("capacity", 2),
             "amenities": _clean_amenities(body.get("amenities") or []),
             **_marketplace_values(body, body.get("capacity", 2)),
+            **_pricing_values(body, currency),
         }
     )
     await write_audit(uow.session, ctx, "room_type.create", "room_type", rt.id, new_value=room_type_audit(rt))
     return room_type_payload(rt, 0)
 
 
+def _pricing_values(body: dict[str, Any], currency: str) -> dict[str, Any]:
+    """Guests included in the rate and the nightly charge for each extra adult or child (D103)."""
+    values: dict[str, Any] = {}
+    if body.get("base_occupancy") is not None:
+        values["base_occupancy"] = body["base_occupancy"]
+    for key in ("extra_adult", "extra_child"):
+        if body.get(key) is not None:
+            values[f"{key}_minor"] = _check_money(key, body[key], currency)
+    return values
+
+
 def rate_changes(changes: dict[str, Any], current: RoomType) -> bool:
-    rate = changes.get("base_rate")
-    return rate is not None and int(rate["amount_minor"]) != current.base_rate_minor
+    """A change to anything a guest pays needs step-up, like the base rate."""
+    for key, column in (
+        ("base_rate", "base_rate_minor"),
+        ("extra_adult", "extra_adult_minor"),
+        ("extra_child", "extra_child_minor"),
+    ):
+        value = changes.get(key)
+        if value is not None and int(value["amount_minor"]) != getattr(current, column):
+            return True
+    return False
 
 
 async def patch_room_type(
@@ -216,6 +242,7 @@ async def patch_room_type(
     if "amenities" in changes:
         values["amenities"] = _clean_amenities(changes["amenities"])
     values.update(_marketplace_values(changes, values.get("capacity", current.capacity)))
+    values.update(_pricing_values(changes, current.currency))
     if "capacity" in values and "max_adults" not in values and (current.max_adults or 0) > values["capacity"]:
         values["max_adults"] = values["capacity"]
     before = room_type_audit(current)

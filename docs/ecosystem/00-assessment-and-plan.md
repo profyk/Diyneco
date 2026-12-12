@@ -189,9 +189,9 @@ published properties: without E1 it would have nothing true to show.
 | 1 Audit and architecture | This document | Done 2026-12-12 |
 | 2 Database and shared foundations | Each slice adds its own migration (0039 for E1) | In progress |
 | 4 Property registration and verification | E1 | **Backend done 2026-12-12** (migration 0039, `/listing`, `/admin/verification`, 8 tests); merchant and admin screens next |
-| 5 Property management portal | E1 screens, E2 calendar, E8 KPIs | Next |
+| 5 Property management portal | E1 screens, E2 calendar, E8 KPIs | E1 screens and **E2 rates & availability done 2026-12-13** (D103); KPIs in E8 |
 | 3 Customer marketplace | E3 | Planned |
-| 6 Booking engine and inventory | E2, E4 | Planned |
+| 6 Booking engine and inventory | E2, E4 | E2 done (availability, rates, pricing engine); E4 next |
 | 7 Payments, commissions, settlements | E5, E6 | Planned; needs decision 5.1 |
 | 8 Guest services integration | E4 (bookings become stays) | Mostly built already (D93, D98); per-property activation to add |
 | 9 Central administration | E1 desk, then support tickets, finance views | Planned |

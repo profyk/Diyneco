@@ -49,7 +49,7 @@ Admin panel: Growth > Markets. Verification submissions are refused where the ma
 closed, and the public projection holds only properties in listing or live markets (the
 marketplace app will show only live ones).
 
-### 3.2 Country rules for pricing (E2)
+### 3.2 Country rules for pricing (E2, built: D103)
 
 `country_charges` (control plane): per country and optionally region, effective-dated charges
 added to accommodation, e.g. Zimbabwe's 2 % tourism levy on the gross charge excluding taxes,

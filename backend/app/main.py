@@ -20,6 +20,7 @@ from app.api.v1 import (
     guest,
     health,
     hotel,
+    inventory,
     kitchen,
     legal,
     listing,
@@ -145,6 +146,7 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
         platform_staff.public_router,
         listing.router,
         listing.admin_router,
+        inventory.router,
     ):
         api.include_router(router)
     if isinstance(app_state.storage, LocalStorage):

@@ -405,7 +405,16 @@ function EditTypeDialog({
   type,
   onClose,
 }: {
-  type: { id: string; name: string; base_rate: { amount_minor: number; currency: string }; capacity: number; version: number };
+  type: {
+    id: string;
+    name: string;
+    base_rate: { amount_minor: number; currency: string };
+    capacity: number;
+    version: number;
+    base_occupancy?: number;
+    extra_adult?: { amount_minor: number; currency: string } | null;
+    extra_child?: { amount_minor: number; currency: string } | null;
+  };
   onClose: () => void;
 }) {
   const { api } = useSession();
@@ -413,13 +422,25 @@ function EditTypeDialog({
   const [name, setName] = useState(type.name);
   const [rate, setRate] = useState(toAmountInput(type.base_rate));
   const [capacity, setCapacity] = useState(String(type.capacity));
+  const [included, setIncluded] = useState(String(type.base_occupancy ?? 2));
+  const [extraAdult, setExtraAdult] = useState(type.extra_adult ? toAmountInput(type.extra_adult) : "0");
+  const [extraChild, setExtraChild] = useState(type.extra_child ? toAmountInput(type.extra_child) : "0");
   const minor = parseAmount(rate, currency);
+  const adultMinor = parseAmount(extraAdult || "0", currency);
+  const childMinor = parseAmount(extraChild || "0", currency);
   const save = useAction(
     () =>
       ok(
         api.PATCH("/api/v1/room-types/{room_type_id}", {
           params: { path: { room_type_id: type.id }, header: { "If-Match": `"${type.version}"` } as never },
-          body: { name: name.trim(), base_rate: { amount_minor: minor ?? 0, currency }, capacity: Number(capacity) },
+          body: {
+            name: name.trim(),
+            base_rate: { amount_minor: minor ?? 0, currency },
+            capacity: Number(capacity),
+            base_occupancy: Number(included),
+            extra_adult: { amount_minor: adultMinor ?? 0, currency },
+            extra_child: { amount_minor: childMinor ?? 0, currency },
+          },
         }),
       ),
     { success: "Room type saved. New stays use the new rate.", onDone: onClose },
@@ -431,7 +452,9 @@ function EditTypeDialog({
       title={`Edit ${type.name}`}
       description="Rate changes apply to stays booked from now on; existing stays keep their rate."
       footer={
-        <Button disabled={!name.trim() || minor === null || Number(capacity) < 1} loading={save.isPending} onClick={() => save.mutate(undefined)}>
+        <Button
+          disabled={!name.trim() || minor === null || adultMinor === null || childMinor === null || Number(capacity) < 1}
+          loading={save.isPending} onClick={() => save.mutate(undefined)}>
           Save
         </Button>
       }
@@ -444,6 +467,15 @@ function EditTypeDialog({
           {(p) => <Input {...p} inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} />}
         </Field>
         <Field label="Sleeps">{(p) => <Input {...p} type="number" min={1} value={capacity} onChange={(e) => setCapacity(e.target.value)} />}</Field>
+        <Field label="Guests in the rate" hint="Guests above this pay the extra charges">
+          {(p) => <Input {...p} type="number" min={1} max={Number(capacity) || 20} value={included} onChange={(e) => setIncluded(e.target.value)} />}
+        </Field>
+        <Field label={`Extra adult a night (${currencySymbol(currency)})`}>
+          {(p) => <Input {...p} inputMode="decimal" value={extraAdult} onChange={(e) => setExtraAdult(e.target.value)} />}
+        </Field>
+        <Field label={`Extra child a night (${currencySymbol(currency)})`}>
+          {(p) => <Input {...p} inputMode="decimal" value={extraChild} onChange={(e) => setExtraChild(e.target.value)} />}
+        </Field>
       </div>
       {save.error ? <ErrorNotice error={save.error} className="mt-4" /> : null}
     </Dialog>

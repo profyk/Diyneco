@@ -47,6 +47,9 @@ class RoomTypeCreate(StrictModel):
     beds: Beds | None = None
     size_m2: SizeM2 | None = None
     listed: bool | None = None
+    base_occupancy: Guests | None = None
+    extra_adult: Money | None = None
+    extra_child: Money | None = None
 
 
 class RoomTypePatch(StrictModel):
@@ -60,6 +63,9 @@ class RoomTypePatch(StrictModel):
     beds: Beds | None = None
     size_m2: SizeM2 | None = None
     listed: bool | None = None
+    base_occupancy: Guests | None = None
+    extra_adult: Money | None = None
+    extra_child: Money | None = None
 
 
 class RoomTypeOut(BaseModel):
@@ -74,6 +80,9 @@ class RoomTypeOut(BaseModel):
     beds: list[Bed] = Field(default_factory=list)
     size_m2: int | None = None
     listed: bool = False
+    base_occupancy: int = 2
+    extra_adult: Money | None = None
+    extra_child: Money | None = None
     room_count: int
     version: int
     created_at: datetime

@@ -36,6 +36,7 @@ const NAV: { title?: string; items: Entry[] }[] = [
     items: [
       { href: "/stays", label: "Stays & check-in", icon: "calendar", perm: "stays.read" },
       { href: "/rack", label: "Room rack", icon: "grid", perm: "stays.read" },
+      { href: "/calendar", label: "Rates & availability", icon: "calendar", perm: "rooms.read" },
       { href: "/housekeeping", label: "Housekeeping", icon: "sparkle", perm: "rooms.read" },
       { href: "/rooms", label: "Rooms", icon: "door", perm: "rooms.read" },
       { href: "/guests", label: "Guests", icon: "user", perm: "guests.read" },

@@ -6,10 +6,11 @@ from __future__ import annotations
 import uuid
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 
 from app.api.deps import Principal, StepUp, Uow, require_permission
 from app.schemas.countries import AdminCountryList, AdminCountryOut, CountryCode, CountryPut
+from app.schemas.inventory import ChargeIn, ChargeList, ChargeOut
 from app.schemas.listings import (
     MarketCheckIn,
     MarketItem,
@@ -122,3 +123,44 @@ async def confirm_requirements(
 ) -> dict[str, Any]:
     """Marks the country's document list as reviewed (no longer a draft)."""
     return await markets.confirm_requirements(uow, principal.platform_actor(request), code)
+
+
+# --- Country charges (D103) -------------------------------------------------------------------
+
+
+@router.get("/markets/{code}/charges", response_model=ChargeList)
+async def list_charges(code: CountryCode, uow: Uow, principal: CountriesManage) -> dict[str, Any]:
+    return {"data": await markets.list_charges(uow, code)}
+
+
+@router.post("/markets/{code}/charges", status_code=201, response_model=ChargeOut)
+async def add_charge(
+    code: CountryCode, body: ChargeIn, request: Request, uow: Uow, principal: CountriesManage, _s: StepUp
+) -> dict[str, Any]:
+    """Adds a levy or accommodation tax as a draft; it applies to quotes once confirmed."""
+    return await markets.add_charge(uow, principal.platform_actor(request), code, body.model_dump())
+
+
+@router.post("/markets/{code}/charges/{charge_id}/confirm", response_model=ChargeOut)
+async def confirm_charge(
+    code: CountryCode,
+    charge_id: uuid.UUID,
+    request: Request,
+    uow: Uow,
+    principal: CountriesManage,
+    _s: StepUp,
+) -> dict[str, Any]:
+    return await markets.confirm_charge(uow, principal.platform_actor(request), code, charge_id)
+
+
+@router.delete("/markets/{code}/charges/{charge_id}", status_code=204)
+async def remove_charge(
+    code: CountryCode,
+    charge_id: uuid.UUID,
+    request: Request,
+    uow: Uow,
+    principal: CountriesManage,
+    _s: StepUp,
+) -> Response:
+    await markets.remove_charge(uow, principal.platform_actor(request), code, charge_id)
+    return Response(status_code=204)

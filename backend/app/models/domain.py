@@ -53,6 +53,10 @@ class RoomType(Base):
     beds: Mapped[list[Any]] = mapped_column(JSONB, server_default=text("'[]'"))
     size_m2: Mapped[int | None] = mapped_column(SmallInteger)
     listed: Mapped[bool] = mapped_column(server_default=text("false"))
+    # Pricing (D103)
+    base_occupancy: Mapped[int] = mapped_column(SmallInteger, server_default=text("2"))
+    extra_adult_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
+    extra_child_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
 
 
 class Room(Base):

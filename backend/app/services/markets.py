@@ -25,6 +25,7 @@ from app.core.countries import COUNTRIES
 from app.core.errors import AppError
 from app.db.session import UnitOfWork
 from app.models.listings import Market, MarketCheck, VerificationRequirement
+from app.models.rates import CountryChargeRow
 from app.models.tenancy import User
 
 CHECK_ITEMS: dict[str, str] = {
@@ -341,3 +342,138 @@ async def confirm_requirements(uow: UnitOfWork, actor: dict[str, Any], country: 
         new_value={"country": country, "count": len(reqs)},
     )
     return await detail(uow, country)
+
+
+# --- Country charges (D103): levies and accommodation taxes per country ---------------------
+
+
+def charge_payload(r: CountryChargeRow) -> dict[str, Any]:
+    return {
+        "id": r.id,
+        "code": r.code,
+        "name": r.name,
+        "kind": r.kind,
+        "rate_bp": r.rate_bp,
+        "amount": {"amount_minor": r.amount_minor, "currency": r.currency} if r.amount_minor else None,
+        "region_code": r.region_code,
+        "vat_applies": r.vat_applies,
+        "collected_for": r.collected_for,
+        "starts_on": r.starts_on,
+        "ends_on": r.ends_on,
+        "draft": r.draft,
+    }
+
+
+async def list_charges(uow: UnitOfWork, country: str) -> list[dict[str, Any]]:
+    if country not in COUNTRIES:
+        raise _not_found()
+    rows = (
+        await uow.session.execute(
+            select(CountryChargeRow)
+            .where(CountryChargeRow.country == country)
+            .order_by(CountryChargeRow.starts_on, CountryChargeRow.code)
+        )
+    ).scalars()
+    return [charge_payload(r) for r in rows]
+
+
+async def add_charge(
+    uow: UnitOfWork, actor: dict[str, Any], country: str, body: dict[str, Any]
+) -> dict[str, Any]:
+    """New charges start as drafts: the pricing engine applies a charge only once confirmed."""
+    c = COUNTRIES.get(country)
+    if c is None:
+        raise _not_found()
+    percent = body["kind"] == "percent"
+    if percent and body.get("rate_bp") is None:
+        raise AppError("VALIDATION_FAILED", "A percentage charge needs its rate.")
+    if not percent and body.get("amount") is None:
+        raise AppError("VALIDATION_FAILED", "A fixed charge needs its amount.")
+    amount = None if percent else body["amount"]
+    if body.get("ends_on") and body["ends_on"] < body["starts_on"]:
+        raise AppError("VALIDATION_FAILED", "The end date must not be before the start date.")
+    row = (
+        await uow.session.execute(
+            insert(CountryChargeRow)
+            .values(
+                country=country,
+                region_code=body.get("region_code"),
+                code=body["code"],
+                name=body["name"],
+                kind=body["kind"],
+                rate_bp=body.get("rate_bp") if percent else None,
+                amount_minor=int(amount["amount_minor"]) if amount else None,
+                currency=amount["currency"] if amount else None,
+                vat_applies=bool(body.get("vat_applies")),
+                collected_for=body.get("collected_for"),
+                starts_on=body["starts_on"],
+                ends_on=body.get("ends_on"),
+                created_by=actor["actor_id"],
+            )
+            .returning(CountryChargeRow)
+        )
+    ).scalar_one()
+    await write_platform_audit(
+        uow.session,
+        **actor,
+        action="platform.charge_add",
+        entity_type="country_charge",
+        entity_id=row.id,
+        new_value={"country": country, "code": row.code, "kind": row.kind, "rate_bp": row.rate_bp},
+    )
+    return charge_payload(row)
+
+
+async def confirm_charge(
+    uow: UnitOfWork, actor: dict[str, Any], country: str, charge_id: uuid.UUID
+) -> dict[str, Any]:
+    row = (
+        await uow.session.execute(
+            update(CountryChargeRow)
+            .where(CountryChargeRow.id == charge_id, CountryChargeRow.country == country)
+            .values(draft=False)
+            .returning(CountryChargeRow)
+        )
+    ).scalar_one_or_none()
+    if row is None:
+        raise AppError("NOT_FOUND")
+    await write_platform_audit(
+        uow.session,
+        **actor,
+        action="platform.charge_confirm",
+        entity_type="country_charge",
+        entity_id=row.id,
+        new_value={"country": country, "code": row.code},
+    )
+    return charge_payload(row)
+
+
+async def remove_charge(uow: UnitOfWork, actor: dict[str, Any], country: str, charge_id: uuid.UUID) -> None:
+    """Drafts are deleted; a confirmed charge is ended instead (its history explains old prices)."""
+    s = uow.session
+    row = (
+        await s.execute(
+            select(CountryChargeRow).where(
+                CountryChargeRow.id == charge_id, CountryChargeRow.country == country
+            )
+        )
+    ).scalar_one_or_none()
+    if row is None:
+        raise AppError("NOT_FOUND")
+    if row.draft:
+        await s.execute(delete(CountryChargeRow).where(CountryChargeRow.id == charge_id))
+    else:
+        today = datetime.now(UTC).date()
+        await s.execute(
+            update(CountryChargeRow)
+            .where(CountryChargeRow.id == charge_id)
+            .values(ends_on=max(row.starts_on, today))
+        )
+    await write_platform_audit(
+        s,
+        **actor,
+        action="platform.charge_remove",
+        entity_type="country_charge",
+        entity_id=charge_id,
+        new_value={"country": country, "code": row.code, "ended": not row.draft},
+    )
