@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     # The public website (D83). Publishing asks it to refresh the changed pages at once when
     # both are set; otherwise pages refresh within its cache time (5 minutes).
     website_url: str | None = None
+    marketplace_url: str | None = None  # the traveller marketplace (links in emails, D109)
     website_revalidate_secret: str | None = None
     log_level: str = "info"
 

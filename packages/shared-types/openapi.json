@@ -56,6 +56,81 @@
         "title": "AcceptedResponse",
         "type": "object"
       },
+      "AccommodationKpis": {
+        "properties": {
+          "adr": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "available_room_nights": {
+            "title": "Available Room Nights",
+            "type": "integer"
+          },
+          "bookings": {
+            "title": "Bookings",
+            "type": "integer"
+          },
+          "cancellation_pct": {
+            "title": "Cancellation Pct",
+            "type": "number"
+          },
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/ChannelRow"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "from": {
+            "format": "date",
+            "title": "From",
+            "type": "string"
+          },
+          "occupancy_pct": {
+            "title": "Occupancy Pct",
+            "type": "number"
+          },
+          "occupied_room_nights": {
+            "title": "Occupied Room Nights",
+            "type": "integer"
+          },
+          "revenue": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "revpar": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "rooms": {
+            "title": "Rooms",
+            "type": "integer"
+          },
+          "to": {
+            "format": "date",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "currency",
+          "rooms",
+          "available_room_nights",
+          "occupied_room_nights",
+          "occupancy_pct",
+          "revenue",
+          "adr",
+          "revpar",
+          "bookings",
+          "cancellation_pct",
+          "channels"
+        ],
+        "title": "AccommodationKpis",
+        "type": "object"
+      },
       "ActivityEvent": {
         "properties": {
           "created_at": {
@@ -4683,6 +4758,22 @@
         "title": "CancelIn",
         "type": "object"
       },
+      "CardList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PropertyCard"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "CardList",
+        "type": "object"
+      },
       "CartLine": {
         "additionalProperties": false,
         "properties": {
@@ -5319,6 +5410,33 @@
           "moved_items"
         ],
         "title": "CategoryRouted",
+        "type": "object"
+      },
+      "ChannelRow": {
+        "properties": {
+          "bookings": {
+            "title": "Bookings",
+            "type": "integer"
+          },
+          "cancelled": {
+            "title": "Cancelled",
+            "type": "integer"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "channel",
+          "bookings",
+          "cancelled",
+          "value"
+        ],
+        "title": "ChannelRow",
         "type": "object"
       },
       "ChargeCategoryList": {
@@ -6849,6 +6967,51 @@
         "title": "Cta",
         "type": "object"
       },
+      "CurrencyFacts": {
+        "properties": {
+          "bookings": {
+            "title": "Bookings",
+            "type": "integer"
+          },
+          "cancelled": {
+            "title": "Cancelled",
+            "type": "integer"
+          },
+          "cash_held_by_diyneco": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "commission_earned": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "gross_booking_value": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "no_shows": {
+            "title": "No Shows",
+            "type": "integer"
+          },
+          "stays_completed": {
+            "title": "Stays Completed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "bookings",
+          "cancelled",
+          "no_shows",
+          "gross_booking_value",
+          "commission_earned",
+          "stays_completed",
+          "cash_held_by_diyneco"
+        ],
+        "title": "CurrencyFacts",
+        "type": "object"
+      },
       "CurrencyList": {
         "properties": {
           "data": {
@@ -6980,6 +7143,16 @@
             "title": "Name",
             "type": "string"
           },
+          "notify_reminders": {
+            "default": true,
+            "title": "Notify Reminders",
+            "type": "boolean"
+          },
+          "notify_review_requests": {
+            "default": true,
+            "title": "Notify Review Requests",
+            "type": "boolean"
+          },
           "phone": {
             "anyOf": [
               {
@@ -7055,6 +7228,28 @@
               }
             ],
             "title": "Name"
+          },
+          "notify_reminders": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notify Reminders"
+          },
+          "notify_review_requests": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notify Review Requests"
           },
           "phone": {
             "anyOf": [
@@ -9060,6 +9255,119 @@
         "title": "FeedbackCreate",
         "type": "object"
       },
+      "FeedbackIn": {
+        "additionalProperties": false,
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "rating": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Rating",
+            "type": "integer"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "enum": [
+                  "general",
+                  "search",
+                  "booking",
+                  "account",
+                  "property_app",
+                  "verification",
+                  "support"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          }
+        },
+        "required": [
+          "rating"
+        ],
+        "title": "FeedbackIn",
+        "type": "object"
+      },
+      "FeedbackItem": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "rating": {
+            "title": "Rating",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "rating",
+          "topic",
+          "comment",
+          "page",
+          "at"
+        ],
+        "title": "FeedbackItem",
+        "type": "object"
+      },
       "FeedbackList": {
         "properties": {
           "data": {
@@ -9208,6 +9516,58 @@
           "recent"
         ],
         "title": "FeedbackReport",
+        "type": "object"
+      },
+      "FeedbackSource": {
+        "properties": {
+          "average": {
+            "title": "Average",
+            "type": "number"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "average",
+          "count"
+        ],
+        "title": "FeedbackSource",
+        "type": "object"
+      },
+      "FeedbackSummary": {
+        "properties": {
+          "by_source": {
+            "items": {
+              "$ref": "#/components/schemas/FeedbackSource"
+            },
+            "title": "By Source",
+            "type": "array"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "latest": {
+            "items": {
+              "$ref": "#/components/schemas/FeedbackItem"
+            },
+            "title": "Latest",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days",
+          "by_source",
+          "latest"
+        ],
+        "title": "FeedbackSummary",
         "type": "object"
       },
       "FlagChange": {
@@ -15585,6 +15945,44 @@
         "title": "MarketplaceBookingIn",
         "type": "object"
       },
+      "MarketplaceMetrics": {
+        "properties": {
+          "by_currency": {
+            "items": {
+              "$ref": "#/components/schemas/CurrencyFacts"
+            },
+            "title": "By Currency",
+            "type": "array"
+          },
+          "customers": {
+            "title": "Customers",
+            "type": "integer"
+          },
+          "from": {
+            "format": "date",
+            "title": "From",
+            "type": "string"
+          },
+          "live_properties": {
+            "title": "Live Properties",
+            "type": "integer"
+          },
+          "to": {
+            "format": "date",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "live_properties",
+          "customers",
+          "by_currency"
+        ],
+        "title": "MarketplaceMetrics",
+        "type": "object"
+      },
       "MeHotel": {
         "properties": {
           "code": {
@@ -15892,6 +16290,33 @@
         "title": "MenuImportReport",
         "type": "object"
       },
+      "MessageIn": {
+        "additionalProperties": false,
+        "properties": {
+          "internal": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Internal"
+          },
+          "message": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "MessageIn",
+        "type": "object"
+      },
       "Metrics": {
         "properties": {
           "active_hotels": {
@@ -16142,6 +16567,36 @@
           "action"
         ],
         "title": "ModerateIn",
+        "type": "object"
+      },
+      "ModerationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "hide",
+              "restore"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "ModerationIn",
         "type": "object"
       },
       "ModifierGroupCreate": {
@@ -16815,6 +17270,68 @@
           "status"
         ],
         "title": "OpenOrder",
+        "type": "object"
+      },
+      "OpenReport": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "hotel_id": {
+            "format": "uuid",
+            "title": "Hotel Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          },
+          "reporter_kind": {
+            "title": "Reporter Kind",
+            "type": "string"
+          },
+          "review": {
+            "$ref": "#/components/schemas/ReviewOut"
+          },
+          "review_id": {
+            "format": "uuid",
+            "title": "Review Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_id",
+          "hotel_id",
+          "review_id",
+          "reason",
+          "reporter_kind",
+          "created_at",
+          "review"
+        ],
+        "title": "OpenReport",
+        "type": "object"
+      },
+      "OpenReportList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/OpenReport"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "OpenReportList",
         "type": "object"
       },
       "OptionalNote": {
@@ -20173,6 +20690,135 @@
         "title": "Pricing",
         "type": "object"
       },
+      "PromotionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "property_id": {
+            "format": "uuid",
+            "title": "Property Id",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "property_id",
+          "starts_on",
+          "ends_on",
+          "price"
+        ],
+        "title": "PromotionIn",
+        "type": "object"
+      },
+      "PromotionList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PromotionOut"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "PromotionList",
+        "type": "object"
+      },
+      "PromotionOut": {
+        "properties": {
+          "cancelled": {
+            "title": "Cancelled",
+            "type": "boolean"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "property_id": {
+            "format": "uuid",
+            "title": "Property Id",
+            "type": "string"
+          },
+          "property_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Name"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "property_id",
+          "property_name",
+          "kind",
+          "starts_on",
+          "ends_on",
+          "price",
+          "note",
+          "cancelled"
+        ],
+        "title": "PromotionOut",
+        "type": "object"
+      },
       "PropertyAssignment": {
         "additionalProperties": false,
         "properties": {
@@ -20335,6 +20981,17 @@
             ],
             "title": "Property Type"
           },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
           "region": {
             "anyOf": [
               {
@@ -20346,9 +21003,19 @@
             ],
             "title": "Region"
           },
+          "review_count": {
+            "default": 0,
+            "title": "Review Count",
+            "type": "integer"
+          },
           "slug": {
             "title": "Slug",
             "type": "string"
+          },
+          "sponsored": {
+            "default": false,
+            "title": "Sponsored",
+            "type": "boolean"
           },
           "stay": {
             "anyOf": [
@@ -20673,6 +21340,17 @@
             ],
             "title": "Property Type"
           },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
           "region": {
             "anyOf": [
               {
@@ -20683,6 +21361,11 @@
               }
             ],
             "title": "Region"
+          },
+          "review_count": {
+            "default": 0,
+            "title": "Review Count",
+            "type": "integer"
           },
           "room_types": {
             "items": {
@@ -20697,6 +21380,11 @@
           },
           "smoking_allowed": {
             "title": "Smoking Allowed",
+            "type": "boolean"
+          },
+          "sponsored": {
+            "default": false,
+            "title": "Sponsored",
             "type": "boolean"
           },
           "stay": {
@@ -22120,6 +22808,40 @@
         "title": "RejectRequest",
         "type": "object"
       },
+      "ReportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason": {
+            "enum": [
+              "offensive",
+              "false",
+              "personal_data",
+              "spam",
+              "not_a_guest",
+              "other"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ReportIn",
+        "type": "object"
+      },
       "RequestKindRow": {
         "properties": {
           "cancelled": {
@@ -22760,6 +23482,22 @@
         "title": "ResetPasswordRequest",
         "type": "object"
       },
+      "ResponseIn": {
+        "additionalProperties": false,
+        "properties": {
+          "response": {
+            "maxLength": 2000,
+            "minLength": 2,
+            "title": "Response",
+            "type": "string"
+          }
+        },
+        "required": [
+          "response"
+        ],
+        "title": "ResponseIn",
+        "type": "object"
+      },
       "RevenueReport": {
         "properties": {
           "days": {
@@ -22869,6 +23607,300 @@
           "on"
         ],
         "title": "ReverifyIn",
+        "type": "object"
+      },
+      "ReviewIn": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "cleanliness": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cleanliness"
+          },
+          "comfort": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comfort"
+          },
+          "facilities": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facilities"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "overall": {
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Overall",
+            "type": "integer"
+          },
+          "staff": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "overall"
+        ],
+        "title": "ReviewIn",
+        "type": "object"
+      },
+      "ReviewList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewOut"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ReviewList",
+        "type": "object"
+      },
+      "ReviewOut": {
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "hidden_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden Reason"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "overall": {
+            "title": "Overall",
+            "type": "integer"
+          },
+          "response": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response"
+          },
+          "response_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response At"
+          },
+          "reviewer_name": {
+            "title": "Reviewer Name",
+            "type": "string"
+          },
+          "scores": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Scores",
+            "type": "object"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "stayed_on": {
+            "title": "Stayed On",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "reviewer_name",
+          "stayed_on",
+          "overall",
+          "scores",
+          "title",
+          "body",
+          "response",
+          "response_at",
+          "created_at"
+        ],
+        "title": "ReviewOut",
+        "type": "object"
+      },
+      "ReviewPage": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewOut"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "scores": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Scores",
+            "type": "object"
+          }
+        },
+        "required": [
+          "rating",
+          "count",
+          "scores",
+          "data",
+          "page"
+        ],
+        "title": "ReviewPage",
         "type": "object"
       },
       "RichText": {
@@ -24105,6 +25137,151 @@
           "name"
         ],
         "title": "RoomTypeRef",
+        "type": "object"
+      },
+      "RuleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ends_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "rate_bp": {
+            "maximum": 5000.0,
+            "minimum": 0.0,
+            "title": "Rate Bp",
+            "type": "integer"
+          },
+          "scope": {
+            "enum": [
+              "default",
+              "country",
+              "property_type",
+              "property"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "scope_key": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope Key"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "rate_bp",
+          "starts_on"
+        ],
+        "title": "RuleIn",
+        "type": "object"
+      },
+      "RuleList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RuleOut"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "RuleList",
+        "type": "object"
+      },
+      "RuleOut": {
+        "properties": {
+          "ends_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "rate_bp": {
+            "title": "Rate Bp",
+            "type": "integer"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "scope_key": {
+            "title": "Scope Key",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scope",
+          "scope_key",
+          "rate_bp",
+          "starts_on",
+          "ends_on",
+          "note"
+        ],
+        "title": "RuleOut",
         "type": "object"
       },
       "SandboxOutcome": {
@@ -25815,6 +26992,117 @@
           "balance"
         ],
         "title": "StatementInvoice",
+        "type": "object"
+      },
+      "StatementLine": {
+        "properties": {
+          "base": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "commission": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "gross": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "proceeds": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "rate_bp": {
+            "title": "Rate Bp",
+            "type": "integer"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "kind",
+          "date",
+          "gross",
+          "base",
+          "rate_bp",
+          "commission",
+          "proceeds"
+        ],
+        "title": "StatementLine",
+        "type": "object"
+      },
+      "StatementOut": {
+        "properties": {
+          "from": {
+            "format": "date",
+            "title": "From",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/StatementLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "to": {
+            "format": "date",
+            "title": "To",
+            "type": "string"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/StatementTotal"
+            },
+            "title": "Totals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "lines",
+          "totals"
+        ],
+        "title": "StatementOut",
+        "type": "object"
+      },
+      "StatementTotal": {
+        "properties": {
+          "commission": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "gross": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "proceeds": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "stays": {
+            "title": "Stays",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "stays",
+          "gross",
+          "commission",
+          "proceeds"
+        ],
+        "title": "StatementTotal",
         "type": "object"
       },
       "StationCreate": {
@@ -27588,6 +28876,290 @@
           "items"
         ],
         "title": "Testimonials",
+        "type": "object"
+      },
+      "TicketIn": {
+        "additionalProperties": false,
+        "properties": {
+          "booking_reference": {
+            "anyOf": [
+              {
+                "pattern": "^[Dd][Yy][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{8}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Reference"
+          },
+          "category": {
+            "enum": [
+              "complaint",
+              "booking_dispute",
+              "payment_dispute",
+              "refund_request",
+              "verification",
+              "property_complaint",
+              "general"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "subject": {
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "subject",
+          "message"
+        ],
+        "title": "TicketIn",
+        "type": "object"
+      },
+      "TicketList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TicketOut"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "TicketList",
+        "type": "object"
+      },
+      "TicketMessage": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author_kind": {
+            "title": "Author Kind",
+            "type": "string"
+          },
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "internal": {
+            "title": "Internal",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "author_kind",
+          "author_name",
+          "body",
+          "internal",
+          "at"
+        ],
+        "title": "TicketMessage",
+        "type": "object"
+      },
+      "TicketOut": {
+        "properties": {
+          "assigned_to": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned To"
+          },
+          "booking_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Reference"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "messages": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TicketMessage"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Messages"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "string"
+          },
+          "property_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Id"
+          },
+          "requester_kind": {
+            "title": "Requester Kind",
+            "type": "string"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "requester_kind",
+          "category",
+          "subject",
+          "booking_reference",
+          "status",
+          "priority",
+          "created_at",
+          "updated_at",
+          "resolved_at"
+        ],
+        "title": "TicketOut",
+        "type": "object"
+      },
+      "TicketPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "assigned_to": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned To"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "enum": [
+                  "low",
+                  "normal",
+                  "high",
+                  "urgent"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "waiting_on_requester",
+                  "waiting_on_property",
+                  "resolved",
+                  "closed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "title": "TicketPatch",
         "type": "object"
       },
       "Tier": {
@@ -30822,6 +32394,66 @@
         ]
       }
     },
+    "/api/v1/admin/commission/rules": {
+      "get": {
+        "operationId": "rules_api_v1_admin_commission_rules_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Rules",
+        "tags": [
+          "admin-commission"
+        ]
+      },
+      "post": {
+        "operationId": "add_rule_api_v1_admin_commission_rules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Rule",
+        "tags": [
+          "admin-commission"
+        ]
+      }
+    },
     "/api/v1/admin/company": {
       "get": {
         "operationId": "get_company_api_v1_admin_company_get",
@@ -31058,6 +32690,51 @@
         "summary": "Set Flags",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/feedback": {
+      "get": {
+        "operationId": "feedback_api_v1_admin_feedback_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Feedback",
+        "tags": [
+          "admin-care"
         ]
       }
     },
@@ -32308,6 +33985,59 @@
         ]
       }
     },
+    "/api/v1/admin/marketplace/metrics": {
+      "get": {
+        "operationId": "metrics_api_v1_admin_marketplace_metrics_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketplaceMetrics"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Metrics",
+        "tags": [
+          "admin-commission"
+        ]
+      }
+    },
     "/api/v1/admin/markets": {
       "get": {
         "operationId": "list_markets_api_v1_admin_markets_get",
@@ -33369,6 +35099,186 @@
         "summary": "Restore Plan",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/promotions": {
+      "get": {
+        "operationId": "promotions_api_v1_admin_promotions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Promotions",
+        "tags": [
+          "admin-commission"
+        ]
+      },
+      "post": {
+        "operationId": "add_promotion_api_v1_admin_promotions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromotionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Promotion",
+        "tags": [
+          "admin-commission"
+        ]
+      }
+    },
+    "/api/v1/admin/promotions/{promotion_id}": {
+      "delete": {
+        "operationId": "cancel_promotion_api_v1_admin_promotions__promotion_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "promotion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Promotion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Promotion",
+        "tags": [
+          "admin-commission"
+        ]
+      }
+    },
+    "/api/v1/admin/reviews/reports": {
+      "get": {
+        "operationId": "open_reports_api_v1_admin_reviews_reports_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenReportList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Open Reports",
+        "tags": [
+          "admin-care"
+        ]
+      }
+    },
+    "/api/v1/admin/reviews/{hotel_id}/{review_id}/moderation": {
+      "post": {
+        "operationId": "moderate_api_v1_admin_reviews__hotel_id___review_id__moderation_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "hotel_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Hotel Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Review Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Moderate",
+        "tags": [
+          "admin-care"
         ]
       }
     },
@@ -34675,6 +36585,203 @@
         "summary": "Change Roles",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/support": {
+      "get": {
+        "operationId": "support_queue_api_v1_admin_support_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Support Queue",
+        "tags": [
+          "admin-care"
+        ]
+      }
+    },
+    "/api/v1/admin/support/{ticket_id}": {
+      "get": {
+        "operationId": "support_ticket_api_v1_admin_support__ticket_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Support Ticket",
+        "tags": [
+          "admin-care"
+        ]
+      },
+      "patch": {
+        "operationId": "support_update_api_v1_admin_support__ticket_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Support Update",
+        "tags": [
+          "admin-care"
+        ]
+      }
+    },
+    "/api/v1/admin/support/{ticket_id}/messages": {
+      "post": {
+        "operationId": "support_reply_api_v1_admin_support__ticket_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Support Reply",
+        "tags": [
+          "admin-care"
         ]
       }
     },
@@ -37762,6 +39869,59 @@
         ]
       }
     },
+    "/api/v1/customer/bookings/{reference}/review": {
+      "post": {
+        "description": "Only after the stay was checked out, once per booking, within 90 days.",
+        "operationId": "review_api_v1_customer_bookings__reference__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference",
+            "required": true,
+            "schema": {
+              "title": "Reference",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review",
+        "tags": [
+          "customer"
+        ]
+      }
+    },
     "/api/v1/customer/favourites": {
       "get": {
         "operationId": "favourites_api_v1_customer_favourites_get",
@@ -37853,6 +40013,40 @@
         ]
       }
     },
+    "/api/v1/customer/feedback": {
+      "post": {
+        "operationId": "customer_feedback_api_v1_customer_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Customer Feedback",
+        "tags": [
+          "customer"
+        ]
+      }
+    },
     "/api/v1/customer/me": {
       "delete": {
         "description": "Deletes the account's personal details (POPIA); bookings keep what the property must.",
@@ -37921,6 +40115,162 @@
           }
         },
         "summary": "Patch Me",
+        "tags": [
+          "customer"
+        ]
+      }
+    },
+    "/api/v1/customer/tickets": {
+      "get": {
+        "operationId": "my_tickets_api_v1_customer_tickets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Tickets",
+        "tags": [
+          "customer"
+        ]
+      },
+      "post": {
+        "operationId": "open_ticket_api_v1_customer_tickets_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Ticket",
+        "tags": [
+          "customer"
+        ]
+      }
+    },
+    "/api/v1/customer/tickets/{ticket_id}": {
+      "get": {
+        "operationId": "read_ticket_api_v1_customer_tickets__ticket_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Ticket",
+        "tags": [
+          "customer"
+        ]
+      }
+    },
+    "/api/v1/customer/tickets/{ticket_id}/messages": {
+      "post": {
+        "operationId": "reply_ticket_api_v1_customer_tickets__ticket_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reply Ticket",
         "tags": [
           "customer"
         ]
@@ -38833,6 +41183,41 @@
         "summary": "Unlock Device",
         "tags": [
           "devices"
+        ]
+      }
+    },
+    "/api/v1/feedback": {
+      "post": {
+        "description": "How hotel staff rate Diyneco (1 to 5 stars and a comment).",
+        "operationId": "hotel_feedback_api_v1_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Hotel Feedback",
+        "tags": [
+          "care"
         ]
       }
     },
@@ -41440,6 +43825,63 @@
         ]
       }
     },
+    "/api/v1/marketplace/featured": {
+      "get": {
+        "description": "Featured stays: paid placements, always labelled sponsored (D110).",
+        "operationId": "featured_api_v1_marketplace_featured_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Featured",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
+    "/api/v1/marketplace/feedback": {
+      "post": {
+        "description": "Anyone can rate the marketplace experience (1 to 5 stars and a comment).",
+        "operationId": "visitor_feedback_api_v1_marketplace_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Visitor Feedback",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
     "/api/v1/marketplace/images/{image_id}/{width}.webp": {
       "get": {
         "operationId": "image_api_v1_marketplace_images__image_id___width__webp_get",
@@ -41597,6 +44039,115 @@
           }
         },
         "summary": "Property Page",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
+    "/api/v1/marketplace/properties/{slug}/reviews": {
+      "get": {
+        "operationId": "property_reviews_api_v1_marketplace_properties__slug__reviews_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Property Reviews",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
+    "/api/v1/marketplace/properties/{slug}/reviews/{review_id}/report": {
+      "post": {
+        "operationId": "report_review_api_v1_marketplace_properties__slug__reviews__review_id__report_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Review Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Report Review",
         "tags": [
           "marketplace"
         ]
@@ -41924,6 +44475,24 @@
           },
           {
             "in": "query",
+            "name": "min_rating",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 10,
+                  "minimum": 1,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Rating"
+            }
+          },
+          {
+            "in": "query",
             "name": "sort",
             "required": false,
             "schema": {
@@ -41933,7 +44502,8 @@
                     "recommended",
                     "price_asc",
                     "price_desc",
-                    "distance"
+                    "distance",
+                    "rating"
                   ],
                   "type": "string"
                 },
@@ -44268,6 +46838,104 @@
         ]
       }
     },
+    "/api/v1/reports/accommodation": {
+      "get": {
+        "description": "Occupancy, ADR, RevPAR, revenue, bookings by channel and cancellation rate.",
+        "operationId": "accommodation_api_v1_reports_accommodation_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccommodationKpis"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accommodation",
+        "tags": [
+          "commission"
+        ]
+      }
+    },
+    "/api/v1/reports/commission": {
+      "get": {
+        "description": "Marketplace commission for the month containing `month`: one line per completed stay.",
+        "operationId": "commission_statement_api_v1_reports_commission_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Month",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Commission Statement",
+        "tags": [
+          "commission"
+        ]
+      }
+    },
     "/api/v1/reports/daily-close": {
       "get": {
         "operationId": "daily_close_api_v1_reports_daily_close_get",
@@ -45249,6 +47917,128 @@
         "summary": "Start",
         "tags": [
           "requests"
+        ]
+      }
+    },
+    "/api/v1/reviews": {
+      "get": {
+        "operationId": "hotel_reviews_api_v1_reviews_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Hotel Reviews",
+        "tags": [
+          "care"
+        ]
+      }
+    },
+    "/api/v1/reviews/{review_id}/report": {
+      "post": {
+        "description": "Properties can report a review to Diyneco; they can never hide one.",
+        "operationId": "report_api_v1_reviews__review_id__report_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Review Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Report",
+        "tags": [
+          "care"
+        ]
+      }
+    },
+    "/api/v1/reviews/{review_id}/response": {
+      "post": {
+        "description": "The property's public answer, shown under the review.",
+        "operationId": "respond_api_v1_reviews__review_id__response_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Review Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResponseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Respond",
+        "tags": [
+          "care"
         ]
       }
     },
@@ -48110,6 +50900,162 @@
         "summary": "Revoke Grant",
         "tags": [
           "support-access"
+        ]
+      }
+    },
+    "/api/v1/support/tickets": {
+      "get": {
+        "operationId": "my_tickets_api_v1_support_tickets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Tickets",
+        "tags": [
+          "care"
+        ]
+      },
+      "post": {
+        "operationId": "open_ticket_api_v1_support_tickets_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Ticket",
+        "tags": [
+          "care"
+        ]
+      }
+    },
+    "/api/v1/support/tickets/{ticket_id}": {
+      "get": {
+        "operationId": "read_ticket_api_v1_support_tickets__ticket_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Ticket",
+        "tags": [
+          "care"
+        ]
+      }
+    },
+    "/api/v1/support/tickets/{ticket_id}/messages": {
+      "post": {
+        "operationId": "reply_ticket_api_v1_support_tickets__ticket_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reply Ticket",
+        "tags": [
+          "care"
         ]
       }
     },

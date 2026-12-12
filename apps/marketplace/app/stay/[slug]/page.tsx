@@ -6,6 +6,7 @@ import { type Query, formatMoney, property } from "@/api";
 import { SITE_URL } from "@/config";
 import { dict } from "@/i18n";
 import { currentLocale } from "@/locale";
+import { Reviews } from "@/Reviews";
 import { RoomOffers } from "@/RoomOffers";
 import { SaveButton } from "@/SaveButton";
 
@@ -48,6 +49,7 @@ export default async function Stay({ params, searchParams }: Props) {
     ...(p.latitude != null ? { geo: { "@type": "GeoCoordinates", latitude: p.latitude, longitude: p.longitude } } : {}),
     ...(p.from_price ? { priceRange: `${t.stays_from} ${formatMoney(p.from_price, "en")}` } : {}),
     amenityFeature: p.amenities.map((a) => ({ "@type": "LocationFeatureSpecification", name: a, value: true })),
+    ...(p.rating && p.review_count ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, bestRating: 10, worstRating: 1, reviewCount: p.review_count } } : {}),
     checkinTime: p.check_in_from ?? undefined,
     checkoutTime: p.check_out_until ?? undefined,
   };
@@ -62,6 +64,7 @@ export default async function Stay({ params, searchParams }: Props) {
           <p className="mt-1 flex flex-wrap gap-2 text-sm">
             <span className="rounded-full bg-good-bg px-2.5 py-0.5 font-medium text-green">✓ {t.verified}</span>
             {p.inspected ? <span className="rounded-full bg-tint-teal px-2.5 py-0.5 text-teal">{t.inspected}</span> : null}
+            {p.rating ? <span className="rounded-full bg-brand px-2.5 py-0.5 font-semibold text-white">{p.rating.toFixed(1)} · {p.review_count} reviews</span> : null}
           </p>
         </div>
         <SaveButton propertyId={p.id} />
@@ -91,6 +94,7 @@ export default async function Stay({ params, searchParams }: Props) {
             ) : null}
           </section>
           <RoomOffers property={p} />
+          <Reviews slug={p.slug} />
         </div>
         <aside className="grid h-fit gap-4 text-sm">
           <div className="rounded-xl border border-line bg-surface p-4">

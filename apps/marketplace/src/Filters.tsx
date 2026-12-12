@@ -44,6 +44,7 @@ export function Filters({ facets, currencies }: { facets: Facets; currencies: st
           <option value="">{t.sort_recommended}</option>
           <option value="price_asc">{t.sort_price_asc}</option>
           <option value="price_desc">{t.sort_price_desc}</option>
+          <option value="rating">Guest rating</option>
           {params.get("lat") ? <option value="distance">{t.sort_distance}</option> : null}
         </select>
       </div>

@@ -1,16 +1,18 @@
 import Link from "next/link";
 
-import { destinations, formatMoney } from "@/api";
+import { destinations, featured, formatMoney } from "@/api";
 import { CATEGORIES } from "@/categories";
 import { MERCHANT_URL } from "@/config";
 import { categoryName, dict } from "@/i18n";
 import { currentLocale } from "@/locale";
+import { PropertyCard } from "@/PropertyCard";
 import { SearchBar } from "@/SearchBar";
 
 export default async function Home() {
   const locale = await currentLocale();
   const t = dict(locale);
   const places = (await destinations()).filter((d) => d.city).slice(0, 8);
+  const promoted = (await featured()).slice(0, 6);
   return (
     <>
       <section className="relative overflow-hidden bg-gradient-to-br from-brand via-[#0e2f68] to-[#0b4f6c] text-white">
@@ -40,6 +42,18 @@ export default async function Home() {
           ))}
         </ul>
       </section>
+
+      {promoted.length ? (
+        <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6" aria-labelledby="featured">
+          <h2 id="featured" className="font-display text-2xl font-semibold">Featured stays</h2>
+          <p className="mt-1 text-sm text-muted">Sponsored placements by verified properties.</p>
+          <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {promoted.map((p) => (
+              <li key={p.id}><PropertyCard p={p} t={t} locale={locale} query="" /></li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {places.length ? (
         <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6" aria-labelledby="dest">

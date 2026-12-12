@@ -55,3 +55,7 @@ export function formatMoney(m: Money | null | undefined, locale = "en"): string 
     return `${m.currency} ${(m.amount_minor / 10 ** digits).toFixed(digits)}`;
   }
 }
+
+export async function featured(): Promise<Card[]> {
+  return (await get<{ data: Card[] }>("/marketplace/featured"))?.data ?? [];
+}

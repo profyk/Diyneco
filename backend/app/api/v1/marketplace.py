@@ -17,8 +17,20 @@ from sqlalchemy import select, text
 from app.api.deps import IdemAnon, Uow, _limit, bearer_token, client_ip, state_of
 from app.core.errors import AppError
 from app.models.customers import Customer, CustomerSession
+from app.schemas.care import (
+    FeedbackIn,
+    MessageIn,
+    ReportIn,
+    ReviewIn,
+    ReviewOut,
+    ReviewPage,
+    TicketIn,
+    TicketList,
+    TicketOut,
+)
 from app.schemas.marketplace import (
     Accepted,
+    CardList,
     CustomerLogin,
     CustomerOut,
     CustomerPatch,
@@ -39,6 +51,8 @@ from app.schemas.marketplace import (
 )
 from app.services import customers as svc
 from app.services import marketplace as mp
+from app.services import reviews as review_svc
+from app.services import support as support_svc
 
 public_router = APIRouter(prefix="/marketplace", tags=["marketplace"])
 auth_router = APIRouter(prefix="/customer/auth", tags=["customer-auth"])
@@ -152,7 +166,8 @@ async def search(
     price_max: Annotated[int | None, Query(ge=0)] = None,
     children_allowed: bool | None = None,
     pets_allowed: bool | None = None,
-    sort: Literal["recommended", "price_asc", "price_desc", "distance"] | None = None,
+    min_rating: Annotated[float | None, Query(ge=1, le=10)] = None,
+    sort: Literal["recommended", "price_asc", "price_desc", "distance", "rating"] | None = None,
     page: Annotated[int, Query(ge=1, le=100)] = 1,
 ) -> dict[str, Any]:
     """Verified properties in live markets. Filters: text, country, region, city, property
@@ -329,3 +344,83 @@ async def book(idem: IdemAnon, body: MarketplaceBookingIn, request: Request, uow
 @customer_router.post("/bookings/{reference}/cancel", response_model=TravellerBooking)
 async def cancel(reference: str, uow: Uow, me: Me) -> dict[str, Any]:
     return await mp.cancel_mine(uow, me.id, reference)
+
+
+# --- Reviews, support and feedback (D109) --------------------------------------------------
+
+
+@public_router.get("/properties/{slug}/reviews", response_model=ReviewPage, dependencies=Public)
+async def property_reviews(
+    slug: str, uow: Uow, page: Annotated[int, Query(ge=1, le=100)] = 1
+) -> dict[str, Any]:
+    return await review_svc.for_property(uow, slug, page)
+
+
+@public_router.post(
+    "/properties/{slug}/reviews/{review_id}/report", status_code=204, dependencies=AuthLimited
+)
+async def report_review(slug: str, review_id: uuid.UUID, body: ReportIn, uow: Uow) -> Response:
+    await review_svc.report_public(uow, slug, review_id, body.reason, body.note, "public")
+    return Response(status_code=204)
+
+
+@public_router.post("/feedback", status_code=204, dependencies=AuthLimited)
+async def visitor_feedback(body: FeedbackIn, uow: Uow) -> Response:
+    """Anyone can rate the marketplace experience (1 to 5 stars and a comment)."""
+    await support_svc.give_feedback(uow, body.model_dump(), source="visitor")
+    return Response(status_code=204)
+
+
+@customer_router.post("/bookings/{reference}/review", status_code=201, response_model=ReviewOut)
+async def review(reference: str, body: ReviewIn, uow: Uow, me: Me) -> dict[str, Any]:
+    """Only after the stay was checked out, once per booking, within 90 days."""
+    return await review_svc.write(uow, me.id, me.customer.name, reference, body.model_dump())
+
+
+@customer_router.post("/feedback", status_code=204)
+async def customer_feedback(body: FeedbackIn, uow: Uow, me: Me) -> Response:
+    await support_svc.give_feedback(uow, body.model_dump(), source="customer", customer_id=me.id)
+    return Response(status_code=204)
+
+
+@customer_router.get("/tickets", response_model=TicketList)
+async def my_tickets(uow: Uow, me: Me) -> dict[str, Any]:
+    return {"data": await support_svc.mine(uow, customer_id=me.id)}
+
+
+@customer_router.post("/tickets", status_code=201, response_model=TicketOut)
+async def open_ticket(body: TicketIn, request: Request, uow: Uow, me: Me) -> dict[str, Any]:
+    return await support_svc.open_ticket(
+        state_of(request),
+        uow,
+        body.model_dump(),
+        kind="customer",
+        author_name=me.customer.name,
+        customer_id=me.id,
+        reply_to=me.customer.email,
+    )
+
+
+@customer_router.get("/tickets/{ticket_id}", response_model=TicketOut)
+async def read_ticket(ticket_id: uuid.UUID, uow: Uow, me: Me) -> dict[str, Any]:
+    return await support_svc.read(uow, ticket_id, customer_id=me.id)
+
+
+@customer_router.post("/tickets/{ticket_id}/messages", response_model=TicketOut)
+async def reply_ticket(ticket_id: uuid.UUID, body: MessageIn, uow: Uow, me: Me) -> dict[str, Any]:
+    return await support_svc.reply(
+        uow,
+        ticket_id,
+        body.message,
+        kind="customer",
+        author_name=me.customer.name,
+        author_id=me.id,
+        customer_id=me.id,
+    )
+
+
+@public_router.get("/featured", response_model=CardList, dependencies=Public)
+async def featured(request: Request, uow: Uow, response: Response) -> dict[str, Any]:
+    """Featured stays: paid placements, always labelled sponsored (D110)."""
+    response.headers["Cache-Control"] = PUBLIC_CACHE
+    return {"data": await mp.featured_cards(state_of(request), uow)}

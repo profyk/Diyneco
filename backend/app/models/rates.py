@@ -143,3 +143,51 @@ class BookingEvent(Base):
     to_status: Mapped[str | None]
     note: Mapped[str | None]
     created_at: Mapped[datetime] = _created()
+
+
+class CommissionRule(Base):
+    __tablename__ = "commission_rules"
+    id: Mapped[uuid.UUID] = _pk()
+    scope: Mapped[str]
+    scope_key: Mapped[str] = mapped_column(server_default=text("''"))
+    rate_bp: Mapped[int] = mapped_column(Integer)
+    starts_on: Mapped[date]
+    ends_on: Mapped[date | None]
+    note: Mapped[str | None]
+    created_by: Mapped[uuid.UUID | None]
+    created_at: Mapped[datetime] = _created()
+
+
+class CommissionEntry(Base):
+    __tablename__ = "commission_entries"
+    id: Mapped[uuid.UUID] = _pk()
+    hotel_id: Mapped[uuid.UUID]
+    booking_id: Mapped[uuid.UUID]
+    kind: Mapped[str]
+    reverses: Mapped[uuid.UUID | None]
+    business_date: Mapped[date]
+    currency: Mapped[str] = mapped_column(CHAR(3))
+    gross_minor: Mapped[int] = mapped_column(BigInteger)
+    vat_minor: Mapped[int] = mapped_column(BigInteger)
+    levies_minor: Mapped[int] = mapped_column(BigInteger)
+    base_minor: Mapped[int] = mapped_column(BigInteger)
+    rate_bp: Mapped[int] = mapped_column(Integer)
+    commission_minor: Mapped[int] = mapped_column(BigInteger)
+    proceeds_minor: Mapped[int] = mapped_column(BigInteger)
+    rule_id: Mapped[uuid.UUID | None]
+    created_at: Mapped[datetime] = _created()
+
+
+class Promotion(Base):
+    __tablename__ = "promotions"
+    id: Mapped[uuid.UUID] = _pk()
+    property_id: Mapped[uuid.UUID]
+    kind: Mapped[str] = mapped_column(server_default=text("'featured'"))
+    starts_on: Mapped[date]
+    ends_on: Mapped[date]
+    price_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
+    currency: Mapped[str] = mapped_column(CHAR(3))
+    note: Mapped[str | None]
+    cancelled_at: Mapped[datetime | None]
+    created_by: Mapped[uuid.UUID | None]
+    created_at: Mapped[datetime] = _created()

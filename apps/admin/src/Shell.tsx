@@ -26,6 +26,9 @@ const NAV: { title?: string; items: Entry[] }[] = [
       { href: "/hotels", label: "Hotels", icon: "building", perm: "platform.tenants.read" },
       { href: "/owners", label: "Owners", icon: "users", perm: "platform.tenants.read" },
       { href: "/verification", label: "Verification", icon: "shield", perm: "platform.verification.read" },
+      { href: "/support", label: "Support", icon: "inbox", perm: "platform.support" },
+      { href: "/reviews", label: "Review reports", icon: "flag", perm: "platform.listings.moderate" },
+      { href: "/feedback", label: "Feedback", icon: "chart", perm: "platform.metrics" },
     ],
   },
   {
@@ -41,6 +44,7 @@ const NAV: { title?: string; items: Entry[] }[] = [
       { href: "/website", label: "Website", icon: "layout", perm: "platform.website.manage" },
       { href: "/countries", label: "Countries", icon: "globe", perm: "platform.countries.manage" },
       { href: "/markets", label: "Markets", icon: "flag", perm: "platform.countries.manage" },
+      { href: "/marketplace", label: "Marketplace", icon: "trend", perm: "platform.metrics" },
     ],
   },
   {

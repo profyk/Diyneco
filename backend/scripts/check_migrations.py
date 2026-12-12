@@ -33,6 +33,7 @@ FINANCIAL_TABLES = (
     "subscription_invoice_events",
     "subscription_refunds",
     "subscription_billing_events",
+    "commission_entries",  # D110
 )
 APP_ROLES = ("diyneco_api", "diyneco_worker")
 

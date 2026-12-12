@@ -1,5 +1,34 @@
 # Progress
 
+## 2026-12-14: E3 marketplace, branded email and invoices, E7 customer care, E6/E8 commission and dashboards (D106 to D110)
+
+### Done
+
+- Traveller accounts and the marketplace API (D106), the marketplace app (D108): search with
+  filters by country, city, property type (hotels, guest houses, B&Bs, self-catering, safari
+  lodges, lodges, resorts, farm stays, hostels and camps), price, amenities, near me; property
+  pages, booking at the shown price, accounts, destination pages, sitemap; English, Portuguese
+  and French.
+- Resend email provider, branded HTML emails, branded invoices and credit notes (D107).
+- Reviews only from guests who stayed, moderation, support tickets, feedback about Diyneco,
+  reminders and review requests (D109).
+- Marketplace commission accrual and statements, accommodation KPIs (occupancy, ADR, RevPAR),
+  sponsored featured placements, marketplace figures for Diyneco (D110).
+- Backend suite: 522 tests passing; migration and route checks pass; all apps type-check; the
+  marketplace builds.
+
+### Next
+
+- Owner decisions before online payments (E5): who collects travellers' money and which provider.
+- Deployment: migrations 0039 to 0046 on Supabase, then the API and worker, then the web apps
+  (new Vercel project for apps/marketplace); Resend key and verified sending domain.
+
+### Known gaps
+
+- Online payments for bookings (E5) are not built: pay at the property only.
+- Commission is a statement; it is not yet added to Diyneco's invoices to hotels.
+- Next.js reported a security advisory for the installed version: upgrade all web apps.
+
 ## 2026-12-13: E4 booking engine (D104)
 
 ### Done

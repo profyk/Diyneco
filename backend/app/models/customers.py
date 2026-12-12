@@ -39,6 +39,8 @@ class Customer(Base):
     deleted_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = _updated()
+    notify_reminders: Mapped[bool] = mapped_column(server_default=text("true"))  # D109
+    notify_review_requests: Mapped[bool] = mapped_column(server_default=text("true"))
 
 
 class CustomerSession(Base):

@@ -27,7 +27,7 @@ from app.core.state import AppState
 from app.db.session import TenantContext, UnitOfWork, set_tenant
 from app.models.listings import ListingProperty, Market
 from app.models.rates import Booking
-from app.services import bookings, inventory
+from app.services import bookings, commission, inventory
 from app.services.rooms import money
 
 PAGE_SIZE = 20
@@ -79,6 +79,8 @@ def _card(st: AppState, p: ListingProperty, distance: float | None) -> dict[str,
         "inspected": p.inspected,
         "max_guests": max_guests,
         "distance_km": round(distance, 1) if distance is not None else None,
+        "rating": p.rating_x10 / 10 if p.rating_x10 else None,
+        "review_count": p.review_count,
         "stay": None,
     }
 
@@ -116,6 +118,8 @@ def _filtered(q: Any, f: dict[str, Any], dist: Any, near: bool) -> Any:
             q = q.where(dist <= float(f["radius_km"]))
     if f.get("children_allowed"):
         q = q.where(ListingProperty.children_allowed.is_(True))
+    if f.get("min_rating"):
+        q = q.where(ListingProperty.rating_x10 >= int(float(f["min_rating"]) * 10))
     if f.get("pets_allowed"):
         q = q.where(ListingProperty.pets_allowed.is_(True))
 
@@ -129,6 +133,8 @@ def _ordered(q: Any, sort: str, dist: Any, near: bool) -> Any:
         q = q.order_by(ListingProperty.from_price_minor.asc().nulls_last(), ListingProperty.name)
     elif sort == "price_desc":
         q = q.order_by(ListingProperty.from_price_minor.desc().nulls_last(), ListingProperty.name)
+    elif sort == "rating":
+        q = q.order_by(ListingProperty.rating_x10.desc().nulls_last(), ListingProperty.review_count.desc())
     else:  # recommended: inspected, then photo-rich, then newest verified
         q = q.order_by(
             ListingProperty.inspected.desc(),
@@ -148,8 +154,11 @@ async def search(st: AppState, uow: UnitOfWork, f: dict[str, Any]) -> dict[str, 
     q = _ordered(q, sort, dist, near)
 
     rows = (await s.execute(q.limit(500))).all()
+    sponsored = set(await commission.featured(uow, date.today()))
     guests = int(f.get("adults") or 1) + int(f.get("children") or 0)
     cards = [_card(st, p, d) for p, d in rows if not f.get("adults") or _fits(p, guests)]
+    for c in cards:
+        c["sponsored"] = c["id"] in sponsored
     facets = _facets(cards)
 
     arrival, departure = f.get("arrival"), f.get("departure")
@@ -543,3 +552,16 @@ async def cancel_mine(uow: UnitOfWork, customer_id: uuid.UUID, reference: str) -
     result = await bookings.cancel(uow, ctx, booking_id, "guest_request", None, actor_kind="customer")
     await set_tenant(s, None)
     return _traveller_view(result, await _property_of(s, hotel_id))
+
+
+async def featured_cards(st: AppState, uow: UnitOfWork) -> list[dict[str, Any]]:
+    """Paid featured placements, always marked sponsored, only for live verified listings."""
+    ids = await commission.featured(uow, date.today())
+    if not ids:
+        return []
+    rows = (
+        await uow.session.execute(
+            select(ListingProperty).join(Market, _live_join()).where(ListingProperty.property_id.in_(ids))
+        )
+    ).scalars()
+    return [{**_card(st, p, None), "sponsored": True} for p in rows]

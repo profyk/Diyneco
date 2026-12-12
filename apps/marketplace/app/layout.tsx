@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { MERCHANT_URL, SITE_URL } from "@/config";
 import { Header } from "@/Header";
+import { FeedbackWidget } from "@/Help";
 import { dict } from "@/i18n";
 import { currentLocale } from "@/locale";
 import { SessionProvider } from "@/Session";
@@ -36,6 +37,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main id="main" className="flex-1">
             {children}
           </main>
+          <div className="border-t border-line bg-surface-2">
+            <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+              <FeedbackWidget />
+            </div>
+          </div>
         </SessionProvider>
         <footer className="border-t border-line bg-surface">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:px-6 md:grid-cols-4">

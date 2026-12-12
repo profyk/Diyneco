@@ -17,6 +17,7 @@ export function PropertyCard({ p, t, locale, query }: { p: Card; t: Record<Key, 
             </div>
           )}
           <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-green shadow">✓ {t.verified}</span>
+          {p.sponsored ? <span className="absolute right-3 top-3 rounded-full bg-ink/80 px-2.5 py-1 text-xs font-medium text-white">Sponsored</span> : null}
         </div>
         <div className="grid gap-1 p-4">
           <p className="text-xs uppercase tracking-wide text-muted">
@@ -42,7 +43,14 @@ export function PropertyCard({ p, t, locale, query }: { p: Card; t: Record<Key, 
             ) : (
               <span />
             )}
-            {p.inspected ? <span className="rounded-full bg-tint-teal px-2 py-0.5 text-xs text-teal">{t.inspected}</span> : null}
+            <span className="flex flex-col items-end gap-1">
+              {p.rating ? (
+                <span className="rounded-md bg-brand px-2 py-0.5 text-sm font-bold text-white" title={`${p.review_count} reviews`}>
+                  {p.rating.toFixed(1)}
+                </span>
+              ) : null}
+              {p.inspected ? <span className="rounded-full bg-tint-teal px-2 py-0.5 text-xs text-teal">{t.inspected}</span> : null}
+            </span>
           </div>
         </div>
       </Link>

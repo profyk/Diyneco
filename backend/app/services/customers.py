@@ -58,6 +58,8 @@ def payload(c: Customer) -> dict[str, Any]:
         "country": c.country,
         "email_verified": c.email_verified_at is not None,
         "marketing_opt_in": c.marketing_opt_in,
+        "notify_reminders": c.notify_reminders,
+        "notify_review_requests": c.notify_review_requests,
         "created_at": c.created_at,
     }
 
@@ -396,6 +398,9 @@ async def get(uow: UnitOfWork, customer_id: uuid.UUID) -> Customer:
 
 async def update_profile(uow: UnitOfWork, customer_id: uuid.UUID, body: dict[str, Any]) -> dict[str, Any]:
     c = await get(uow, customer_id)
+    for key in ("notify_reminders", "notify_review_requests"):
+        if body.get(key) is not None:
+            setattr(c, key, body[key])
     for key in ("name", "phone", "country"):
         if key in body and (body[key] is not None or key != "name"):
             setattr(c, key, body[key])

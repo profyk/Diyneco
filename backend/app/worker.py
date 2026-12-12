@@ -38,11 +38,13 @@ from app.realtime.bus import Event, EventBus
 from app.services import (
     billing_engine,
     bookings,
+    commission,
     daily_close_job,
     images,
     integrations,
     listings,
     privacy,
+    traveller_jobs,
     webhook_delivery,
 )
 from app.services.admin import OWNER_EMAILS_SQL
@@ -162,6 +164,12 @@ class Worker:
                     await daily_close_job.send_daily_closes(self.db.sessionmaker, self.mailer)
                     await privacy.run_retention(self.db.sessionmaker)
                     await listings.expire_verifications(self.db.sessionmaker)
+                    await commission.accrue_completed(self.db.sessionmaker)
+                    await traveller_jobs.run(
+                        self.db.sessionmaker,
+                        self.mailer,
+                        self.settings.marketplace_url if self.settings else None,
+                    )
                     if self.settings is not None and self.storage is not None:
                         await billing_engine.run(
                             BillingDeps(self.settings, self.storage, self.mailer), self.db.sessionmaker

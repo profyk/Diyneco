@@ -58,10 +58,14 @@ class CustomerOut(BaseModel):
     country: str | None
     email_verified: bool
     marketing_opt_in: bool
+    notify_reminders: bool = True
+    notify_review_requests: bool = True
     created_at: datetime
 
 
 class CustomerPatch(StrictModel):
+    notify_reminders: bool | None = None
+    notify_review_requests: bool | None = None
     name: Annotated[str, StringConstraints(min_length=1, max_length=120)] | None = None
     phone: Phone | None = None
     country: Country | None = None
@@ -93,6 +97,9 @@ class StayPrice(BaseModel):
 
 
 class PropertyCard(BaseModel):
+    sponsored: bool = False  # a paid placement, always labelled (D110)
+    rating: float | None = None
+    review_count: int = 0
     id: uuid.UUID
     slug: str
     name: str
@@ -262,3 +269,7 @@ class TravellerBookingList(BaseModel):
 
 class FavouriteList(BaseModel):
     data: list[uuid.UUID]
+
+
+class CardList(BaseModel):
+    data: list[PropertyCard]

@@ -14,6 +14,8 @@ from app.api.v1 import (
     auth,
     billing,
     bookings,
+    care,
+    commission,
     company,
     countries,
     dev_storage,
@@ -153,6 +155,10 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
         marketplace.public_router,
         marketplace.auth_router,
         marketplace.customer_router,
+        care.router,
+        care.admin_router,
+        commission.router,
+        commission.admin_router,
     ):
         api.include_router(router)
     if isinstance(app_state.storage, LocalStorage):

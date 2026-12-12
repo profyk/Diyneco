@@ -10,7 +10,7 @@ import { SearchBar } from "@/SearchBar";
 
 export const metadata: Metadata = { title: "Search stays", robots: { index: false, follow: true } };
 
-const PASS = ["q", "country", "region", "city", "types", "amenities", "arrival", "departure", "adults", "children", "lat", "lng", "radius_km", "currency", "price_min", "price_max", "children_allowed", "pets_allowed", "sort", "page"];
+const PASS = ["q", "country", "region", "city", "types", "amenities", "arrival", "departure", "adults", "children", "lat", "lng", "radius_km", "currency", "price_min", "price_max", "children_allowed", "pets_allowed", "min_rating", "sort", "page"];
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Query> }) {
   const sp = await searchParams;

@@ -203,6 +203,8 @@ class ListingProperty(Base):
     room_types: Mapped[list[Any]] = mapped_column(JSONB, server_default=text("'[]'"))
     verified_at: Mapped[datetime]
     inspected: Mapped[bool] = mapped_column(server_default=text("false"))
+    rating_x10: Mapped[int | None] = mapped_column(SmallInteger)  # D109
+    review_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     search_text: Mapped[str]
     updated_at: Mapped[datetime] = _updated()
 

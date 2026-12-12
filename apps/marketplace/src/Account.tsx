@@ -7,6 +7,8 @@ import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 
 import { formatMoney } from "./api";
 import { ApiProblem, call, problemText } from "./client";
+import { Help } from "./Help";
+import { WriteReview } from "./Reviews";
 import { useSession } from "./Session";
 
 type Booking = components["schemas"]["TravellerBooking"];
@@ -262,6 +264,8 @@ export function AccountHome() {
   const router = useRouter();
   const [bookings, setBookings] = useState<Booking[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [reviewing, setReviewing] = useState<string | null>(null);
+  const [reviewed, setReviewed] = useState<string[]>([]);
   useEffect(() => {
     if (ready && !customer) router.replace("/account/sign-in");
     if (customer) call<{ data: Booking[] }>("GET", "/customer/bookings").then((r) => setBookings(r.data)).catch((e) => setProblem(problemText(e)));
@@ -305,7 +309,17 @@ export function AccountHome() {
             {t.cancel_booking}
           </button>
         ) : null}
+        {b.status !== "cancelled" && b.departure_date <= today && !reviewed.includes(b.reference) ? (
+          <button type="button" className="text-sm text-blue hover:underline" onClick={() => setReviewing(reviewing === b.reference ? null : b.reference)}>
+            Write a review
+          </button>
+        ) : null}
       </div>
+      {reviewing === b.reference ? (
+        <div className="sm:col-span-2">
+          <WriteReview reference={b.reference} onDone={() => { setReviewed([...reviewed, b.reference]); setReviewing(null); }} />
+        </div>
+      ) : null}
     </li>
   );
   return (
@@ -331,7 +345,16 @@ export function AccountHome() {
       ) : null}
       <ul className="grid gap-3">{upcoming.map(row)}</ul>
       {past.length ? <ul className="mt-6 grid gap-3 opacity-80">{past.map(row)}</ul> : null}
+      <Help />
       <div className="mt-12 border-t border-line pt-6 text-sm">
+        <label className="mb-4 flex items-center gap-2">
+          <input type="checkbox" defaultChecked={customer.notify_reminders ?? true} onChange={(e) => call("PATCH", "/customer/me", { notify_reminders: e.target.checked })} />
+          Remind me before my stays
+        </label>
+        <label className="mb-6 flex items-center gap-2">
+          <input type="checkbox" defaultChecked={customer.notify_review_requests ?? true} onChange={(e) => call("PATCH", "/customer/me", { notify_review_requests: e.target.checked })} />
+          Ask me to review a stay afterwards
+        </label>
         <button
           type="button"
           className="text-crit hover:underline"

@@ -50,6 +50,7 @@ const NAV: { title?: string; items: Entry[] }[] = [
       { href: "/menu", label: "Menu", icon: "utensils", perm: "menu.read" },
       { href: "/payments", label: "Payments", icon: "card", perm: "payments.read" },
       { href: "/reports", label: "Reports", icon: "chart", perm: "reports.read" },
+      { href: "/performance", label: "Performance", icon: "trend", perm: "reports.read" },
     ],
   },
   {
@@ -58,6 +59,7 @@ const NAV: { title?: string; items: Entry[] }[] = [
       { href: "/staff", label: "Staff", icon: "users", perm: "staff.read" },
       { href: "/devices", label: "Devices", icon: "tablet", perm: "devices.read" },
       { href: "/listing", label: "Marketplace listing", icon: "globe", perm: "listing.manage" },
+      { href: "/care", label: "Reviews & support", icon: "inbox", perm: "hotel.read" },
       { href: "/settings", label: "Settings", icon: "settings", perm: "hotel.read" },
     ],
   },
