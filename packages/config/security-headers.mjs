@@ -20,10 +20,11 @@ function origin(url) {
 }
 
 /**
- * @param {{ dev?: boolean }} [options]
+ * @param {{ dev?: boolean, geolocation?: boolean }} [options]  geolocation: allow this site's own
+ *   pages to ask for the visitor's location (the marketplace's "near me", D106); others never do.
  * @returns {{ key: string, value: string }[]}
  */
-export function securityHeaders({ dev = process.env.NODE_ENV !== "production" } = {}) {
+export function securityHeaders({ dev = process.env.NODE_ENV !== "production", geolocation = false } = {}) {
   const api = origin(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000");
   const fallback = origin(process.env.NEXT_PUBLIC_API_FALLBACK_URL ?? "");
   const apis = [api, fallback].filter(Boolean).join(" ");
@@ -49,7 +50,10 @@ export function securityHeaders({ dev = process.env.NODE_ENV !== "production" } 
     { key: "X-Frame-Options", value: "DENY" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+    {
+      key: "Permissions-Policy",
+      value: `camera=(), microphone=(), geolocation=${geolocation ? "(self)" : "()"}, payment=(), usb=()`,
+    },
     { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
     ...(dev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]),
   ];
