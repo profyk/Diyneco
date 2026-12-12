@@ -55,6 +55,7 @@ const NAV: { title?: string; items: Entry[] }[] = [
     items: [
       { href: "/staff", label: "Staff", icon: "users", perm: "staff.read" },
       { href: "/devices", label: "Devices", icon: "tablet", perm: "devices.read" },
+      { href: "/listing", label: "Marketplace listing", icon: "globe", perm: "listing.manage" },
       { href: "/settings", label: "Settings", icon: "settings", perm: "hotel.read" },
     ],
   },

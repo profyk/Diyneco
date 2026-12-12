@@ -131,8 +131,9 @@ Columns: **Own** Hotel Owner · **Adm** Hotel Admin · **GM** General Manager ·
 | `subscription.read`      | ●   | ●   | ●   |     |     | ●   |     |     |     |     |
 | `subscription.manage`    | ●   |     |     |     |     |     |     |     |     |     |
 | `integrations.manage` †  | ●   | ●   |     |     |     |     |     |     |     |     |
+| `listing.manage`         | ●   | ●   | ●   |     |     |     |     |     |     |     |
 
-**Platform roles** (Diyneco staff, separate from every hotel): Platform Super Admin holds all `platform.*` permissions; Platform Support holds `platform.metrics`, `platform.tenants.read` and `platform.support`. Neither role holds any hotel permission; support access to a hotel is a separate, time-boxed grant.
+**Platform roles** (Diyneco staff, separate from every hotel): Platform Super Admin holds all `platform.*` permissions; Platform Support holds `platform.metrics`, `platform.tenants.read`, `platform.support` and `platform.verification.read`. Marketplace verification roles (D99): Operations Administrator (metrics, tenants read, verification read and decide, listings moderate), Property Verification Officer (tenants read, verification read and decide), Compliance Officer (tenants read, verification read, listings moderate), Content Moderator (verification read, listings moderate), Finance Administrator (metrics, tenants read; finance permissions arrive with booking payments), Read-only Auditor (metrics, tenants read, verification read). `platform.verification.decide` and `platform.listings.moderate` need step-up. No platform role holds any hotel permission; support access to a hotel is a separate, time-boxed grant. `listing.manage` (hotel, D99) edits the marketplace listing and submits the property for verification.
 
 **Hard limits that no role can lift:** nobody approves their own adjustment; kitchen sessions never receive prices; room-service staff record a payment only for an order assigned to them; a role editor cannot grant a permission they lack.
 

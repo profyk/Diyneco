@@ -20,8 +20,9 @@ from typing import Any
 from PIL import Image, ImageOps
 from sqlalchemy import text
 
-from app.db.session import set_tenant
+from app.db.session import TenantContext, set_tenant
 from app.integrations.storage import Storage
+from app.services.listings import refresh_listing
 
 log = logging.getLogger("diyneco.images")
 
@@ -146,3 +147,78 @@ def served_path(image_path: str | None, variants: dict[str, str] | None) -> str 
             return None
         return variants.get(SERVED_WIDTH, image_path)
     return image_path
+
+
+# --- Marketplace listing photos (D99) --------------------------------------------------------
+
+
+async def process_listing_images(sessionmaker: Any, storage: Storage, bucket: str) -> int:
+    """Same treatment as menu photos for listing photos; a hotel whose photos changed gets its
+    public listing rebuilt so the marketplace shows them."""
+    async with sessionmaker() as s, s.begin():
+        hotels = [r[0] for r in (await s.execute(text("SELECT hotel_id FROM app.hotels_for_jobs()"))).all()]
+    done = 0
+    for hotel_id in hotels:
+        async with sessionmaker() as s, s.begin():
+            await set_tenant(s, hotel_id)
+            rows = (
+                await s.execute(
+                    text(
+                        "SELECT id, path, updated_at FROM app.property_images WHERE hotel_id = :h "
+                        "AND (variants IS NULL OR variants->>'source' IS DISTINCT FROM path) "
+                        "ORDER BY updated_at LIMIT :n"
+                    ),
+                    {"h": hotel_id, "n": BATCH},
+                )
+            ).all()
+        changed = 0
+        for image_id, source, updated_at in rows:
+            try:
+                original = await storage.get(bucket, source)
+            except Exception:
+                if datetime.now(UTC) - updated_at > GIVE_UP_AFTER:
+                    await _record_listing(
+                        sessionmaker, hotel_id, image_id, source, {"source": source, "error": "missing"}
+                    )
+                    changed += 1
+                continue
+            try:
+                variants = make_variants(original)
+            except InvalidImage as exc:
+                log.warning("listing photo refused", extra={"image_id": str(image_id), "problem": str(exc)})
+                await _record_listing(
+                    sessionmaker, hotel_id, image_id, source, {"source": source, "error": "invalid"}
+                )
+                changed += 1
+                continue
+            keys: dict[str, str] = {"source": source}
+            for width, data in variants.items():
+                key = variant_key(source, width)
+                try:
+                    await storage.put(bucket, key, data, "image/webp")
+                except Exception:
+                    log.info("listing photo variant already stored", extra={"key": key})
+                keys[str(width)] = key
+            await _record_listing(sessionmaker, hotel_id, image_id, source, keys)
+            changed += 1
+            done += 1
+        if changed:
+            ctx = TenantContext(hotel_id=hotel_id, actor_type="system", actor_id=None, actor_label="worker")
+            async with sessionmaker() as s, s.begin():
+                await set_tenant(s, hotel_id)
+                await refresh_listing(s, ctx)
+    return done
+
+
+async def _record_listing(
+    sessionmaker: Any, hotel_id: uuid.UUID, image_id: uuid.UUID, source: str, value: dict[str, str]
+) -> None:
+    async with sessionmaker() as s, s.begin():
+        await set_tenant(s, hotel_id)
+        await s.execute(
+            text(
+                "UPDATE app.property_images SET variants = CAST(:v AS jsonb) "
+                "WHERE hotel_id = :h AND id = :i AND path = :p"
+            ),
+            {"v": json.dumps(value), "h": hotel_id, "i": image_id, "p": source},
+        )

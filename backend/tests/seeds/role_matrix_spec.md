@@ -55,3 +55,4 @@
 | `subscription.read`      | ●   | ●   | ●   |     |     | ●   |     |     |     |     |
 | `subscription.manage`    | ●   |     |     |     |     |     |     |     |     |     |
 | `integrations.manage` †  | ●   | ●   |     |     |     |     |     |     |     |     |
+| `listing.manage`         | ●   | ●   | ●   |     |     |     |     |     |     |     |

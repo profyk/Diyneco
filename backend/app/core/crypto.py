@@ -125,6 +125,17 @@ def luhn_valid(digits: str) -> bool:
 _UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
 
+# South African ID numbers are 13 digits with a Luhn check digit, exactly like an old 13-digit
+# card number. In fields that hold an identity number, a value shaped like an SA ID (a real
+# YYMMDD birth date, then the citizenship digit 0, 1 or 2) is not a card number (DECISIONS D100).
+ID_NUMBER_FIELDS = frozenset({"id_number", "rep_id_number"})
+_SA_ID = re.compile(r"^\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{4}[012]\d{2}$")
+
+
+def is_sa_id_number(text: str) -> bool:
+    return bool(_SA_ID.match(text.strip())) and luhn_valid(text.strip())
+
+
 def looks_like_card_number(text: str) -> bool:
     text = _UUID.sub(" ", text)
     for match in _CARD_CANDIDATE.finditer(text):

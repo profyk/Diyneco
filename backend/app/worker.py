@@ -35,7 +35,15 @@ from app.integrations.storage import Storage, build_storage
 from app.models.events import IdempotencyKey
 from app.notifications.email import Mailer, build_email_provider
 from app.realtime.bus import Event, EventBus
-from app.services import billing_engine, daily_close_job, images, integrations, privacy, webhook_delivery
+from app.services import (
+    billing_engine,
+    daily_close_job,
+    images,
+    integrations,
+    listings,
+    privacy,
+    webhook_delivery,
+)
 from app.services.admin import OWNER_EMAILS_SQL
 from app.services.health_monitor import HealthMonitor
 
@@ -152,6 +160,7 @@ class Worker:
                 if self.mailer is not None and time.monotonic() - last_jobs > JOBS_EVERY_S:
                     await daily_close_job.send_daily_closes(self.db.sessionmaker, self.mailer)
                     await privacy.run_retention(self.db.sessionmaker)
+                    await listings.expire_verifications(self.db.sessionmaker)
                     if self.settings is not None and self.storage is not None:
                         await billing_engine.run(
                             BillingDeps(self.settings, self.storage, self.mailer), self.db.sessionmaker
@@ -161,6 +170,9 @@ class Worker:
                     await self.health.check(self.db.sessionmaker)
                     if self.storage is not None:
                         await images.process_pending(self.db.sessionmaker, self.storage, self.assets_bucket)
+                        await images.process_listing_images(
+                            self.db.sessionmaker, self.storage, self.assets_bucket
+                        )
                     last_images = time.monotonic()
                 drained = await drain_once(self.db.sessionmaker, self.bus)
                 if self.http is not None and self.keyring is not None:

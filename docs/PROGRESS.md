@@ -1,5 +1,65 @@
 # Progress
 
+## 2026-12-12: Ecosystem brief, slice E1: marketplace listings and property verification (D99, D100)
+
+### Done
+
+- Repository audit and plan for the owner's 30-section ecosystem brief (accommodation
+  marketplace, property portal, guest services, central admin): `docs/ecosystem/00-assessment-and-plan.md`.
+  Bookings will become `stays` (one source of truth); travellers become a third FastAPI account
+  kind; public search reads a published projection, never tenant tables.
+- Migration 0039: business profiles (ID number encrypted), verification documents (private
+  `documents` bucket, type checked by content, SHA-256), verification cases with 9 attributed
+  checks and append-only history, listing profiles, listing photos (worker-resized), room-type
+  marketplace fields, per-country document requirements (South Africa seeded as a draft), the
+  public `listing_properties` projection, six new platform roles and three platform permissions,
+  hotel permission `listing.manage`.
+- API: `/listing` (overview with readiness, business, profile, documents, photos, submit,
+  publish) and `/admin/verification` (queue, case detail, checks, document review, reveal ID
+  number, start, request info, approve, reject, suspend, reopen, re-verification date, listing
+  moderation; decisions need step-up). Worker: listing photo variants and expiry of due cases.
+- Merchant app: Setup > Marketplace listing. Admin panel: Customers > Verification (queue and
+  case page). Shared types regenerated.
+- Compliance research (owner's request): `docs/ecosystem/01-compliance-register.md` maps POPIA,
+  CPA, ECTA, the OIPMI parity findings, ARB, the NPS Act third-party payment rules, PCI DSS,
+  VAT, the Immigration reg. 36 guest register, municipal rules and Zimbabwe (ZTA, levy, POTRAZ)
+  to controls, with sources; D101 makes the design rules binding. Applied in E1: the public
+  listing shows the supplier's registered name and number (ECTA s43); Zimbabwe's draft document
+  list includes the ZTA certificate.
+- Global expansion (owner's request, D102): `docs/ecosystem/02-global-expansion.md`; migration
+  0040 `markets` and `market_checks` with launch gates; `/admin/markets` and Admin > Markets
+  (status, checklist, per-country document lists); verification and the public projection
+  respect the market; 3 tests. Next global pieces: country charges (E2), FX and payment routes
+  (E5), internationalised marketplace (E3).
+- Fixed (D100): SA ID numbers were rejected by card-data screening everywhere, guest ID numbers
+  included.
+- Tests: 8 new (journey from empty listing to verified, published, moderated and back to review
+  on a change of business; missing items; registration numbers; fake documents; cross-hotel
+  documents; reapplying after rejection; append-only history; ID screening). Role matrix updated
+  in the security spec.
+
+### Next
+
+- E2: inventory per room type and night, rate plans, pricing engine with snapshots, the
+  merchant availability calendar.
+- E3: traveller accounts and `apps/marketplace` (search, property pages, SEO).
+
+### Owner decisions and actions
+
+- Confirm or change the South African and Zimbabwean document lists (drafts in `verification_requirements`).
+- Compliance register section 13: register the Information Officer and publish a PAIA manual;
+  choose the production data location and POPIA s72 basis (staging is in AWS eu-west-1);
+  attorney review of the items marked Attorney.
+- Create the private Storage bucket `documents` in Supabase before deploying this slice.
+- Who collects travellers' money (plan section 5.1), booking payment provider, marketplace domain.
+- Migration 0039 is not applied to Supabase; nothing has been pushed or deployed.
+
+### Known gaps
+
+- Uploaded documents are not scanned for malware (`scan_status = not_scanned`, shown to
+  reviewers); a scanner needs choosing (e.g. a ClamAV service) and connecting.
+- The merchant and admin screens were type-checked, not yet exercised in a browser.
+
 ## 2026-10-16: Design, themes, kitchen buzzer, website images, guest feedback, gaps closed (D94 to D98)
 
 ### Done

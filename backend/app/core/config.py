@@ -49,6 +49,7 @@ class Settings(BaseSettings):
     supabase_service_role_key: str | None = None
     storage_bucket_assets: str = "hotel-assets"
     storage_bucket_invoices: str = "invoices"
+    storage_bucket_documents: str = "documents"  # private: verification documents (D99)
 
     # Auth
     jwt_signing_keys_json: str

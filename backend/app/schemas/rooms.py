@@ -20,12 +20,33 @@ RoomStatus = Literal["available", "occupied", "reserved", "cleaning", "maintenan
 
 MAX_BULK_ROOMS = 2000
 
+# Marketplace details of a room type (D99)
+BedKind = Literal["single", "double", "queen", "king", "twin", "bunk", "sofa_bed", "cot"]
+Description = Annotated[str, StringConstraints(min_length=1, max_length=2000)]
+Guests = Annotated[int, Field(ge=1, le=20, strict=True)]
+Children = Annotated[int, Field(ge=0, le=20, strict=True)]
+SizeM2 = Annotated[int, Field(ge=4, le=2000, strict=True)]
+
+
+class Bed(StrictModel):
+    kind: BedKind
+    count: Annotated[int, Field(ge=1, le=20, strict=True)]
+
+
+Beds = Annotated[list[Bed], Field(max_length=10)]
+
 
 class RoomTypeCreate(StrictModel):
     name: Name
     base_rate: Money
     capacity: Capacity = 2
     amenities: Amenities = Field(default_factory=list)
+    description: Description | None = None
+    max_adults: Guests | None = None
+    max_children: Children | None = None
+    beds: Beds | None = None
+    size_m2: SizeM2 | None = None
+    listed: bool | None = None
 
 
 class RoomTypePatch(StrictModel):
@@ -33,6 +54,12 @@ class RoomTypePatch(StrictModel):
     base_rate: Money | None = None
     capacity: Capacity | None = None
     amenities: Amenities | None = None
+    description: Description | None = None
+    max_adults: Guests | None = None
+    max_children: Children | None = None
+    beds: Beds | None = None
+    size_m2: SizeM2 | None = None
+    listed: bool | None = None
 
 
 class RoomTypeOut(BaseModel):
@@ -41,6 +68,12 @@ class RoomTypeOut(BaseModel):
     base_rate: Money
     capacity: int
     amenities: list[str]
+    description: str | None = None
+    max_adults: int | None = None
+    max_children: int = 0
+    beds: list[Bed] = Field(default_factory=list)
+    size_m2: int | None = None
+    listed: bool = False
     room_count: int
     version: int
     created_at: datetime

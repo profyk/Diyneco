@@ -35,7 +35,7 @@ RoomsRead = Annotated[Principal, Depends(require_permission("rooms.read"))]
 RoomsManage = Annotated[Principal, Depends(require_permission("rooms.manage"))]
 RoomsStatus = Annotated[Principal, Depends(require_permission("rooms.status"))]
 
-ROOM_TYPE_NOT_NULL = {"name", "base_rate", "capacity", "amenities"}
+ROOM_TYPE_NOT_NULL = {"name", "base_rate", "capacity", "amenities", "max_children", "beds", "listed"}
 ROOM_NOT_NULL = {"number", "room_type_id", "amenities"}
 
 

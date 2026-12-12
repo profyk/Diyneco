@@ -46,6 +46,13 @@ class RoomType(Base):
     updated_at: Mapped[datetime] = _updated()
     deleted_at: Mapped[datetime | None]
     version: Mapped[int] = _version()
+    # Marketplace details (D99)
+    description: Mapped[str | None]
+    max_adults: Mapped[int | None] = mapped_column(SmallInteger)
+    max_children: Mapped[int] = mapped_column(SmallInteger, server_default=text("0"))
+    beds: Mapped[list[Any]] = mapped_column(JSONB, server_default=text("'[]'"))
+    size_m2: Mapped[int | None] = mapped_column(SmallInteger)
+    listed: Mapped[bool] = mapped_column(server_default=text("false"))
 
 
 class Room(Base):

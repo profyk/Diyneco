@@ -22,6 +22,7 @@ from app.api.v1 import (
     hotel,
     kitchen,
     legal,
+    listing,
     menu,
     orders,
     plans,
@@ -142,6 +143,8 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
         sub_payments.admin_router,
         sub_payments.webhook_router,
         platform_staff.public_router,
+        listing.router,
+        listing.admin_router,
     ):
         api.include_router(router)
     if isinstance(app_state.storage, LocalStorage):

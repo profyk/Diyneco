@@ -68,7 +68,7 @@ async def test_seeded_hotel_roles_match_the_security_spec(owner_engine):
         )
     hotel_perms = {p.code for p in perms if p.scope == "hotel"}
     assert hotel_perms == set().union(*spec.values())
-    assert len(hotel_perms) == 54  # requests.view and requests.update (D93)
+    assert len(hotel_perms) == 55  # requests.view and requests.update (D93), listing.manage (D99)
     assert {p.code for p in perms if p.sensitive and p.scope == "hotel"} == spec_sensitive
 
 
@@ -85,7 +85,12 @@ async def test_platform_roles(owner_engine):
     roles: dict[str, set[str]] = {}
     for role, perm in rows:
         roles.setdefault(role, set()).add(perm)
-    assert roles["platform_support"] == {"platform.metrics", "platform.tenants.read", "platform.support"}
+    assert roles["platform_support"] == {
+        "platform.metrics",
+        "platform.tenants.read",
+        "platform.support",
+        "platform.verification.read",  # D99
+    }
     assert roles["platform_super_admin"] == {
         "platform.metrics",
         "platform.tenants.read",
@@ -99,8 +104,25 @@ async def test_platform_roles(owner_engine):
         "platform.website.manage",  # D83
         "platform.leads.read",  # D83
         "platform.countries.manage",  # D84
+        "platform.verification.read",  # D99
+        "platform.verification.decide",
+        "platform.listings.moderate",
     }
     assert roles["platform_website_editor"] == {"platform.website.manage", "platform.leads.read"}
+    # Marketplace verification desk (D99): least privilege per role.
+    assert roles["platform_verification_officer"] == {
+        "platform.tenants.read",
+        "platform.verification.read",
+        "platform.verification.decide",
+    }
+    assert roles["platform_content_moderator"] == {"platform.verification.read", "platform.listings.moderate"}
+    assert roles["platform_auditor"] == {
+        "platform.metrics",
+        "platform.tenants.read",
+        "platform.verification.read",
+    }
+    assert "platform.verification.decide" not in roles["platform_compliance_officer"]
+    assert "platform.verification.decide" not in roles["platform_finance_admin"]
     # Neither platform role holds any hotel permission.
     assert all(p.startswith("platform.") for perms in roles.values() for p in perms)
 

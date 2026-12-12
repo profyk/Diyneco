@@ -25,6 +25,7 @@ const NAV: { title?: string; items: Entry[] }[] = [
     items: [
       { href: "/hotels", label: "Hotels", icon: "building", perm: "platform.tenants.read" },
       { href: "/owners", label: "Owners", icon: "users", perm: "platform.tenants.read" },
+      { href: "/verification", label: "Verification", icon: "shield", perm: "platform.verification.read" },
     ],
   },
   {
@@ -39,6 +40,7 @@ const NAV: { title?: string; items: Entry[] }[] = [
     items: [
       { href: "/website", label: "Website", icon: "layout", perm: "platform.website.manage" },
       { href: "/countries", label: "Countries", icon: "globe", perm: "platform.countries.manage" },
+      { href: "/markets", label: "Markets", icon: "flag", perm: "platform.countries.manage" },
     ],
   },
   {
@@ -57,6 +59,12 @@ const ROLE_NAMES: Record<string, string> = {
   platform_super_admin: "Super Admin",
   platform_support: "Support",
   platform_website_editor: "Website editor",
+  platform_operations_admin: "Operations admin",
+  platform_verification_officer: "Verification officer",
+  platform_finance_admin: "Finance admin",
+  platform_content_moderator: "Content moderator",
+  platform_compliance_officer: "Compliance officer",
+  platform_auditor: "Auditor",
 };
 
 export function Gate({ children }: { children: ReactNode }) {

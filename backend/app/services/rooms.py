@@ -46,6 +46,12 @@ def room_type_payload(rt: RoomType, room_count: int) -> dict[str, Any]:
         "base_rate": money(rt.base_rate_minor, rt.currency),
         "capacity": rt.capacity,
         "amenities": list(rt.amenities),
+        "description": rt.description,
+        "max_adults": rt.max_adults,
+        "max_children": rt.max_children,
+        "beds": list(rt.beds),
+        "size_m2": rt.size_m2,
+        "listed": rt.listed,
         "room_count": room_count,
         "version": rt.version,
         "created_at": rt.created_at,
@@ -118,7 +124,30 @@ def room_type_audit(rt: RoomType) -> dict[str, Any]:
         "base_rate_minor": rt.base_rate_minor,
         "capacity": rt.capacity,
         "amenities": list(rt.amenities),
+        "description": rt.description,
+        "max_adults": rt.max_adults,
+        "max_children": rt.max_children,
+        "beds": list(rt.beds),
+        "size_m2": rt.size_m2,
+        "listed": rt.listed,
     }
+
+
+MARKETPLACE_FIELDS = ("description", "max_adults", "max_children", "beds", "size_m2", "listed")
+
+
+def _marketplace_values(body: dict[str, Any], capacity: int) -> dict[str, Any]:
+    """Room-type details the marketplace shows (D99). Adults never exceed the capacity."""
+    values = {k: body[k] for k in MARKETPLACE_FIELDS if k in body}
+    for k in ("max_children", "beds", "listed"):  # NOT NULL columns: absent means "keep" or default
+        if values.get(k, 0) is None:
+            del values[k]
+    if "beds" in values:
+        values["beds"] = [{"kind": b["kind"], "count": b["count"]} for b in values["beds"]]
+    adults = values.get("max_adults")
+    if adults is not None and adults > capacity:
+        raise field_error("max_adults", "Adults cannot exceed the room's capacity.")
+    return values
 
 
 async def list_room_types(uow: UnitOfWork, ctx: TenantContext) -> list[dict[str, Any]]:
@@ -146,6 +175,7 @@ async def create_room_type(uow: UnitOfWork, ctx: TenantContext, body: dict[str, 
             "currency": currency,
             "capacity": body.get("capacity", 2),
             "amenities": _clean_amenities(body.get("amenities") or []),
+            **_marketplace_values(body, body.get("capacity", 2)),
         }
     )
     await write_audit(uow.session, ctx, "room_type.create", "room_type", rt.id, new_value=room_type_audit(rt))
@@ -185,6 +215,9 @@ async def patch_room_type(
         values["capacity"] = changes["capacity"]
     if "amenities" in changes:
         values["amenities"] = _clean_amenities(changes["amenities"])
+    values.update(_marketplace_values(changes, values.get("capacity", current.capacity)))
+    if "capacity" in values and "max_adults" not in values and (current.max_adults or 0) > values["capacity"]:
+        values["max_adults"] = values["capacity"]
     before = room_type_audit(current)
     updated = await repo.update(room_type_id, expected_version, values)
     if updated is None:

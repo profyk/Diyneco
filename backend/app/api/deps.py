@@ -18,7 +18,7 @@ from fastapi.dependencies.models import Dependant
 from sqlalchemy import select, text, update
 
 from app.core import crypto
-from app.core.crypto import CARD_FIELD_NAMES, looks_like_card_number
+from app.core.crypto import CARD_FIELD_NAMES, ID_NUMBER_FIELDS, is_sa_id_number, looks_like_card_number
 from app.core.errors import AppError
 from app.core.logging import request_id_var, security_event
 from app.core.state import AppState
@@ -125,6 +125,8 @@ def _scan_for_card_data(value: Any, path: str = "") -> str | None:
             p = f"{path}.{k}" if path else str(k)
             if str(k).lower() in CARD_FIELD_NAMES:
                 return p
+            if str(k).lower() in ID_NUMBER_FIELDS and isinstance(v, str) and is_sa_id_number(v):
+                continue
             found = _scan_for_card_data(v, p)
             if found:
                 return found
