@@ -1,6 +1,6 @@
 """Markets (D102): a country opens step by step, closed -> listing -> live, and goes live only
 when every launch check has been confirmed by a named person and its document list is no
-longer a draft. Uses Namibia so South Africa's state, which other tests rely on, is untouched."""
+longer a draft. Uses Kenya (outside SADC) so South Africa's state, which other tests rely on, is untouched."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ ITEMS = (
 
 async def test_a_country_opens_only_when_its_launch_checks_are_done(client, factory):
     admin = step_up(factory, await platform(factory))
-    base = "/admin/markets/NA"
+    base = "/admin/markets/KE"
     fresh = (await client.get(base, headers=admin)).json()
     assert fresh["marketplace_status"] == "closed" and fresh["requirements"] == []
 
@@ -31,7 +31,11 @@ async def test_a_country_opens_only_when_its_launch_checks_are_done(client, fact
     assert early.json()["error"]["code"] == "INVALID_TRANSITION"
     added = await client.post(
         f"{base}/requirements",
-        json={"kind": "business_registration", "required": True, "label": "BIPA registration certificate"},
+        json={
+            "kind": "business_registration",
+            "required": True,
+            "label": "Business registration certificate",
+        },
         headers=admin,
     )
     assert added.status_code == 200, added.text
@@ -71,7 +75,7 @@ async def test_a_country_opens_only_when_its_launch_checks_are_done(client, fact
     rid = live.json()["requirements"][0]["id"]
     edited = await client.put(
         f"{base}/requirements/{rid}",
-        json={"kind": "business_registration", "required": True, "label": "BIPA certificate"},
+        json={"kind": "business_registration", "required": True, "label": "Registration certificate"},
         headers=admin,
     )
     assert (
@@ -83,7 +87,7 @@ async def test_a_country_opens_only_when_its_launch_checks_are_done(client, fact
     assert withdrawn.json()["marketplace_status"] == "listing"
 
     rows = (await client.get("/admin/markets", headers=admin)).json()["data"]
-    assert {r["country"] for r in rows} >= {"ZA", "NA"}
+    assert {r["country"] for r in rows} >= {"ZA", "KE"}
 
 
 async def test_markets_need_the_countries_permission(client, factory):
@@ -106,3 +110,31 @@ async def test_verification_is_refused_where_the_market_is_closed(client, factor
     assert r.json()["error"]["code"] == "INVALID_TRANSITION"
     assert r.json()["error"]["details"]["country"] == "BW"
     assert (await client.get("/listing", headers=gm)).json()["market_status"] == "closed"
+
+
+SADC = {"AO", "BW", "CD", "KM", "LS", "MG", "MU", "MW", "MZ", "NA", "SC", "SZ", "TZ", "ZA", "ZM", "ZW"}
+
+
+async def test_every_sadc_country_is_a_market_with_drafts(client, factory, owner_engine):
+    """D105: all 16 SADC states exist as markets; only South Africa verifies properties; each
+    has a draft document list and the confirmed-in-research levies stay drafts."""
+    admin = await platform(factory)
+    rows = {r["country"]: r for r in (await client.get("/admin/markets", headers=admin)).json()["data"]}
+    assert set(rows) >= SADC
+    assert rows["ZA"]["marketplace_status"] == "listing"
+    assert all(rows[c]["marketplace_status"] == "closed" for c in SADC - {"ZA", "NA"})
+    na = (await client.get("/admin/markets/BW", headers=admin)).json()
+    labels = {r["label"] for r in na["requirements"]}
+    assert "Tourist Enterprise Licence (category A or B)" in labels and all(
+        r["draft"] for r in na["requirements"]
+    )
+    async with owner_engine.connect() as conn:
+        charges = dict(
+            (
+                await conn.execute(
+                    text("SELECT code, draft FROM app.country_charges WHERE country IN ('NA','BW','ZM','MU')")
+                )
+            ).all()
+        )
+    assert {"na_tourism_levy", "bw_training_levy", "zm_tourism_levy", "mu_tourist_fee"} <= set(charges)
+    assert not any(charges[c] is False for c in ("bw_training_levy", "zm_tourism_levy", "mu_tourist_fee"))

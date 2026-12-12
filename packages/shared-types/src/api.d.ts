@@ -9209,7 +9209,7 @@ export interface components {
             /** Phone */
             phone?: string | null;
             /** Property Type */
-            property_type?: ("hotel" | "boutique_hotel" | "resort" | "motel" | "inn" | "lodge" | "guest_house" | "bed_and_breakfast" | "aparthotel" | "serviced_apartments" | "holiday_home" | "country_house" | "hostel" | "camp" | "other") | null;
+            property_type?: ("hotel" | "boutique_hotel" | "resort" | "motel" | "inn" | "lodge" | "safari_lodge" | "tented_camp" | "guest_house" | "bed_and_breakfast" | "farm_stay" | "aparthotel" | "serviced_apartments" | "self_catering" | "holiday_home" | "country_house" | "hostel" | "camp" | "other") | null;
             /** Room Count */
             room_count?: number | null;
             /** Website */
@@ -13248,7 +13248,7 @@ export interface components {
             /** Phone */
             phone?: string | null;
             /** Property Type */
-            property_type?: ("hotel" | "boutique_hotel" | "resort" | "motel" | "inn" | "lodge" | "guest_house" | "bed_and_breakfast" | "aparthotel" | "serviced_apartments" | "holiday_home" | "country_house" | "hostel" | "camp" | "other") | null;
+            property_type?: ("hotel" | "boutique_hotel" | "resort" | "motel" | "inn" | "lodge" | "safari_lodge" | "tented_camp" | "guest_house" | "bed_and_breakfast" | "farm_stay" | "aparthotel" | "serviced_apartments" | "self_catering" | "holiday_home" | "country_house" | "hostel" | "camp" | "other") | null;
             /** Room Count */
             room_count?: number | null;
             /** Timezone */

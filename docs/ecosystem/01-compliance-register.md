@@ -149,3 +149,42 @@ Sources: [Afriwise on the Tourism Act No. 5 of 2026](https://www.afriwise.com/bl
 3. Decide the payment model (pay-at-property first is recommended; online collection needs a TPPP route).
 4. Have an attorney confirm: cancellation-policy wording under CPA s17, the property terms (no parity clauses), the verification document lists for ZA and ZW, and the Immigration reg. 36 approach.
 5. Before opening Zimbabwe: POTRAZ data controller licence and DPO.
+
+## 14. Southern Africa (all SADC member states)
+
+Added 2026-12-13 at the owner's request ("cover all southern African countries"); D105.
+Every SADC country now exists as a market (Admin > Markets). All except South Africa start
+**closed**. Each has the seven launch checks, a draft document list and, where the research
+found one, a draft levy. **Everything below is research from public sources, not legal
+advice, and every draft must be confirmed with a local adviser before a market opens.**
+Hotel signups (Admin > Countries) are a separate, owner-controlled switch and were not opened.
+
+| Country | Data protection law (status found) | Tourism registration found | Levy seeded (draft) | Languages for the marketplace |
+|---|---|---|---|---|
+| South Africa (ZA) | POPIA, in force (sections 1–13) | TGCSA grading voluntary; municipal licensing | none (TOMSA is voluntary) | English, Afrikaans, isiZulu |
+| Namibia (NA) | **No law in force**; Data Protection Bill pending (2025–26) | Namibia Tourism Board registration and grading (NTB Act 21 of 2000; GN 139/2004; star grading GN 204/2012) | 2 % of the amount charged, to NTB (GN 137/2004; campsites and caravan parks excluded) | English |
+| Botswana (BW) | Data Protection Act 2024, in force 14 Jan 2025 | Tourist Enterprise Licence, category A (hotels, guest houses) or B (camps, lodges); grading within 12 months (Tourism Regulations S.I. 48/2010) | P10 per paying guest per night, Tourism Industry Training Fund (S.I. 79/2013) | English, Setswana |
+| Zambia (ZM) | Data Protection Act 2021, in force | Tourism and Hospitality Licence, Zambia Tourism Agency (Act 13 of 2015, ss 25–27) | 1.5 % tourism levy on accommodation, remitted to ZRA by the 14th (S.I. 56/2016) | English |
+| Zimbabwe (ZW) | Cyber and Data Protection Act; POTRAZ licence and DPO (section 9) | ZTA registration (section 9) | 2 % (section 9) | English |
+| Mauritius (MU) | Data Protection Act 2017 | Tourism Authority licence; hotel classification | EUR 3 per tourist per night from 1 Oct 2025 (MRA); stored in EUR, so not applied to MUR prices until set in MUR | English, French |
+| Seychelles (SC) | Not confirmed in this research | Not confirmed | **Not seeded**: the Tourism Environmental Sustainability Levy is per person per night with rates by establishment size (SCR 75–100 from 1 Jan 2026); the engine cannot express size tiers yet (gap) | English, French |
+| Tanzania (TZ) | Not confirmed in this research | Tourism business licence (to confirm) | **Not seeded**: current Tourism Development Levy rates unconfirmed; Zanzibar charges USD 5 per occupied room per night (regional) | English, Swahili |
+| Eswatini (SZ) | Data Protection Act 2022 | Not confirmed | none found | English, siSwati |
+| Lesotho (LS) | Data Protection Act 2011 | Not confirmed (LTDC promotes tourism) | none found | English, Sesotho |
+| Malawi (MW) | Sources conflict (draft vs enacted) | Not confirmed | none found | English |
+| Mozambique (MZ) | **No law found** | Not confirmed | none found | Portuguese |
+| Angola (AO) | A law exists (listed in 2025 sources; name not confirmed) | Not confirmed | none found | Portuguese |
+| DR Congo (CD) | Not researched | Not researched | none | French |
+| Madagascar (MG) | Not researched | Not researched | none | French, Malagasy |
+| Comoros (KM) | Not researched | Not researched | none | French, Arabic |
+
+Engineering consequences:
+- The marketplace ships English first with Portuguese and French next (02-global-expansion 3.5).
+- Levies with size tiers or category exclusions (Seychelles; Namibia's campsite exclusion)
+  need the country-charge rules to gain conditions by property category and size: noted for
+  E8. Until then the Namibia draft must not be confirmed for camp properties.
+- Where a country has no data protection law in force (Namibia, Mozambique), POPIA-level
+  protection still applies to what Diyneco processes, and the data location check must say why
+  the chosen hosting is lawful.
+
+Sources: [Namibia levy regulations GN 137/2004](https://namiblii.org/akn/na/act/gn/2004/137/eng@2017-11-15); [NTB Act regulations (LAC)](https://www.lac.org.na/laws/annoREG/Namibia%20Tourism%20Board%20Act%2021%20of%202000-Regulations%202004-137.pdf); [Botswana Tourism Regulations S.I. 48/2010](https://testelaws.botswanalaws.com/PDF/StatutesActpdf/2010Subsidiarypdf/TOURISM%20REGULATIONS,%20S.%20I.%20NO.%2048%20OF%202010.pdf); [S.I. 79/2013](https://testelaws.botswanalaws.com/PDF/StatutesActpdf/2013Subsidiarypdf/TOURISM%20(AMENDMENT)%20REGULATIONS,%20S.%20I.%20NO.%2079%20OF%202013.pdf); [Botswana tourist enterprise licence](https://gov.bw/tourism/application-tourist-enterprise-licence-tel); [Zambia Tourism Levy Regulations 2016](https://zambialii.org/akn/zm/act/si/2016/56/eng@2016-07-22/source); [Tourism and Hospitality Act 2015](https://zambialii.org/akn/zm/act/2015/13/eng@2015-08-14); [MRA tourist fee](https://mra.mu/index.php/eservices1/tourist-fee); [Seychelles levy update 2026](https://tourism.gov.sc/?p=8950); [Zanzibar hotel levy](https://www.zanrevenue.org/tax/hotel-levy); [MISA data protection in SADC](https://data.misa.org/api/files/1695922334946ebniq2j5xsr.pdf); [Biometric Update on Southern Africa laws](https://www.biometricupdate.com/202406/data-protection-laws-in-southern-africa-big-win-for-digital-rights-report); [Namibia bill status (The Brief)](https://thebrief.com.na/2025/08/namibias-data-protection-bill-to-be-tabled-in-september/).

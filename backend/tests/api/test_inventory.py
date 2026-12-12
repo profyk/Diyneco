@@ -182,6 +182,6 @@ async def test_country_charges_apply_only_once_confirmed(client, factory, owner_
         await client.delete(f"/admin/markets/NA/charges/{levy.json()['id']}", headers=admin)
     ).status_code == 204
     rows = (await client.get("/admin/markets/NA/charges", headers=admin)).json()["data"]
-    assert rows[0]["ends_on"] is not None
+    assert next(r for r in rows if r["code"] == "na_levy")["ends_on"] is not None
     zw = (await client.get("/admin/markets/ZW/charges", headers=admin)).json()["data"]
     assert zw[0]["code"] == "zw_tourism_levy" and zw[0]["draft"] is True
