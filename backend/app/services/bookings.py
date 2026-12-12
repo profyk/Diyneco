@@ -44,6 +44,7 @@ from app.db.session import TenantContext, UnitOfWork, set_tenant
 from app.models.domain import Room, RoomType, Stay
 from app.models.rates import Booking, BookingEvent, CancellationPolicy, InventoryBlock
 from app.models.tenancy import Hotel, HotelSettings
+from app.notifications.branding import Brand
 from app.realtime.outbox import emit, hotel_channel
 from app.services import inventory
 from app.services.rooms import money
@@ -507,6 +508,7 @@ async def _confirmation_email(
         subject=f"Booking {b.reference} confirmed: {hotel.name}",
         body="\n".join(lines),
         subject_ref={"booking_id": str(b.id)},
+        brand=Brand(name=hotel.name),
     )
 
 

@@ -205,7 +205,7 @@ async def _main() -> None:
     worker = Worker(
         db,
         keyring=keyring_for(settings, db),
-        mailer=Mailer(provider=provider, sender=settings.email_from),
+        mailer=Mailer(provider=provider, sender=settings.email_from, logo_url=settings.email_logo_url),
         http=httpx.AsyncClient(),
         storage=build_storage(
             settings,

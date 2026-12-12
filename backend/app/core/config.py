@@ -69,6 +69,9 @@ class Settings(BaseSettings):
     email_provider: str = "console"
     email_provider_key: str | None = None
     email_from: str = "Diyneco <no-reply@diyneco.com>"
+    # EMAIL_PROVIDER: console | smtp | resend (D107). For resend, EMAIL_PROVIDER_KEY is the API
+    # key and EMAIL_FROM must use a domain verified in Resend.
+    email_logo_url: str | None = None  # public URL of the logo shown in branded emails
     # smtp: "smtp://user@host:587" (STARTTLS) or "smtps://user@host:465"; the password is
     # EMAIL_PROVIDER_KEY so the secret stays in one variable (DECISIONS D52).
     email_smtp_url: str | None = None
@@ -156,6 +159,10 @@ class Settings(BaseSettings):
 
         if self.app_env == "production" and self.kms_provider == "local":
             raise ValueError("KMS_PROVIDER=local is not allowed in production")
+        if self.email_provider not in ("console", "smtp", "resend"):
+            raise ValueError("EMAIL_PROVIDER must be console, smtp or resend")
+        if self.email_provider == "resend" and not self.email_provider_key:
+            raise ValueError("missing or placeholder configuration: EMAIL_PROVIDER_KEY")
         if self.app_env == "production" and self.email_provider == "console":
             raise ValueError("EMAIL_PROVIDER=console is not allowed in production")
         if "*" in self.cors_allowed_origins:

@@ -74,7 +74,7 @@ def build_state(settings: Settings, email_provider: EmailProvider | None = None)
         jwt=jwt,
         keyring=keyring_for(settings, db),
         limiter=build_rate_limiter(settings.redis_url),
-        mailer=Mailer(provider=email_provider, sender=settings.email_from),
+        mailer=Mailer(provider=email_provider, sender=settings.email_from, logo_url=settings.email_logo_url),
         storage=build_storage(settings, jwt),
     )
 

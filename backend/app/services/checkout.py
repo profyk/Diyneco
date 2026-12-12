@@ -149,6 +149,7 @@ async def _supplier(uow: UnitOfWork, ctx: TenantContext, settings: Any) -> dict[
         "tax_label": settings.tax_label,  # VAT, GST, IVA... (D69)
         "phone": hotel.phone,
         "email": hotel.email,
+        "logo_path": hotel.logo_path,
     }
 
 
@@ -264,7 +265,13 @@ async def _issue(
         "credits_number": credits.number if credits else None,
         "reason": reason,
     }
-    pdf = invoice_pdf.render(document)
+    logo = None
+    if supplier.get("logo_path"):
+        try:
+            logo = await st.storage.get(st.settings.storage_bucket_assets, supplier["logo_path"])
+        except Exception:
+            logo = None  # a missing logo never blocks an invoice
+    pdf = invoice_pdf.render(document, logo)
     key = hotel_key(ctx.hotel_id, "invoices", f"{invoice_id}.pdf")
     await st.storage.put(st.settings.storage_bucket_invoices, key, pdf, "application/pdf")
     invoice = (
