@@ -2407,6 +2407,257 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/customer/auth/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Forgot */
+        post: operations["forgot_api_v1_customer_auth_forgot_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["login_api_v1_customer_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout */
+        post: operations["logout_api_v1_customer_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refresh */
+        post: operations["refresh_api_v1_customer_auth_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register
+         * @description Always 202, whether or not the address has an account; a code is emailed.
+         */
+        post: operations["register_api_v1_customer_auth_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/auth/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resend */
+        post: operations["resend_api_v1_customer_auth_resend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/auth/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset */
+        post: operations["reset_api_v1_customer_auth_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/auth/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify */
+        post: operations["verify_api_v1_customer_auth_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Bookings */
+        get: operations["my_bookings_api_v1_customer_bookings_get"];
+        put?: never;
+        /**
+         * Book
+         * @description Books at the price the traveller saw (`expected_total_minor`), after accepting the policy.
+         */
+        post: operations["book_api_v1_customer_bookings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/bookings/{reference}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Booking */
+        get: operations["my_booking_api_v1_customer_bookings__reference__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/bookings/{reference}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel */
+        post: operations["cancel_api_v1_customer_bookings__reference__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/favourites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Favourites */
+        get: operations["favourites_api_v1_customer_favourites_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/favourites/{property_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add Favourite */
+        put: operations["add_favourite_api_v1_customer_favourites__property_id__put"];
+        post?: never;
+        /** Remove Favourite */
+        delete: operations["remove_favourite_api_v1_customer_favourites__property_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["me_api_v1_customer_me_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Me
+         * @description Deletes the account's personal details (POPIA); bookings keep what the property must.
+         */
+        delete: operations["delete_me_api_v1_customer_me_delete"];
+        options?: never;
+        head?: never;
+        /** Patch Me */
+        patch: operations["patch_me_api_v1_customer_me_patch"];
+        trace?: never;
+    };
     "/api/v1/deliveries": {
         parameters: {
             query?: never;
@@ -3717,6 +3968,97 @@ export interface paths {
         put?: never;
         /** Submit */
         post: operations["submit_api_v1_listing_verification_submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Destinations */
+        get: operations["destinations_api_v1_marketplace_destinations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/images/{image_id}/{width}.webp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Image */
+        get: operations["image_api_v1_marketplace_images__image_id___width__webp_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/properties/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Property Page */
+        get: operations["property_page_api_v1_marketplace_properties__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search
+         * @description Verified properties in live markets. Filters: text, country, region, city, property
+         *     types, amenities, guests, price per night (within one currency), near a point (the point is
+         *     used for this search only). With dates, only properties with a bookable room are returned,
+         *     each with its real total for the stay.
+         */
+        get: operations["search_api_v1_marketplace_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suggest */
+        get: operations["suggest_api_v1_marketplace_suggest_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5804,6 +6146,14 @@ export interface components {
             password: string;
             /** Pin */
             pin: string;
+        };
+        /** Accepted */
+        Accepted: {
+            /**
+             * Status
+             * @default accepted
+             */
+            status: string;
         };
         /** AcceptedResponse */
         AcceptedResponse: {
@@ -7935,6 +8285,100 @@ export interface components {
             payments_month: components["schemas"]["SignedMoney"];
             today: components["schemas"]["SignedMoney"];
         };
+        /** CustomerLogin */
+        CustomerLogin: {
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
+        };
+        /** CustomerOut */
+        CustomerOut: {
+            /** Country */
+            country: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Email */
+            email: string;
+            /** Email Verified */
+            email_verified: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Marketing Opt In */
+            marketing_opt_in: boolean;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string | null;
+        };
+        /** CustomerPatch */
+        CustomerPatch: {
+            /** Country */
+            country?: string | null;
+            /** Marketing Consent Text */
+            marketing_consent_text?: string | null;
+            /** Marketing Opt In */
+            marketing_opt_in?: boolean | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
+        /** CustomerRefresh */
+        CustomerRefresh: {
+            /** Refresh Token */
+            refresh_token?: string | null;
+        };
+        /** CustomerRegister */
+        CustomerRegister: {
+            /** Country */
+            country?: string | null;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Marketing Consent Text */
+            marketing_consent_text?: string | null;
+            /** Marketing Opt In */
+            marketing_opt_in?: boolean | null;
+            /** Name */
+            name: string;
+            /** Password */
+            password: string;
+            /** Phone */
+            phone?: string | null;
+        };
+        /** CustomerReset */
+        CustomerReset: {
+            /** Code */
+            code: string;
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
+        };
+        /** CustomerTokens */
+        CustomerTokens: {
+            /** Access Token */
+            access_token: string;
+            customer: components["schemas"]["CustomerOut"];
+            /** Expires In */
+            expires_in: number;
+            /** Refresh Token */
+            refresh_token: string | null;
+            /**
+             * Token Type
+             * @default Bearer
+             */
+            token_type: string;
+        };
         /** DailyClosePut */
         DailyClosePut: {
             cash_counted?: components["schemas"]["Money"] | null;
@@ -7976,6 +8420,25 @@ export interface components {
             reviewed_by: string | null;
             /** Tips By Staff */
             tips_by_staff: components["schemas"]["CloseTips"][];
+        };
+        /** Destination */
+        Destination: {
+            /** City */
+            city: string | null;
+            /** Count */
+            count: number;
+            /** Country */
+            country: string;
+            /** Country Name */
+            country_name: string;
+            from_price: components["schemas"]["Money"] | null;
+            /** Region */
+            region: string | null;
+        };
+        /** DestinationList */
+        DestinationList: {
+            /** Data */
+            data: components["schemas"]["Destination"][];
         };
         /** DeviceInfo */
         DeviceInfo: {
@@ -8214,6 +8677,18 @@ export interface components {
             /** Unit Amount Minor */
             unit_amount_minor: number;
         };
+        /** EmailCode */
+        EmailCode: {
+            /** Code */
+            code: string;
+            /** Email */
+            email: string;
+        };
+        /** EmailOnly */
+        EmailOnly: {
+            /** Email */
+            email: string;
+        };
         /**
          * EntryContent
          * @description A page is blocks; a post is a body with an excerpt, a cover and tags.
@@ -8368,6 +8843,24 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** Facet */
+        Facet: {
+            /** Count */
+            count: number;
+            /** Name */
+            name?: string | null;
+            /** Value */
+            value: string;
+        };
+        /** Facets */
+        Facets: {
+            /** Cities */
+            cities: components["schemas"]["Facet"][];
+            /** Countries */
+            countries: components["schemas"]["Facet"][];
+            /** Property Types */
+            property_types: components["schemas"]["Facet"][];
+        };
         /** Faq */
         Faq: {
             /** Heading */
@@ -8386,6 +8879,11 @@ export interface components {
             answer: string;
             /** Question */
             question: string;
+        };
+        /** FavouriteList */
+        FavouriteList: {
+            /** Data */
+            data: string[];
         };
         /** FeatureItem */
         FeatureItem: {
@@ -10475,6 +10973,40 @@ export interface components {
              */
             status: "closed" | "listing" | "live";
         };
+        /** MarketplaceBookingIn */
+        MarketplaceBookingIn: {
+            /** Accept Policy */
+            accept_policy: boolean;
+            /** Adults */
+            adults: number;
+            /**
+             * Arrival
+             * Format: date
+             */
+            arrival: string;
+            /** Children */
+            children?: number | null;
+            /**
+             * Departure
+             * Format: date
+             */
+            departure: string;
+            /** Expected Total Minor */
+            expected_total_minor: number;
+            /** Guest Name */
+            guest_name?: string | null;
+            /** Guest Phone */
+            guest_phone?: string | null;
+            /**
+             * Room Type Id
+             * Format: uuid
+             */
+            room_type_id: string;
+            /** Slug */
+            slug: string;
+            /** Special Requests */
+            special_requests?: string | null;
+        };
         /** MeHotel */
         MeHotel: {
             /** Code */
@@ -11482,6 +12014,21 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** Place */
+        Place: {
+            /** City */
+            city?: string | null;
+            /** Count */
+            count?: number | null;
+            /** Country */
+            country: string;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Region */
+            region?: string | null;
+        };
         /** PlaceOrder */
         PlaceOrder: {
             /** Lines */
@@ -11985,6 +12532,148 @@ export interface components {
             hotel_id: string;
             /** Role Codes */
             role_codes: ("hotel_owner" | "hotel_admin" | "general_manager" | "reception_manager" | "receptionist" | "finance_manager" | "kitchen_manager" | "kitchen_staff" | "room_service_manager" | "room_service_staff")[];
+        };
+        /** PropertyCard */
+        PropertyCard: {
+            /** Amenities */
+            amenities: string[];
+            /** City */
+            city: string | null;
+            /** Country */
+            country: string;
+            /** Country Name */
+            country_name: string;
+            /** Distance Km */
+            distance_km: number | null;
+            from_price: components["schemas"]["Money"] | null;
+            /** Headline */
+            headline: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Image */
+            image: string | null;
+            /** Image Count */
+            image_count: number;
+            /** Inspected */
+            inspected: boolean;
+            /** Latitude */
+            latitude: number | null;
+            /** Longitude */
+            longitude: number | null;
+            /** Max Guests */
+            max_guests: number;
+            /** Name */
+            name: string;
+            /** Property Type */
+            property_type: string | null;
+            /** Region */
+            region: string | null;
+            /** Slug */
+            slug: string;
+            stay: components["schemas"]["StayPrice"] | null;
+            /** Suburb */
+            suburb: string | null;
+            /** Verified */
+            verified: boolean;
+        };
+        /** PropertyHit */
+        PropertyHit: {
+            /** City */
+            city: string | null;
+            /** Country */
+            country: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
+        /** PropertyImageOut */
+        PropertyImageOut: {
+            /** Area */
+            area: string | null;
+            /** Caption */
+            caption: string | null;
+            /** Thumb */
+            thumb: string;
+            /** Url */
+            url: string;
+        };
+        /** PropertyPage */
+        PropertyPage: {
+            /** Address Line */
+            address_line: string | null;
+            /** Amenities */
+            amenities: string[];
+            /** Check In From */
+            check_in_from: string | null;
+            /** Check Out Until */
+            check_out_until: string | null;
+            /** Children Allowed */
+            children_allowed: boolean;
+            /** City */
+            city: string | null;
+            /** Country */
+            country: string;
+            /** Country Name */
+            country_name: string;
+            /** Description */
+            description: string;
+            /** Distance Km */
+            distance_km: number | null;
+            from_price: components["schemas"]["Money"] | null;
+            /** Headline */
+            headline: string | null;
+            /** House Rules */
+            house_rules: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Image */
+            image: string | null;
+            /** Image Count */
+            image_count: number;
+            /** Images */
+            images: components["schemas"]["PropertyImageOut"][];
+            /** Inspected */
+            inspected: boolean;
+            /** Latitude */
+            latitude: number | null;
+            /** Longitude */
+            longitude: number | null;
+            /** Max Guests */
+            max_guests: number;
+            /** Name */
+            name: string;
+            /** Pets Allowed */
+            pets_allowed: boolean;
+            /** Policy */
+            policy: string;
+            /** Property Type */
+            property_type: string | null;
+            /** Region */
+            region: string | null;
+            /** Room Types */
+            room_types: components["schemas"]["RoomTypeOffer"][];
+            /** Slug */
+            slug: string;
+            /** Smoking Allowed */
+            smoking_allowed: boolean;
+            stay: components["schemas"]["StayPrice"] | null;
+            /** Suburb */
+            suburb: string | null;
+            supplier: components["schemas"]["Supplier"];
+            /** Verified */
+            verified: boolean;
+            /**
+             * Verified At
+             * Format: date-time
+             */
+            verified_at: string;
         };
         /** ProviderStatusOut */
         ProviderStatusOut: {
@@ -12960,6 +13649,36 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** RoomTypeOffer */
+        RoomTypeOffer: {
+            /** Amenities */
+            amenities: string[];
+            /** Beds */
+            beds: {
+                [key: string]: unknown;
+            }[];
+            /** Capacity */
+            capacity: number | null;
+            /** Description */
+            description: string | null;
+            from_price: components["schemas"]["Money"];
+            /** Id */
+            id: string;
+            /** Images */
+            images: string[];
+            /** Max Adults */
+            max_adults: number | null;
+            /** Max Children */
+            max_children: number | null;
+            /** Name */
+            name: string;
+            /** Quote */
+            quote: {
+                [key: string]: unknown;
+            } | null;
+            /** Size M2 */
+            size_m2: number | null;
+        };
         /** RoomTypeOut */
         RoomTypeOut: {
             /** Amenities */
@@ -13083,6 +13802,20 @@ export interface components {
             name: string;
             /** Windows */
             windows: components["schemas"]["Window"][];
+        };
+        /** SearchOut */
+        SearchOut: {
+            /** Data */
+            data: components["schemas"]["PropertyCard"][];
+            facets: components["schemas"]["Facets"];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Sort */
+            sort: string;
+            /** Total */
+            total: number;
         };
         /** SentOut */
         SentOut: {
@@ -13708,6 +14441,21 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** StayPrice */
+        StayPrice: {
+            /** Available */
+            available: number;
+            /** Nights */
+            nights: number;
+            /** Room Type */
+            room_type: string;
+            /**
+             * Room Type Id
+             * Format: uuid
+             */
+            room_type_id: string;
+            total: components["schemas"]["Money"];
+        };
         /** StayQuoteOut */
         StayQuoteOut: {
             accommodation: components["schemas"]["Money"];
@@ -13932,6 +14680,13 @@ export interface components {
              */
             status: "trial" | "active" | "past_due" | "suspended" | "cancelled";
         };
+        /** SuggestOut */
+        SuggestOut: {
+            /** Places */
+            places: components["schemas"]["Place"][];
+            /** Properties */
+            properties: components["schemas"]["PropertyHit"][];
+        };
         /** SummaryCurrency */
         SummaryCurrency: {
             arr: components["schemas"]["SignedMoney"];
@@ -13948,6 +14703,19 @@ export interface components {
             overdue_invoices: number;
             refunded: components["schemas"]["SignedMoney"];
             test_collected: components["schemas"]["SignedMoney"];
+        };
+        /** Supplier */
+        Supplier: {
+            /** Address */
+            address: string;
+            /** Email */
+            email: string | null;
+            /** Legal Name */
+            legal_name: string;
+            /** Phone */
+            phone: string | null;
+            /** Registration Number */
+            registration_number: string | null;
         };
         /** SupportAccessOut */
         SupportAccessOut: {
@@ -14134,6 +14902,61 @@ export interface components {
              */
             token_type: "Bearer";
             user: components["schemas"]["UserOut"];
+        };
+        /** TravellerBooking */
+        TravellerBooking: {
+            /** Adults */
+            adults: number;
+            /**
+             * Arrival Date
+             * Format: date
+             */
+            arrival_date: string;
+            cancellation_fee: components["schemas"]["Money"] | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Children */
+            children: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Departure Date
+             * Format: date
+             */
+            departure_date: string;
+            /** Nights */
+            nights: number;
+            /** Payment Mode */
+            payment_mode: string;
+            /** Policy */
+            policy: string | null;
+            property: components["schemas"]["TravellerProperty"] | null;
+            /** Reference */
+            reference: string;
+            /** Room Type */
+            room_type: string;
+            /** Status */
+            status: string;
+            total: components["schemas"]["Money"];
+        };
+        /** TravellerBookingList */
+        TravellerBookingList: {
+            /** Data */
+            data: components["schemas"]["TravellerBooking"][];
+        };
+        /** TravellerProperty */
+        TravellerProperty: {
+            /** City */
+            city: string | null;
+            /** Country */
+            country: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
         };
         /** TrialGrant */
         TrialGrant: {
@@ -19688,6 +20511,517 @@ export interface operations {
             };
         };
     };
+    forgot_api_v1_customer_auth_forgot_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailOnly"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    login_api_v1_customer_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerLogin"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerTokens"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout_api_v1_customer_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    refresh_api_v1_customer_auth_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerRefresh"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerTokens"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    register_api_v1_customer_auth_register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerRegister"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resend_api_v1_customer_auth_resend_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailOnly"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_api_v1_customer_auth_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerReset"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_api_v1_customer_auth_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailCode"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerTokens"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_bookings_api_v1_customer_bookings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TravellerBookingList"];
+                };
+            };
+        };
+    };
+    book_api_v1_customer_bookings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketplaceBookingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TravellerBooking"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_booking_api_v1_customer_bookings__reference__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TravellerBooking"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_api_v1_customer_bookings__reference__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TravellerBooking"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    favourites_api_v1_customer_favourites_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FavouriteList"];
+                };
+            };
+        };
+    };
+    add_favourite_api_v1_customer_favourites__property_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_favourite_api_v1_customer_favourites__property_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    me_api_v1_customer_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerOut"];
+                };
+            };
+        };
+    };
+    delete_me_api_v1_customer_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patch_me_api_v1_customer_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_deliveries_api_v1_deliveries_get: {
         parameters: {
             query?: {
@@ -22223,6 +23557,186 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseOut"];
+                };
+            };
+        };
+    };
+    destinations_api_v1_marketplace_destinations_get: {
+        parameters: {
+            query?: {
+                country?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DestinationList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    image_api_v1_marketplace_images__image_id___width__webp_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                image_id: string;
+                width: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    property_page_api_v1_marketplace_properties__slug__get: {
+        parameters: {
+            query?: {
+                arrival?: string | null;
+                departure?: string | null;
+                adults?: number | null;
+                children?: number | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PropertyPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_api_v1_marketplace_search_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                country?: string | null;
+                region?: string | null;
+                city?: string | null;
+                types?: string[] | null;
+                amenities?: string[] | null;
+                arrival?: string | null;
+                departure?: string | null;
+                adults?: number | null;
+                children?: number | null;
+                lat?: number | null;
+                lng?: number | null;
+                radius_km?: number | null;
+                currency?: string | null;
+                price_min?: number | null;
+                price_max?: number | null;
+                children_allowed?: boolean | null;
+                pets_allowed?: boolean | null;
+                sort?: ("recommended" | "price_asc" | "price_desc" | "distance") | null;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_api_v1_marketplace_suggest_get: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

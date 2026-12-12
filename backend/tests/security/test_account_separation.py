@@ -26,6 +26,8 @@ OPEN_TO_EVERY_ACCOUNT = (
     "/signup",
     "/dev-storage",
     "/site/",  # the public website's reads, leads and page views (D83)
+    "/marketplace/",  # public search and property pages (D106)
+    "/customer/auth/",  # traveller sign-up and sign-in (D106)
 )
 
 

@@ -25,6 +25,7 @@ from app.api.v1 import (
     kitchen,
     legal,
     listing,
+    marketplace,
     menu,
     orders,
     plans,
@@ -149,6 +150,9 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
         listing.admin_router,
         inventory.router,
         bookings.router,
+        marketplace.public_router,
+        marketplace.auth_router,
+        marketplace.customer_router,
     ):
         api.include_router(router)
     if isinstance(app_state.storage, LocalStorage):
