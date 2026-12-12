@@ -27,7 +27,7 @@ from app.core.state import AppState
 from app.db.session import TenantContext, UnitOfWork, set_tenant
 from app.models.listings import ListingProperty, Market
 from app.models.rates import Booking
-from app.services import bookings, commission, inventory
+from app.services import booking_payments, bookings, commission, inventory
 from app.services.rooms import money
 
 PAGE_SIZE = 20
@@ -447,6 +447,11 @@ async def book(
 ) -> dict[str, Any]:
     s = uow.session
     p = await _live_property(s, body["slug"])
+    online = body.get("payment") == "online"
+    if online and not booking_payments.available(st):
+        raise AppError(
+            "INVALID_TRANSITION", "Online payment is not available yet. Choose to pay at the property."
+        )
     ctx = TenantContext(
         hotel_id=p.property_id, actor_type="system", actor_id=None, actor_label=f"traveller:{customer_id}"
     )
@@ -466,13 +471,25 @@ async def book(
             "guest_phone": body.get("guest_phone") or customer.phone,
             "special_requests": body.get("special_requests"),
             "expected_total_minor": body["expected_total_minor"],
-            "payment_mode": "pay_at_property",
+            "payment_mode": "online" if online else "pay_at_property",
+            "hold": online,
         },
         channel="marketplace",
         customer_id=customer_id,
         actor_kind="customer",
     )
-    return _traveller_view(result, p)
+    view = _traveller_view(result, p)
+    if online:
+        b = (
+            await s.execute(
+                select(Booking).where(Booking.hotel_id == p.property_id, Booking.id == result["id"])
+            )
+        ).scalar_one()
+        site = (st.settings.marketplace_url or "http://localhost:3007").rstrip("/")
+        pay = await booking_payments.start(st, s, ctx, b, f"{site}/book/pay?ref={b.reference}")
+        view["checkout_url"] = pay["checkout_url"]
+        view["test_mode"] = pay["test_mode"]
+    return view
 
 
 def _traveller_view(b: dict[str, Any], p: ListingProperty | None) -> dict[str, Any]:
@@ -492,6 +509,8 @@ def _traveller_view(b: dict[str, Any], p: ListingProperty | None) -> dict[str, A
         "cancellation_fee": b["cancellation_fee"],
         "cancelled_at": b["cancelled_at"],
         "created_at": b["created_at"],
+        "paid": b.get("paid"),
+        "refunded": b.get("refunded"),
     }
 
 
@@ -565,3 +584,29 @@ async def featured_cards(st: AppState, uow: UnitOfWork) -> list[dict[str, Any]]:
         )
     ).scalars()
     return [{**_card(st, p, None), "sponsored": True} for p in rows]
+
+
+async def sandbox_pay(
+    st: AppState, uow: UnitOfWork, customer_id: uuid.UUID, reference: str, outcome: str
+) -> dict[str, Any]:
+    """Test mode only: the sandbox checkout's outcome, settled on the server (D111)."""
+    s = uow.session
+    hotel_id, booking_id = await _mine(s, customer_id, reference)
+    ctx = TenantContext(hotel_id=hotel_id, actor_type="system", actor_id=None, actor_label="traveller")
+    await set_tenant(s, hotel_id)
+    b = (
+        await s.execute(
+            select(Booking).where(Booking.hotel_id == hotel_id, Booking.id == booking_id).with_for_update()
+        )
+    ).scalar_one()
+    result = await booking_payments.settle(st, s, ctx, b, outcome)
+    if result == "confirmed":
+        await bookings.confirm(st, uow, ctx, booking_id, actor_kind="customer")
+    elif result == "late_refunded" and b.status == "held":
+        await bookings._expire(s, ctx, b)
+    b = (
+        await s.execute(select(Booking).where(Booking.hotel_id == hotel_id, Booking.id == booking_id))
+    ).scalar_one()
+    payload = await bookings.payload_for(s, ctx, b)
+    await set_tenant(s, None)
+    return {**_traveller_view(payload, await _property_of(s, hotel_id)), "payment_result": result}

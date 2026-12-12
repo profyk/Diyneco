@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, datetime, time
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, EmailStr, Field, StringConstraints
 
@@ -236,6 +236,7 @@ class MarketplaceBookingIn(StrictModel):
     special_requests: Annotated[str, StringConstraints(max_length=1000)] | None = None
     expected_total_minor: Annotated[int, Field(ge=0, strict=True)]
     accept_policy: bool
+    payment: Literal["at_property", "online"] | None = None
 
 
 class TravellerProperty(BaseModel):
@@ -261,6 +262,15 @@ class TravellerBooking(BaseModel):
     cancellation_fee: Money | None
     cancelled_at: datetime | None
     created_at: datetime
+    paid: Money | None = None
+    refunded: Money | None = None
+    checkout_url: str | None = None
+    test_mode: bool | None = None
+    payment_result: str | None = None
+
+
+class SandboxOutcome(StrictModel):
+    outcome: Literal["succeeded", "failed"]
 
 
 class TravellerBookingList(BaseModel):

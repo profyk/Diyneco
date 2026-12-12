@@ -191,3 +191,34 @@ class Promotion(Base):
     cancelled_at: Mapped[datetime | None]
     created_by: Mapped[uuid.UUID | None]
     created_at: Mapped[datetime] = _created()
+
+
+class BookingPaymentAttempt(Base):
+    __tablename__ = "booking_payment_attempts"
+    id: Mapped[uuid.UUID] = _pk()
+    hotel_id: Mapped[uuid.UUID]
+    booking_id: Mapped[uuid.UUID]
+    provider: Mapped[str]
+    provider_ref: Mapped[str | None]
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    currency: Mapped[str] = mapped_column(CHAR(3))
+    status: Mapped[str] = mapped_column(server_default=text("'pending'"))
+    test_mode: Mapped[bool]
+    created_at: Mapped[datetime] = _created()
+    settled_at: Mapped[datetime | None]
+
+
+class BookingMoney(Base):
+    __tablename__ = "booking_money"
+    id: Mapped[uuid.UUID] = _pk()
+    hotel_id: Mapped[uuid.UUID]
+    booking_id: Mapped[uuid.UUID]
+    attempt_id: Mapped[uuid.UUID | None]
+    kind: Mapped[str]
+    reason: Mapped[str]
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    currency: Mapped[str] = mapped_column(CHAR(3))
+    provider: Mapped[str]
+    provider_ref: Mapped[str | None]
+    test_mode: Mapped[bool]
+    created_at: Mapped[datetime] = _created()

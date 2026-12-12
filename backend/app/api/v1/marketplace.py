@@ -44,6 +44,7 @@ from app.schemas.marketplace import (
     FavouriteList,
     MarketplaceBookingIn,
     PropertyPage,
+    SandboxOutcome,
     SearchOut,
     SuggestOut,
     TravellerBooking,
@@ -424,3 +425,11 @@ async def featured(request: Request, uow: Uow, response: Response) -> dict[str, 
     """Featured stays: paid placements, always labelled sponsored (D110)."""
     response.headers["Cache-Control"] = PUBLIC_CACHE
     return {"data": await mp.featured_cards(state_of(request), uow)}
+
+
+@customer_router.post("/bookings/{reference}/sandbox", response_model=TravellerBooking)
+async def sandbox_pay(
+    reference: str, body: SandboxOutcome, request: Request, uow: Uow, me: Me
+) -> dict[str, Any]:
+    """Test mode only (refused in production): finishes the sandbox checkout. No money moves."""
+    return await mp.sandbox_pay(state_of(request), uow, me.id, reference, body.outcome)

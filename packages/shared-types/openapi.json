@@ -3997,6 +3997,16 @@
             "title": "Nights",
             "type": "integer"
           },
+          "paid": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "payment_mode": {
             "title": "Payment Mode",
             "type": "string"
@@ -4014,6 +4024,16 @@
           "reference": {
             "title": "Reference",
             "type": "string"
+          },
+          "refunded": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "room": {
             "anyOf": [
@@ -15908,6 +15928,21 @@
               }
             ],
             "title": "Guest Phone"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "at_property",
+                  "online"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment"
           },
           "room_type_id": {
             "format": "uuid",
@@ -29270,6 +29305,17 @@
             ],
             "title": "Cancelled At"
           },
+          "checkout_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkout Url"
+          },
           "children": {
             "title": "Children",
             "type": "integer"
@@ -29288,9 +29334,30 @@
             "title": "Nights",
             "type": "integer"
           },
+          "paid": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "payment_mode": {
             "title": "Payment Mode",
             "type": "string"
+          },
+          "payment_result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Result"
           },
           "policy": {
             "anyOf": [
@@ -29317,6 +29384,16 @@
             "title": "Reference",
             "type": "string"
           },
+          "refunded": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "room_type": {
             "title": "Room Type",
             "type": "string"
@@ -29324,6 +29401,17 @@
           "status": {
             "title": "Status",
             "type": "string"
+          },
+          "test_mode": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Mode"
           },
           "total": {
             "$ref": "#/components/schemas/Money"
@@ -39917,6 +40005,59 @@
           }
         },
         "summary": "Review",
+        "tags": [
+          "customer"
+        ]
+      }
+    },
+    "/api/v1/customer/bookings/{reference}/sandbox": {
+      "post": {
+        "description": "Test mode only (refused in production): finishes the sandbox checkout. No money moves.",
+        "operationId": "sandbox_pay_api_v1_customer_bookings__reference__sandbox_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference",
+            "required": true,
+            "schema": {
+              "title": "Reference",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxOutcome"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TravellerBooking"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sandbox Pay",
         "tags": [
           "customer"
         ]

@@ -110,6 +110,8 @@ class BookingOut(BaseModel):
     cancellation_fee: Money | None
     created_at: datetime
     version: int
+    paid: Money | None = None
+    refunded: Money | None = None
     events: list[BookingEventOut] | None = None
 
 

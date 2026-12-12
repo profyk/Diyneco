@@ -2794,6 +2794,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/customer/bookings/{reference}/sandbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sandbox Pay
+         * @description Test mode only (refused in production): finishes the sandbox checkout. No money moves.
+         */
+        post: operations["sandbox_pay_api_v1_customer_bookings__reference__sandbox_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customer/favourites": {
         parameters: {
             query?: never;
@@ -7899,6 +7919,7 @@ export interface components {
             id: string;
             /** Nights */
             nights: number;
+            paid?: components["schemas"]["Money"] | null;
             /** Payment Mode */
             payment_mode: string;
             /** Policy */
@@ -7911,6 +7932,7 @@ export interface components {
             };
             /** Reference */
             reference: string;
+            refunded?: components["schemas"]["Money"] | null;
             /** Room */
             room: string | null;
             room_type: components["schemas"]["BookingRoomType"];
@@ -11626,6 +11648,8 @@ export interface components {
             guest_name?: string | null;
             /** Guest Phone */
             guest_phone?: string | null;
+            /** Payment */
+            payment?: ("at_property" | "online") | null;
             /**
              * Room Type Id
              * Format: uuid
@@ -15966,6 +15990,8 @@ export interface components {
             cancellation_fee: components["schemas"]["Money"] | null;
             /** Cancelled At */
             cancelled_at: string | null;
+            /** Checkout Url */
+            checkout_url?: string | null;
             /** Children */
             children: number;
             /**
@@ -15980,17 +16006,23 @@ export interface components {
             departure_date: string;
             /** Nights */
             nights: number;
+            paid?: components["schemas"]["Money"] | null;
             /** Payment Mode */
             payment_mode: string;
+            /** Payment Result */
+            payment_result?: string | null;
             /** Policy */
             policy: string | null;
             property: components["schemas"]["TravellerProperty"] | null;
             /** Reference */
             reference: string;
+            refunded?: components["schemas"]["Money"] | null;
             /** Room Type */
             room_type: string;
             /** Status */
             status: string;
+            /** Test Mode */
+            test_mode?: boolean | null;
             total: components["schemas"]["Money"];
         };
         /** TravellerBookingList */
@@ -22332,6 +22364,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sandbox_pay_api_v1_customer_bookings__reference__sandbox_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SandboxOutcome"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TravellerBooking"];
                 };
             };
             /** @description Validation Error */

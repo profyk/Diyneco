@@ -46,7 +46,7 @@ from app.models.rates import Booking, BookingEvent, CancellationPolicy, Inventor
 from app.models.tenancy import Hotel, HotelSettings
 from app.notifications.branding import Brand
 from app.realtime.outbox import emit, hotel_channel
-from app.services import inventory
+from app.services import booking_payments, inventory
 from app.services.rooms import money
 from app.services.stays import create_guest
 
@@ -556,6 +556,7 @@ async def payload_for(s: AsyncSession, ctx: TenantContext, b: Booking) -> dict[s
         else None,
         "created_at": b.created_at,
         "version": b.version,
+        **await booking_payments.summary(s, ctx.hotel_id, b),
     }
 
 
@@ -742,7 +743,14 @@ async def cancel(
             .returning(Booking)
         )
     ).scalar_one()
-    await _event(s, ctx, b, "cancelled", before, "cancelled", actor_kind, f"{reason_code}; fee {fee}")
+    refund = 0
+    if b.payment_mode == "online":
+        refund = await booking_payments.refund_on_cancel(
+            s, ctx, b, fee, "property_cancelled" if reason_code == "property_request" else "cancellation"
+        )
+    await _event(
+        s, ctx, b, "cancelled", before, "cancelled", actor_kind, f"{reason_code}; fee {fee}; refund {refund}"
+    )
     await write_audit(
         s,
         ctx,

@@ -19,6 +19,7 @@ export function BookingForm({ property, query }: { property: Property; query: Re
   const [phone, setPhone] = useState("");
   const [requests, setRequests] = useState("");
   const [accepted, setAccepted] = useState(false);
+  const [payment, setPayment] = useState<"at_property" | "online">("at_property");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [done, setDone] = useState<Booking | null>(null);
@@ -52,8 +53,7 @@ export function BookingForm({ property, query }: { property: Property; query: Re
           setBusy(true);
           setProblem(null);
           try {
-            setDone(
-              await call<Booking>(
+            const made = await call<Booking>(
                 "POST",
                 "/customer/bookings",
                 {
@@ -68,10 +68,15 @@ export function BookingForm({ property, query }: { property: Property; query: Re
                   special_requests: requests.trim() || null,
                   expected_total_minor: quote.total.amount_minor,
                   accept_policy: accepted,
+                  payment,
                 },
                 { idem: true },
-              ),
-            );
+              );
+            if (made.checkout_url) {
+              router.push(`/book/pay?ref=${made.reference}`);
+              return;
+            }
+            setDone(made);
           } catch (err) {
             if (err instanceof ApiProblem && err.code === "PRICE_CHANGED") router.refresh();
             setProblem(problemText(err));
@@ -113,6 +118,17 @@ export function BookingForm({ property, query }: { property: Property; query: Re
                 </>
               ) : null}
             </div>
+            <fieldset className="grid gap-2 text-sm">
+              <legend className="mb-1 font-semibold">Payment</legend>
+              <label className="flex items-center gap-2">
+                <input type="radio" name="payment" checked={payment === "at_property"} onChange={() => setPayment("at_property")} />
+                {t.pay_at_property}
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="radio" name="payment" checked={payment === "online"} onChange={() => setPayment("online")} />
+                Pay online now (the room is held for 15 minutes while you pay)
+              </label>
+            </fieldset>
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" className="mt-1" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} required />
               {t.accept_policy}
