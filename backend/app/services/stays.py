@@ -22,6 +22,7 @@ from app.core.errors import AppError
 from app.core.state import Keyring
 from app.db.session import TenantContext, UnitOfWork
 from app.models.domain import Adjustment, Folio, Guest, Order, Room, Stay
+from app.models.rates import Booking
 from app.realtime.outbox import emit, hotel_channel
 from app.repositories.hotels import HotelRepository
 from app.repositories.rooms import RoomRepository, RoomTypeRepository
@@ -369,6 +370,19 @@ async def create_reservation(
     return (await stay_payload(uow, ctx, [stay]))[0]
 
 
+async def _booking_snapshot(uow: UnitOfWork, ctx: TenantContext, stay: Stay) -> dict[str, Any] | None:
+    if stay.booking_id is None:
+        return None
+    snap = (
+        await uow.session.execute(
+            select(Booking.price_snapshot).where(
+                Booking.hotel_id == ctx.hotel_id, Booking.id == stay.booking_id
+            )
+        )
+    ).scalar_one_or_none()
+    return dict(snap) if snap else None
+
+
 async def _check_in(uow: UnitOfWork, ctx: TenantContext, stay: Stay) -> Stay:
     repo = StayRepository(uow.session, ctx)
     rooms = RoomRepository(uow.session, ctx)
@@ -385,28 +399,56 @@ async def _check_in(uow: UnitOfWork, ctx: TenantContext, stay: Stay) -> Stay:
         raise AppError("ROOM_NOT_AVAILABLE", "This room is not ready for a guest.")
     ledger = FolioLedger(uow.session, ctx)
     folio = await ledger.open_folio(stay.id, stay.currency)
-    gross, vat = gross_and_vat(
-        stay.nightly_rate_minor,
-        settings.vat_rate_bp,
-        includes_vat=settings.accommodation_rates_include_vat,
-        registered=settings.vat_registered,
-    )
     nights = (stay.departure_date - stay.arrival_date).days
-    await ledger.post(
-        folio,
-        [
+    vat_rate = settings.vat_rate_bp if settings.vat_registered else 0
+    snapshot = await _booking_snapshot(uow, ctx, stay)
+    if snapshot is not None:
+        # A booking posts exactly the prices the guest agreed to, night by night, and its
+        # levies (D104): the snapshot is frozen, so a later rate change never reaches it.
+        lines = [
+            Line(
+                category="accommodation",
+                description=f"Room {room.number}, night of {n['date']}",
+                unit_amount_minor=int(n["gross_minor"]),
+                quantity=1,
+                vat_rate_bp=vat_rate,
+                vat_minor=int(n["vat_minor"]),
+                business_date=date.fromisoformat(n["date"]),
+            )
+            for n in snapshot["nights"]
+        ] + [
+            Line(
+                category="accommodation_tax",
+                description=c["name"],
+                unit_amount_minor=int(c["amount_minor"]),
+                quantity=1,
+                vat_rate_bp=vat_rate if int(c["vat_minor"]) else 0,
+                vat_minor=int(c["vat_minor"]),
+                business_date=stay.arrival_date,
+            )
+            for c in snapshot["charges"]
+            if int(c["amount_minor"]) > 0
+        ]
+    else:
+        gross, vat = gross_and_vat(
+            stay.nightly_rate_minor,
+            settings.vat_rate_bp,
+            includes_vat=settings.accommodation_rates_include_vat,
+            registered=settings.vat_registered,
+        )
+        lines = [
             Line(
                 category="accommodation",
                 description=f"Room {room.number}, night of {stay.arrival_date + timedelta(days=i)}",
                 unit_amount_minor=gross,
                 quantity=1,
-                vat_rate_bp=settings.vat_rate_bp if settings.vat_registered else 0,
+                vat_rate_bp=vat_rate,
                 vat_minor=vat,
                 business_date=stay.arrival_date + timedelta(days=i),
             )
             for i in range(nights)
-        ],
-    )
+        ]
+    await ledger.post(folio, lines)
     now = datetime.now(UTC)
     stay = await repo.update_stay(
         stay.id, {"status": "active", "checked_in_at": now, "checked_in_by": ctx.actor_id}
@@ -418,7 +460,11 @@ async def _check_in(uow: UnitOfWork, ctx: TenantContext, stay: Stay) -> Stay:
         "stay.check_in",
         "stay",
         stay.id,
-        new_value={"room": room.number, "nights": nights, "accommodation_minor": gross * nights},
+        new_value={
+            "room": room.number,
+            "nights": nights,
+            "accommodation_minor": sum(x.unit_amount_minor for x in lines if x.category == "accommodation"),
+        },
     )
     payload = {"stay_id": str(stay.id), "room_id": str(room.id), "room": room.number}
     await emit(
@@ -562,6 +608,12 @@ async def change_dates(
         raise AppError("PRECONDITION_FAILED")
     if stay.status not in ("reserved", "active"):
         raise AppError("INVALID_TRANSITION", f"A {stay.status.replace('_', ' ')} stay cannot change dates.")
+    if stay.booking_id is not None:
+        # The booking froze a price for these exact nights (D104); changing them is a new booking.
+        raise AppError(
+            "INVALID_TRANSITION",
+            "This stay was booked at an agreed price for these dates. Cancel the booking and make a new one.",
+        )
     arrival = body.get("arrival_date") or stay.arrival_date
     departure = body.get("departure_date") or stay.departure_date
     if stay.status == "active" and arrival != stay.arrival_date:

@@ -178,6 +178,7 @@ class Stay(Base):
     currency: Mapped[str] = _currency()
     charges_blocked: Mapped[bool] = mapped_column(server_default=text("false"))
     is_training: Mapped[bool] = mapped_column(server_default=text("false"))
+    booking_id: Mapped[uuid.UUID | None]  # D104
     checked_in_at: Mapped[datetime | None]
     checked_in_by: Mapped[uuid.UUID | None]
     checked_out_at: Mapped[datetime | None]

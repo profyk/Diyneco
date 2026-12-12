@@ -2197,6 +2197,137 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Bookings */
+        get: operations["list_bookings_api_v1_bookings_get"];
+        put?: never;
+        /**
+         * Create Booking
+         * @description Prices on the server, locks the room type, assigns a free room and creates the stay.
+         *     Send `expected_total_minor` to refuse a booking whose price changed since it was shown.
+         */
+        post: operations["create_booking_api_v1_bookings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Booking */
+        get: operations["get_booking_api_v1_bookings__booking_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Booking
+         * @description The fee follows the policy frozen on the booking; death or hospitalisation is free.
+         */
+        post: operations["cancel_booking_api_v1_bookings__booking_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Booking */
+        post: operations["confirm_booking_api_v1_bookings__booking_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}/no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** No Show */
+        post: operations["no_show_api_v1_bookings__booking_id__no_show_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cancellation-policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Policies */
+        get: operations["policies_api_v1_cancellation_policies_get"];
+        put?: never;
+        /** Add Policy */
+        post: operations["add_policy_api_v1_cancellation_policies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cancellation-policies/{policy_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Edit Policy
+         * @description Bookings already made keep the policy they were made under.
+         */
+        put: operations["edit_policy_api_v1_cancellation_policies__policy_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/charge-categories": {
         parameters: {
             query?: never;
@@ -6771,6 +6902,159 @@ export interface components {
              */
             starts_on: string;
         };
+        /** BookingEventOut */
+        BookingEventOut: {
+            /** Action */
+            action: string;
+            /** Actor Kind */
+            actor_kind: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** From Status */
+            from_status: string | null;
+            /** Note */
+            note: string | null;
+            /** To Status */
+            to_status: string | null;
+        };
+        /** BookingIn */
+        BookingIn: {
+            /** Adults */
+            adults: number;
+            /**
+             * Arrival
+             * Format: date
+             */
+            arrival: string;
+            /** Channel */
+            channel?: ("direct" | "phone" | "walk_in") | null;
+            /** Children */
+            children?: number | null;
+            /**
+             * Departure
+             * Format: date
+             */
+            departure: string;
+            /** Expected Total Minor */
+            expected_total_minor?: number | null;
+            /** Guest Email */
+            guest_email?: string | null;
+            /** Guest Name */
+            guest_name: string;
+            /** Guest Phone */
+            guest_phone?: string | null;
+            /** Hold */
+            hold?: boolean | null;
+            /** Policy Id */
+            policy_id?: string | null;
+            /**
+             * Room Type Id
+             * Format: uuid
+             */
+            room_type_id: string;
+            /** Special Requests */
+            special_requests?: string | null;
+        };
+        /** BookingList */
+        BookingList: {
+            /** Data */
+            data: components["schemas"]["BookingOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** BookingOut */
+        BookingOut: {
+            /** Adults */
+            adults: number;
+            /**
+             * Arrival Date
+             * Format: date
+             */
+            arrival_date: string;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Cancel Reason Code */
+            cancel_reason_code: string | null;
+            cancellation_fee: components["schemas"]["Money"] | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Channel */
+            channel: string;
+            /** Children */
+            children: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Departure Date
+             * Format: date
+             */
+            departure_date: string;
+            /** Events */
+            events?: components["schemas"]["BookingEventOut"][] | null;
+            /** Guest Email */
+            guest_email: string | null;
+            /** Guest Name */
+            guest_name: string;
+            /** Guest Phone */
+            guest_phone: string | null;
+            /** Hold Expires At */
+            hold_expires_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nights */
+            nights: number;
+            /** Payment Mode */
+            payment_mode: string;
+            /** Policy */
+            policy: {
+                [key: string]: unknown;
+            };
+            /** Price */
+            price: {
+                [key: string]: unknown;
+            };
+            /** Reference */
+            reference: string;
+            /** Room */
+            room: string | null;
+            room_type: components["schemas"]["BookingRoomType"];
+            /** Special Requests */
+            special_requests: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "held" | "confirmed" | "cancelled" | "no_show" | "expired" | "completed";
+            /**
+             * Stay Id
+             * Format: uuid
+             */
+            stay_id: string;
+            /** Stay Status */
+            stay_status: string | null;
+            total: components["schemas"]["Money"];
+            /** Version */
+            version: number;
+        };
+        /** BookingRoomType */
+        BookingRoomType: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
         /** Breakdown */
         Breakdown: {
             /** Activated */
@@ -6937,6 +7221,16 @@ export interface components {
              * @enum {string}
              */
             type: "cta";
+        };
+        /** CancelIn */
+        CancelIn: {
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Reason Code
+             * @enum {string}
+             */
+            reason_code: "guest_request" | "death_or_hospitalisation" | "property_request" | "other";
         };
         /** CartLine */
         CartLine: {
@@ -11436,6 +11730,50 @@ export interface components {
             /** Roles */
             roles: string[];
         };
+        /** PolicyIn */
+        PolicyIn: {
+            /** Is Default */
+            is_default?: boolean | null;
+            /** Late Fee Bp */
+            late_fee_bp: number;
+            /** Name */
+            name: string;
+            /** No Show Fee Bp */
+            no_show_fee_bp: number;
+            /** Non Refundable */
+            non_refundable?: boolean | null;
+            /** Tiers */
+            tiers: components["schemas"]["Tier"][];
+        };
+        /** PolicyList */
+        PolicyList: {
+            /** Data */
+            data: components["schemas"]["PolicyOut"][];
+        };
+        /** PolicyOut */
+        PolicyOut: {
+            /** Description */
+            description: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Default */
+            is_default: boolean;
+            /** Late Fee Bp */
+            late_fee_bp: number;
+            /** Name */
+            name: string;
+            /** No Show Fee Bp */
+            no_show_fee_bp: number;
+            /** Non Refundable */
+            non_refundable: boolean;
+            /** Tiers */
+            tiers: components["schemas"]["Tier"][];
+            /** Version */
+            version: number;
+        };
         /** PortfolioHotel */
         PortfolioHotel: {
             /** Arrivals Today */
@@ -13766,6 +14104,13 @@ export interface components {
              * @enum {string}
              */
             type: "testimonials";
+        };
+        /** Tier */
+        Tier: {
+            /** Fee Bp */
+            fee_bp: number;
+            /** Min Days */
+            min_days: number;
         };
         /** TokenResponse */
         TokenResponse: {
@@ -18965,6 +19310,289 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WebhookAck"];
+                };
+            };
+        };
+    };
+    list_bookings_api_v1_bookings_get: {
+        parameters: {
+            query?: {
+                status?: ("held" | "confirmed" | "cancelled" | "no_show" | "expired" | "completed") | null;
+                arriving_from?: string | null;
+                arriving_to?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_booking_api_v1_bookings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_booking_api_v1_bookings__booking_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_booking_api_v1_bookings__booking_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_booking_api_v1_bookings__booking_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    no_show_api_v1_bookings__booking_id__no_show_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    policies_api_v1_cancellation_policies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyList"];
+                };
+            };
+        };
+    };
+    add_policy_api_v1_cancellation_policies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_policy_api_v1_cancellation_policies__policy_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                policy_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

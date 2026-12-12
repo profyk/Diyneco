@@ -13,6 +13,7 @@ from app.api.v1 import (
     admin,
     auth,
     billing,
+    bookings,
     company,
     countries,
     dev_storage,
@@ -147,6 +148,7 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
         listing.router,
         listing.admin_router,
         inventory.router,
+        bookings.router,
     ):
         api.include_router(router)
     if isinstance(app_state.storage, LocalStorage):

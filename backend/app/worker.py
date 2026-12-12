@@ -37,6 +37,7 @@ from app.notifications.email import Mailer, build_email_provider
 from app.realtime.bus import Event, EventBus
 from app.services import (
     billing_engine,
+    bookings,
     daily_close_job,
     images,
     integrations,
@@ -174,6 +175,7 @@ class Worker:
                             self.db.sessionmaker, self.storage, self.assets_bucket
                         )
                     last_images = time.monotonic()
+                await bookings.expire_holds(self.db.sessionmaker)
                 drained = await drain_once(self.db.sessionmaker, self.bus)
                 if self.http is not None and self.keyring is not None:
                     await webhook_delivery.deliver_due(

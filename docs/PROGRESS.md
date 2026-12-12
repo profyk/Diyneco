@@ -1,5 +1,21 @@
 # Progress
 
+## 2026-12-13: E4 booking engine (D104)
+
+### Done
+
+- Migration 0042 (bookings, booking events, cancellation policies, stays.booking_id), the
+  booking service (room-type row lock, server quote, PRICE_CHANGED, room assignment, frozen
+  snapshots, holds with worker expiry, CPA-shaped cancellation and no-show fees), check-in
+  posting each booked night from the snapshot, `/bookings` and `/cancellation-policies`, and
+  the merchant Bookings screen (list, new booking with live price, cancel, no-show, policies).
+- 9 tests including six simultaneous bookings for the last room (exactly one wins).
+
+### Known gaps
+
+- Changing a booking's dates means cancelling and rebooking (no modification flow yet).
+- Pay-at-property only; online payment confirms held bookings in E5.
+
 ## 2026-12-13: E2 rates, availability and pricing engine (D103)
 
 ### Done
