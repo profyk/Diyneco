@@ -7,14 +7,13 @@ import { PasswordInput } from "./password-input";
 import { Button, cn, Field, Input } from "./primitives";
 
 /**
- * The Diyneco logo (brand/logo-draft.png, trimmed and resized into each app's
- * public/brand/). It sits on its own white tile so the navy wordmark stays readable in
- * dark and kitchen high-visibility themes. Replace with the SVG master when it exists.
+ * The Diyneco logo (brand/logo.png, resized into each app's public/brand/ by
+ * brand/build_icons.py). It carries its own navy tile, so it reads on every theme.
  */
 export function BrandLogo({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-block rounded-2xl bg-white p-3", className)}>
-      <img src="/brand/diyneco-logo.png" alt="Diyneco" width={640} height={428} className="h-auto w-full" />
+    <span className={cn("inline-block", className)}>
+      <img src="/brand/diyneco-logo.png" alt="Diyneco" width={640} height={640} className="h-auto w-full" />
     </span>
   );
 }

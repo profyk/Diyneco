@@ -49,7 +49,7 @@ export function Help() {
         }}
       >
         <div className="grid gap-3 sm:grid-cols-2">
-          <select className="rounded border border-line bg-white px-3 py-2" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} aria-label="Topic">
+          <select className="rounded border border-line bg-surface px-3 py-2" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} aria-label="Topic">
             {CATEGORIES.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
           <input className="rounded border border-line px-3 py-2" placeholder="Booking reference (optional)" value={f.booking_reference} onChange={(e) => setF({ ...f, booking_reference: e.target.value })} />

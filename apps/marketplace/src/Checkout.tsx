@@ -52,12 +52,12 @@ export function SandboxCheckout() {
                 <button disabled={busy} onClick={() => finish("succeeded")} className="rounded-lg bg-green px-4 py-2 font-semibold text-white">
                   Simulate a successful payment
                 </button>
-                <button disabled={busy} onClick={() => finish("failed")} className="rounded-lg border border-line bg-white px-4 py-2">
+                <button disabled={busy} onClick={() => finish("failed")} className="rounded-lg border border-line bg-surface px-4 py-2">
                   Simulate a failed payment
                 </button>
               </div>
             ) : (
-              <div className="mt-5 rounded-lg bg-white p-4">
+              <div className="mt-5 rounded-lg bg-surface p-4">
                 <p className="font-semibold">
                   {booking.status === "confirmed" ? `✓ ${t.booked_title}` : booking.payment_result === "late_refunded" ? "The hold ran out, so your payment was refunded in full." : `Status: ${booking.status}`}
                 </p>

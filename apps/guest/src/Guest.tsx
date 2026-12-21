@@ -24,6 +24,7 @@ import {
   Input,
   Spinner,
   Textarea,
+  ThemeSwitch,
 } from "@diyneco/shared-ui";
 import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -214,6 +215,7 @@ function Room({ onUnpaired }: { onUnpaired: () => void }) {
           <p className="font-display text-xl font-semibold text-ink">{hotel.name}</p>
           <p className="text-sm text-muted">Room {room.number}</p>
         </div>
+        <ThemeSwitch className="order-last lg:order-none" />
         <nav className="flex gap-2 overflow-x-auto" aria-label="Sections">
           {tabs.map((t) => (
             <Button key={t.key} size="lg" variant={tab === t.key ? "primary" : "secondary"} aria-current={tab === t.key ? "page" : undefined} onClick={() => setTab(t.key)}>

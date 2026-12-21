@@ -6,13 +6,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 
 import { formatMoney } from "./api";
-import { ApiProblem, call, problemText } from "./client";
+import { ChangeDates } from "./ChangeDates";
+import { ApiProblem, call, problemText, savePdf } from "./client";
 import { Help } from "./Help";
 import { WriteReview } from "./Reviews";
 import { useSession } from "./Session";
 
 type Booking = components["schemas"]["TravellerBooking"];
-const field = "w-full rounded-lg border border-line bg-white px-3 py-2.5";
+const field = "w-full rounded-lg border border-line bg-surface px-3 py-2.5";
 
 function Shell({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -265,6 +266,7 @@ export function AccountHome() {
   const [bookings, setBookings] = useState<Booking[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [reviewing, setReviewing] = useState<string | null>(null);
+  const [changing, setChanging] = useState<string | null>(null);
   const [reviewed, setReviewed] = useState<string[]>([]);
   useEffect(() => {
     if (ready && !customer) router.replace("/account/sign-in");
@@ -292,6 +294,20 @@ export function AccountHome() {
       </div>
       <div className="flex items-center gap-2 sm:flex-col sm:items-end">
         <span className="font-bold">{formatMoney(b.total, locale)}</span>
+        {b.status === "confirmed" || b.status === "completed" ? (
+          <button
+            type="button"
+            className="text-sm text-blue hover:underline"
+            onClick={() => savePdf(`/customer/bookings/${b.reference}/confirmation.pdf`, `diyneco-${b.reference}.pdf`).catch((err) => setProblem(problemText(err)))}
+          >
+            {t.download_confirmation}
+          </button>
+        ) : null}
+        {b.status === "confirmed" && b.arrival_date > today ? (
+          <button type="button" className="text-sm text-blue hover:underline" aria-expanded={changing === b.reference} onClick={() => setChanging(changing === b.reference ? null : b.reference)}>
+            {t.change_dates}
+          </button>
+        ) : null}
         {b.status === "confirmed" && b.arrival_date >= today ? (
           <button
             type="button"
@@ -315,6 +331,17 @@ export function AccountHome() {
           </button>
         ) : null}
       </div>
+      {changing === b.reference ? (
+        <div className="sm:col-span-2">
+          <ChangeDates
+            booking={b}
+            onDone={(updated) => {
+              setBookings((bookings ?? []).map((x) => (x.reference === b.reference ? updated : x)));
+              setChanging(null);
+            }}
+          />
+        </div>
+      ) : null}
       {reviewing === b.reference ? (
         <div className="sm:col-span-2">
           <WriteReview reference={b.reference} onDone={() => { setReviewed([...reviewed, b.reference]); setReviewing(null); }} />

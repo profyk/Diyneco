@@ -7,6 +7,9 @@ import { FeedbackWidget } from "@/Help";
 import { dict } from "@/i18n";
 import { currentLocale } from "@/locale";
 import { SessionProvider } from "@/Session";
+import { ThemeSwitch } from "@diyneco/shared-ui";
+
+import { THEME_SCRIPT } from "@diyneco/shared-ui/theme-script";
 
 import "@diyneco/shared-ui/fonts.css";
 import "./globals.css";
@@ -16,10 +19,12 @@ export const metadata: Metadata = {
   title: { default: "Diyneco: verified hotels, lodges and guest houses", template: "%s | Diyneco" },
   description: "Find and book verified hotels, guest houses, lodges, safari camps and self-catering stays across Africa, at the real price for your dates.",
   openGraph: { siteName: "Diyneco", type: "website", images: ["/brand/diyneco-logo.png"] },
-  icons: { icon: "/brand/diyneco-logo.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#0b2350", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#0b2350" },
+    { media: "(prefers-color-scheme: dark)", color: "#050d1c" },
+  ], width: "device-width", initialScale: 1 };
 
 const WEBSITE = (process.env.NEXT_PUBLIC_WEBSITE_URL ?? "https://www.diyneco.com").replace(/\/$/, "");
 
@@ -27,9 +32,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = await currentLocale();
   const t = dict(locale);
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-dvh flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2">
           Skip to content
         </a>
         <SessionProvider locale={locale} t={t}>
@@ -71,7 +79,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </ul>
             </div>
           </div>
-          <p className="border-t border-line py-4 text-center text-xs text-muted">© {new Date().getFullYear()} Diyneco. {t.verified}.</p>
+          <div className="flex flex-wrap items-center justify-center gap-4 border-t border-line py-4 text-xs text-muted">
+            <p>© {new Date().getFullYear()} Diyneco. {t.verified}.</p>
+            <ThemeSwitch />
+          </div>
         </footer>
       </body>
     </html>

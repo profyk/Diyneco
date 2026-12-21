@@ -63,7 +63,7 @@ database/    seeds/  (dev-only)
 packages/    shared-types/ shared-ui/ config/
 docs/        specifications (read-only unless told) + DECISIONS.md + progress notes
 infra/       docker/ deployment/
-brand/       logo and icon drafts (raster; a clean SVG master is still to come)
+brand/       logo.png (approved 2026-12-21) and build_icons.py, which makes every app's icons
 ```
 
 Layering inside the backend is strict: router → tenancy context → service → repository → database. Routers hold no business logic or SQL. Services hold all business rules. Repositories require a `TenantContext` and always filter by `hotel_id`. Events and audit entries are written in the same transaction (outbox) and published only after commit.

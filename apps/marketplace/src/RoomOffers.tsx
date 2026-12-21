@@ -18,7 +18,7 @@ export function RoomOffers({ property }: { property: Property }) {
   const [departure, setDeparture] = useState(params.get("departure") ?? "");
   const [adults, setAdults] = useState(params.get("adults") ?? "2");
   const [children, setChildren] = useState(params.get("children") ?? "0");
-  const field = "rounded-lg border border-line bg-white px-3 py-2";
+  const field = "rounded-lg border border-line bg-surface px-3 py-2";
   return (
     <section aria-labelledby="rooms" className="grid gap-4">
       <h2 id="rooms" className="font-display text-xl font-semibold">

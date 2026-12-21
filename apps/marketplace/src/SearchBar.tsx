@@ -93,14 +93,14 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: Record<
     setOpen(false);
   };
 
-  const field = "w-full rounded-lg border border-line bg-white px-3 py-2.5 text-ink outline-none focus:border-blue";
+  const field = "w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-ink outline-none focus:border-blue";
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         go();
       }}
-      className={`grid gap-2 rounded-2xl bg-white p-3 shadow-float ${compact ? "md:grid-cols-[2fr_1fr_1fr_0.7fr_0.7fr_auto]" : "md:grid-cols-[2.2fr_1fr_1fr_0.7fr_0.7fr_auto]"}`}
+      className={`grid gap-2 rounded-2xl bg-surface p-3 shadow-float ${compact ? "md:grid-cols-[2fr_1fr_1fr_0.7fr_0.7fr_auto]" : "md:grid-cols-[2.2fr_1fr_1fr_0.7fr_0.7fr_auto]"}`}
       role="search"
     >
       <div className="relative">
@@ -125,7 +125,7 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: Record<
           aria-controls="where-list"
         />
         {open && (places.length > 0 || hits.length > 0) ? (
-          <ul id="where-list" role="listbox" className="absolute left-0 right-0 top-full z-20 mt-1 max-h-72 overflow-auto rounded-xl border border-line bg-white py-1 text-ink shadow-float">
+          <ul id="where-list" role="listbox" className="absolute left-0 right-0 top-full z-20 mt-1 max-h-72 overflow-auto rounded-xl border border-line bg-surface py-1 text-ink shadow-float">
             {places.map((pl) => (
               <li key={`${pl.kind}-${pl.label}`}>
                 <button type="button" role="option" aria-selected="false" className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-surface-2" onMouseDown={() => pick(pl)}>

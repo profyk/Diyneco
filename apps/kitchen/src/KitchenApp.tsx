@@ -1,7 +1,7 @@
 "use client";
 
 import { connectRealtime, ok, type RealtimeStatus, setDisplayLocale } from "@diyneco/api-client";
-import { ApiGate, Badge, Button, ErrorNotice, Spinner, ToastProvider } from "@diyneco/shared-ui";
+import { ApiGate, Badge, Button, ErrorNotice, Spinner, ThemeSwitch, ToastProvider } from "@diyneco/shared-ui";
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -273,6 +273,7 @@ function Kitchen({ onStatus }: { onStatus: (m: Mode) => void }) {
           >
             {sound ? "Sound on" : "Sound off"}
           </Button>
+          {highVis ? null : <ThemeSwitch />}
           <Button variant="secondary" size="lg" aria-pressed={highVis} onClick={() => setHighVis(!highVis)}>
             High visibility
           </Button>

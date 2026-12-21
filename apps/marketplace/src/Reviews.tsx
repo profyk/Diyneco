@@ -115,7 +115,7 @@ export function WriteReview({ reference, onDone }: { reference: string; onDone: 
         {SCORES.map((k) => (
           <label key={k} className="grid gap-1">
             {LABELS[k]}
-            <select className="rounded border border-line bg-white px-2 py-1" value={scores[k] ?? ""} onChange={(e) => setScores({ ...scores, [k]: Number(e.target.value) || undefined } as Record<string, number>)}>
+            <select className="rounded border border-line bg-surface px-2 py-1" value={scores[k] ?? ""} onChange={(e) => setScores({ ...scores, [k]: Number(e.target.value) || undefined } as Record<string, number>)}>
               <option value="">—</option>
               {Array.from({ length: 10 }, (_, i) => 10 - i).map((n) => (
                 <option key={n} value={n}>{n}</option>

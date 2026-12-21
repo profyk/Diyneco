@@ -5,5 +5,13 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f3f6fa",
-  "theme_color": "#0b2350"
+  "theme_color": "#0b2350",
+  "icons": [
+    {
+      "src": "/brand/diyneco-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }

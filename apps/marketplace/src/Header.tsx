@@ -18,7 +18,7 @@ export function Header() {
     <header className="sticky top-0 z-30 border-b border-white/10 bg-brand text-white">
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-display text-lg font-semibold" aria-label="Diyneco home">
-          <img src="/brand/diyneco-logo.png" alt="" className="h-7 w-7 rounded bg-white p-0.5" />
+          <img src="/brand/diyneco-icon.png" alt="" width={36} height={36} className="h-9 w-9 rounded-lg" />
           Diyneco
         </Link>
         <nav className="ml-auto flex items-center gap-3 text-sm">

@@ -19,7 +19,7 @@ export function SiteHeader({
     <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <a href="/" className="flex items-center gap-2" aria-label={`${siteName} home`}>
-          <img src="/brand/diyneco-logo.png" alt="" width={120} height={80} className="h-9 w-auto" />
+          <img src="/brand/diyneco-icon.png" alt="" width={40} height={40} className="h-10 w-10 rounded-lg" />
           <span className="font-display text-lg font-semibold text-brand">{siteName}</span>
         </a>
         <nav className="hidden items-center gap-6 md:flex" aria-label="Main">

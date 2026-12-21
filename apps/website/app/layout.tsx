@@ -4,6 +4,9 @@ import { MERCHANT_URL, settings } from "@/api";
 import { DEFAULT_NAV } from "@/defaults";
 import { PageView } from "@/PageView";
 import { SiteHeader } from "@/SiteHeader";
+import { ThemeSwitch } from "@diyneco/shared-ui";
+
+import { THEME_SCRIPT } from "@diyneco/shared-ui/theme-script";
 
 import "@diyneco/shared-ui/fonts.css";
 import "./globals.css";
@@ -22,11 +25,13 @@ export async function generateMetadata(): Promise<Metadata> {
       google: verification.google || undefined,
       other: verification.bing ? { "msvalidate.01": verification.bing } : undefined,
     },
-    icons: { icon: "/brand/diyneco-logo.png" },
   };
 }
 
-export const viewport: Viewport = { themeColor: "#0b2350", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#0b2350" },
+    { media: "(prefers-color-scheme: dark)", color: "#050d1c" },
+  ], width: "device-width", initialScale: 1 };
 
 type Link = { label: string; href: string };
 
@@ -43,7 +48,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         { heading: "Company", links: [{ label: "Blog", href: "/blog" }, { label: "Contact", href: "/contact" }] },
       ];
   return (
-    <html lang={s.default_locale}>
+    <html lang={s.default_locale} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <SiteHeader siteName={s.site_name} links={nav} merchantUrl={MERCHANT_URL} />
         <main className="flex-1">{children}</main>
@@ -92,9 +100,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               ) : null}
             </div>
           </div>
-          <p className="border-t border-line py-4 text-center text-xs text-muted">
-            © {new Date().getFullYear()} {s.site_name}. All rights reserved.
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4 border-t border-line py-4 text-xs text-muted">
+            <p>© {new Date().getFullYear()} {s.site_name}. All rights reserved.</p>
+            <ThemeSwitch />
+          </div>
         </footer>
         <PageView locale={s.default_locale} enabled={(s.analytics as { provider?: string }).provider === "builtin"} />
       </body>

@@ -1,7 +1,7 @@
 "use client";
 
 import { type components, connectRealtime, elapsed, formatMoney, ok, parseAmount, type RealtimeStatus } from "@diyneco/api-client";
-import { Badge, Button, Card, cn, Dialog, EmptyState, ErrorNotice, Field, Input, Spinner } from "@diyneco/shared-ui";
+import { Badge, Button, Card, cn, Dialog, EmptyState, ErrorNotice, Field, Input, Spinner, ThemeSwitch } from "@diyneco/shared-ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
@@ -89,6 +89,7 @@ function Deliveries() {
           </div>
           <div className="flex items-center gap-2">
             <Badge tone={live === "live" ? "good" : "warn"}>{live === "live" ? "Live" : "Offline"}</Badge>
+            <ThemeSwitch />
             <button type="button" className="px-2 py-2 text-sm text-blue" onClick={() => void signOut()}>
               Sign out
             </button>

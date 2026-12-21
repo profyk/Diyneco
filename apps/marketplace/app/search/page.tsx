@@ -55,9 +55,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           </ul>
           {pages > 1 ? (
             <nav className="mt-8 flex justify-center gap-2" aria-label="Pages">
-              {page > 1 ? <Link href={pageHref(page - 1)} className="rounded-lg border border-line bg-white px-3 py-1.5">←</Link> : null}
+              {page > 1 ? <Link href={pageHref(page - 1)} className="rounded-lg border border-line bg-surface px-3 py-1.5">←</Link> : null}
               <span className="px-3 py-1.5 text-sm">{page} / {pages}</span>
-              {page < pages ? <Link href={pageHref(page + 1)} className="rounded-lg border border-line bg-white px-3 py-1.5">→</Link> : null}
+              {page < pages ? <Link href={pageHref(page + 1)} className="rounded-lg border border-line bg-surface px-3 py-1.5">→</Link> : null}
             </nav>
           ) : null}
         </div>

@@ -40,7 +40,7 @@ export function Filters({ facets, currencies }: { facets: Facets; currencies: st
         <label className="mb-1 block font-semibold" htmlFor="sort">
           {t.sort}
         </label>
-        <select id="sort" className="w-full rounded-lg border border-line bg-white px-3 py-2" value={params.get("sort") ?? ""} onChange={(e) => set((p) => (e.target.value ? p.set("sort", e.target.value) : p.delete("sort")))}>
+        <select id="sort" className="w-full rounded-lg border border-line bg-surface px-3 py-2" value={params.get("sort") ?? ""} onChange={(e) => set((p) => (e.target.value ? p.set("sort", e.target.value) : p.delete("sort")))}>
           <option value="">{t.sort_recommended}</option>
           <option value="price_asc">{t.sort_price_asc}</option>
           <option value="price_desc">{t.sort_price_desc}</option>
@@ -64,7 +64,7 @@ export function Filters({ facets, currencies }: { facets: Facets; currencies: st
         <label className="mb-1 block font-semibold" htmlFor="country">
           {t.country}
         </label>
-        <select id="country" className="w-full rounded-lg border border-line bg-white px-3 py-2" value={params.get("country") ?? ""} onChange={(e) => set((p) => { p.delete("city"); return e.target.value ? p.set("country", e.target.value) : p.delete("country"); })}>
+        <select id="country" className="w-full rounded-lg border border-line bg-surface px-3 py-2" value={params.get("country") ?? ""} onChange={(e) => set((p) => { p.delete("city"); return e.target.value ? p.set("country", e.target.value) : p.delete("country"); })}>
           <option value="">{t.any_country}</option>
           {facets.countries.map((c) => (
             <option key={c.value} value={c.value}>
@@ -78,7 +78,7 @@ export function Filters({ facets, currencies }: { facets: Facets; currencies: st
           <label className="mb-1 block font-semibold" htmlFor="city">
             {t.city}
           </label>
-          <select id="city" className="w-full rounded-lg border border-line bg-white px-3 py-2" value={params.get("city") ?? ""} onChange={(e) => set((p) => (e.target.value ? p.set("city", e.target.value) : p.delete("city")))}>
+          <select id="city" className="w-full rounded-lg border border-line bg-surface px-3 py-2" value={params.get("city") ?? ""} onChange={(e) => set((p) => (e.target.value ? p.set("city", e.target.value) : p.delete("city")))}>
             <option value="">—</option>
             {facets.cities.map((c) => (
               <option key={c.value} value={c.value}>
@@ -125,7 +125,7 @@ export function Filters({ facets, currencies }: { facets: Facets; currencies: st
                 type="button"
                 aria-pressed={on}
                 onClick={() => set((p) => { p.delete("amenities"); (on ? amenities.filter((x) => x !== a) : [...amenities, a]).forEach((x) => p.append("amenities", x)); })}
-                className={`rounded-full border px-2.5 py-1 text-xs ${on ? "border-blue bg-tint text-blue" : "border-line bg-white"}`}
+                className={`rounded-full border px-2.5 py-1 text-xs ${on ? "border-blue bg-tint text-blue" : "border-line bg-surface"}`}
               >
                 {a}
               </button>
@@ -148,7 +148,7 @@ export function Filters({ facets, currencies }: { facets: Facets; currencies: st
   );
   return (
     <>
-      <button type="button" className="mb-3 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium lg:hidden" onClick={() => setOpen(!open)} aria-expanded={open}>
+      <button type="button" className="mb-3 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium lg:hidden" onClick={() => setOpen(!open)} aria-expanded={open}>
         {t.filters}
       </button>
       <aside className={`${open ? "block" : "hidden"} rounded-[var(--radius-card)] border border-line bg-surface p-4 lg:block`}>{panel}</aside>
