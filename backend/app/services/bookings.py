@@ -32,17 +32,20 @@ import uuid
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import func, insert, select, text, update
+from sqlalchemy import func, insert, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit.writer import write_audit
+from app.billing import booking_pdf
 from app.billing.folio import business_date
+from app.billing.stay_pricing import Quote
 from app.billing.vat import div_half_up
+from app.core.currencies import format_minor
 from app.core.errors import AppError
 from app.core.state import AppState
 from app.db.session import TenantContext, UnitOfWork, set_tenant
 from app.models.domain import Room, RoomType, Stay
-from app.models.rates import Booking, BookingEvent, CancellationPolicy, InventoryBlock
+from app.models.rates import Booking, BookingEvent, BookingRevision, CancellationPolicy, InventoryBlock
 from app.models.tenancy import Hotel, HotelSettings
 from app.notifications.branding import Brand
 from app.realtime.outbox import emit, hotel_channel
@@ -232,9 +235,32 @@ async def put_policy(
 # --- Creating ------------------------------------------------------------------------------
 
 
+def _check_dates(arrival: date, departure: date, today: date) -> None:
+    if arrival < today:
+        raise _field_error("arrival", "Check-in cannot be in the past.")
+    if departure <= arrival:
+        raise _field_error("departure", "Check-out must be after check-in.")
+    if (arrival - today).days > 550:
+        raise _field_error("arrival", "Bookings open at most 18 months ahead.")
+
+
+def _average_night(q: Quote) -> int:
+    """The folio posts each night from the snapshot; this average is for display."""
+    return div_half_up(
+        sum(int(n["rate_minor"]) + int(n["extra_guests_minor"]) for n in q.nights), len(q.nights)
+    )
+
+
 async def _free_room(
-    s: AsyncSession, ctx: TenantContext, room_type_id: uuid.UUID, arrival: date, departure: date
+    s: AsyncSession,
+    ctx: TenantContext,
+    room_type_id: uuid.UUID,
+    arrival: date,
+    departure: date,
+    moving: Stay | None = None,
 ) -> Room | None:
+    """`moving`: a stay changing its dates. Its own nights do not block it, and it keeps its
+    room when that room is free (even if staff had moved the guest to another type)."""
     h = ctx.hotel_id
     busy_stay = select(Stay.room_id).where(
         Stay.hotel_id == h,
@@ -242,6 +268,10 @@ async def _free_room(
         Stay.arrival_date < departure,
         Stay.departure_date > arrival,
     )
+    wanted = Room.room_type_id == room_type_id
+    if moving is not None:
+        busy_stay = busy_stay.where(Stay.id != moving.id)
+        wanted = or_(wanted, Room.id == moving.room_id)
     busy_block = select(InventoryBlock.room_id).where(
         InventoryBlock.hotel_id == h,
         InventoryBlock.kind == "maintenance",
@@ -253,7 +283,7 @@ async def _free_room(
             await s.execute(
                 select(Room).where(
                     Room.hotel_id == h,
-                    Room.room_type_id == room_type_id,
+                    wanted,
                     Room.deleted_at.is_(None),
                     Room.id.not_in(busy_stay),
                     Room.id.not_in(busy_block.where(InventoryBlock.room_id.is_not(None))),
@@ -265,6 +295,10 @@ async def _free_room(
     )
     if not rooms:
         return None
+    if moving is not None:
+        kept = next((r for r in rooms if r.id == moving.room_id), None)
+        if kept is not None:
+            return kept
     # Natural order: 2 before 10.
     return sorted(rooms, key=lambda r: (len(r.number), r.number))[0]
 
@@ -314,12 +348,7 @@ async def create(
     ).scalar_one()
     today = business_date(settings.timezone)
     arrival, departure = body["arrival"], body["departure"]
-    if arrival < today:
-        raise _field_error("arrival", "Check-in cannot be in the past.")
-    if departure <= arrival:
-        raise _field_error("departure", "Check-out must be after check-in.")
-    if (arrival - today).days > 550:
-        raise _field_error("arrival", "Bookings open at most 18 months ahead.")
+    _check_dates(arrival, departure, today)
     hotel = (await s.execute(select(Hotel).where(Hotel.id == ctx.hotel_id))).scalar_one()
     if hotel.status != "active":
         raise AppError("INVALID_TRANSITION", "This property is not taking bookings.")
@@ -377,7 +406,6 @@ async def create(
         ctx,
         {"name": body["guest_name"], "email": body.get("guest_email"), "phone": body.get("guest_phone")},
     )
-    nights = len(q.nights)
     stay = (
         await s.execute(
             insert(Stay)
@@ -387,10 +415,7 @@ async def create(
                 guest_id=guest.id,
                 arrival_date=arrival,
                 departure_date=departure,
-                # The folio posts each night from the snapshot; this is the average, for display.
-                nightly_rate_minor=div_half_up(
-                    sum(int(n["rate_minor"]) + int(n["extra_guests_minor"]) for n in q.nights), nights
-                ),
+                nightly_rate_minor=_average_night(q),
                 currency=q.currency,
             )
             .returning(Stay)
@@ -479,21 +504,21 @@ async def _event(
 
 
 async def _confirmation_email(
-    st: AppState, uow: UnitOfWork, ctx: TenantContext, hotel: Hotel, b: Booking
+    st: AppState, uow: UnitOfWork, ctx: TenantContext, hotel: Hotel, b: Booking, *, changed: bool = False
 ) -> None:
     if not b.guest_email:
         return
-    total = b.price_snapshot["total_minor"]
+    total = format_minor(b.total_minor, b.currency)
     lines = [
-        f"Your booking at {hotel.name} is confirmed.",
+        f"Your booking at {hotel.name} has new dates."
+        if changed
+        else f"Your booking at {hotel.name} is confirmed.",
         "",
         f"Reference: {b.reference}",
         f"Check-in: {b.arrival_date}  Check-out: {b.departure_date}",
         f"Guests: {b.adults} adult{'s' if b.adults != 1 else ''}"
         + (f", {b.children} children" if b.children else ""),
-        f"Total: {total / 100:.2f} {b.currency} (pay at the property)"
-        if b.payment_mode == "pay_at_property"
-        else f"Total: {total / 100:.2f} {b.currency}",
+        f"Total: {total} (pay at the property)" if b.payment_mode == "pay_at_property" else f"Total: {total}",
         "",
         "Cancellation policy: " + b.policy_snapshot["description"],
         "",
@@ -505,7 +530,7 @@ async def _confirmation_email(
         hotel_id=ctx.hotel_id,
         template="booking_confirmed",
         to=b.guest_email,
-        subject=f"Booking {b.reference} confirmed: {hotel.name}",
+        subject=f"Booking {b.reference} {'changed' if changed else 'confirmed'}: {hotel.name}",
         body="\n".join(lines),
         subject_ref={"booking_id": str(b.id)},
         brand=Brand(name=hotel.name),
@@ -802,6 +827,223 @@ async def no_show(uow: UnitOfWork, ctx: TenantContext, booking_id: uuid.UUID) ->
     await _event(s, ctx, b, "no_show", "confirmed", "no_show", "staff", f"fee {fee}")
     await write_audit(s, ctx, "booking.no_show", "booking", b.id, new_value={"fee_minor": fee})
     return await payload_for(s, ctx, b)
+
+
+# --- Changing dates (D112) -----------------------------------------------------------------
+
+
+async def _change_plan(
+    s: AsyncSession, ctx: TenantContext, booking_id: uuid.UUID, body: dict[str, Any], actor_kind: str
+) -> tuple[Booking, Stay, Room, Quote]:
+    """Locks, checks and prices a change of dates. The room type is locked before the booking,
+    as when booking, so a change can never race a new booking for the last room."""
+    found = await _get(s, ctx, booking_id)
+    await s.execute(
+        select(RoomType.id)
+        .where(RoomType.hotel_id == ctx.hotel_id, RoomType.id == found.room_type_id)
+        .with_for_update()
+    )
+    b = await _get(s, ctx, booking_id, for_update=True)
+    await s.refresh(b)
+    if b.status != "confirmed":
+        raise AppError("INVALID_TRANSITION", f"A {b.status.replace('_', ' ')} booking cannot change dates.")
+    stay = (
+        await s.execute(
+            select(Stay).where(Stay.hotel_id == ctx.hotel_id, Stay.id == b.stay_id).with_for_update()
+        )
+    ).scalar_one()
+    if stay.status != "reserved":
+        raise AppError("INVALID_TRANSITION", "The guest has already checked in; the dates are fixed.")
+    hotel_status = (await s.execute(select(Hotel.status).where(Hotel.id == ctx.hotel_id))).scalar_one()
+    if hotel_status != "active":
+        raise AppError("INVALID_TRANSITION", "This property is not taking bookings.")
+    arrival, departure = body["arrival"], body["departure"]
+    settings = (
+        await s.execute(select(HotelSettings).where(HotelSettings.hotel_id == ctx.hotel_id))
+    ).scalar_one()
+    today = business_date(settings.timezone)
+    _check_dates(arrival, departure, today)
+    if (arrival, departure) == (b.arrival_date, b.departure_date):
+        raise _field_error("arrival", "Choose different dates.")
+    if actor_kind == "customer":
+        # Otherwise moving a stay far ahead and cancelling it there would dodge the fee.
+        fee = cancellation_fee(
+            b.policy_snapshot,
+            b.total_minor,
+            (b.arrival_date - today).days,
+            no_show=False,
+            reason_code="guest_request",
+        )
+        if fee:
+            raise AppError(
+                "INVALID_TRANSITION",
+                "Dates can be changed online only while cancelling is free. Contact the property.",
+            )
+
+    q, tightest, rt = await inventory.quote(s, ctx, b.room_type_id, arrival, departure, b.adults, b.children)
+    # The nightly counts include this very booking, so they cannot say "sold out" here: a room
+    # free on every night, ignoring this stay, decides that. Closures and rate rules still apply.
+    problems = [p for p in inventory.quote_payload(q, tightest, rt)["problems"] if p["code"] != "sold_out"]
+    if problems:
+        raise AppError(
+            "ROOM_NOT_AVAILABLE" if any(p["code"] == "closed" for p in problems) else "VALIDATION_FAILED",
+            problems[0]["message"],
+            details={"problems": problems},
+        )
+    if q.currency != b.currency:
+        raise AppError("INVALID_TRANSITION", "The property's currency changed; make a new booking.")
+    room = await _free_room(s, ctx, b.room_type_id, arrival, departure, moving=stay)
+    if room is None:
+        raise AppError("ROOM_NOT_AVAILABLE", "No room of this type is free on every night.")
+    if b.payment_mode == "online":
+        paid, refunded = await booking_payments.totals(s, ctx.hotel_id, b.id)
+        if q.total_minor > paid - refunded:
+            raise AppError(
+                "INVALID_TRANSITION",
+                "The new dates cost more than was paid online. Cancel this booking and book again.",
+            )
+    return b, stay, room, q
+
+
+async def change_quote(
+    uow: UnitOfWork,
+    ctx: TenantContext,
+    booking_id: uuid.UUID,
+    body: dict[str, Any],
+    actor_kind: str = "staff",
+) -> dict[str, Any]:
+    """What new dates would cost, before anyone agrees to them. Changes nothing."""
+    b, _stay, _room, q = await _change_plan(uow.session, ctx, booking_id, body, actor_kind)
+    return {
+        "arrival_date": body["arrival"],
+        "departure_date": body["departure"],
+        "nights": len(q.nights),
+        "current_total": money(b.total_minor, b.currency),
+        "new_total": money(q.total_minor, b.currency),
+        "difference": money(q.total_minor - b.total_minor, b.currency),
+    }
+
+
+async def change_dates(
+    st: AppState,
+    uow: UnitOfWork,
+    ctx: TenantContext,
+    booking_id: uuid.UUID,
+    body: dict[str, Any],
+    actor_kind: str = "staff",
+) -> dict[str, Any]:
+    """Moves a confirmed booking to new dates at today's price for all its nights. The caller
+    sends the total it showed; the old price stays in booking_revisions and the policy stays."""
+    s = uow.session
+    b, stay, room, q = await _change_plan(s, ctx, booking_id, body, actor_kind)
+    if int(body["expected_total_minor"]) != q.total_minor:
+        raise AppError(
+            "PRICE_CHANGED",
+            "The price changed since it was shown. Check the new total before changing the dates.",
+            details={"total": money(q.total_minor, q.currency)},
+        )
+    old = {
+        "arrival_date": b.arrival_date.isoformat(),
+        "departure_date": b.departure_date.isoformat(),
+        "total_minor": b.total_minor,
+    }
+    new = {
+        "arrival_date": body["arrival"].isoformat(),
+        "departure_date": body["departure"].isoformat(),
+        "total_minor": q.total_minor,
+        "room": room.number,
+    }
+    snapshot = q.snapshot()
+    await s.execute(
+        insert(BookingRevision).values(
+            hotel_id=ctx.hotel_id,
+            booking_id=b.id,
+            from_version=b.version,
+            actor_id=ctx.actor_id if actor_kind == "staff" else b.customer_id,
+            actor_kind=actor_kind,
+            old_arrival_date=b.arrival_date,
+            old_departure_date=b.departure_date,
+            old_total_minor=b.total_minor,
+            old_price_snapshot=b.price_snapshot,
+            new_arrival_date=body["arrival"],
+            new_departure_date=body["departure"],
+            new_total_minor=q.total_minor,
+            new_price_snapshot=snapshot,
+            currency=b.currency,
+        )
+    )
+    await s.execute(
+        update(Stay)
+        .where(Stay.hotel_id == ctx.hotel_id, Stay.id == stay.id)
+        .values(
+            room_id=room.id,
+            arrival_date=body["arrival"],
+            departure_date=body["departure"],
+            nightly_rate_minor=_average_night(q),
+            version=Stay.version + 1,
+        )
+    )
+    b = (
+        await s.execute(
+            update(Booking)
+            .where(Booking.hotel_id == ctx.hotel_id, Booking.id == b.id)
+            .values(
+                arrival_date=body["arrival"],
+                departure_date=body["departure"],
+                total_minor=q.total_minor,
+                price_snapshot=snapshot,
+                version=Booking.version + 1,
+            )
+            .returning(Booking)
+            .execution_options(populate_existing=True)
+        )
+    ).scalar_one()
+    refund = 0
+    if b.payment_mode == "online":
+        refund = await booking_payments.refund_on_cancel(s, ctx, b, b.total_minor, "adjustment")
+    await _event(
+        s,
+        ctx,
+        b,
+        "dates_changed",
+        "confirmed",
+        "confirmed",
+        actor_kind,
+        f"{old['arrival_date']} to {old['departure_date']} became {new['arrival_date']} to "
+        f"{new['departure_date']}; total {old['total_minor']} became {q.total_minor}; refund {refund}",
+    )
+    await write_audit(s, ctx, "booking.change_dates", "booking", b.id, old_value=old, new_value=new)
+    await emit(
+        s,
+        ctx,
+        "BOOKING_UPDATED",
+        [hotel_channel(ctx.hotel_id, "ops")],
+        {"booking_id": str(b.id), "status": b.status},
+    )
+    hotel = (await s.execute(select(Hotel).where(Hotel.id == ctx.hotel_id))).scalar_one()
+    await _confirmation_email(st, uow, ctx, hotel, b, changed=True)
+    return await payload_for(s, ctx, b)
+
+
+async def confirmation_pdf(uow: UnitOfWork, ctx: TenantContext, booking_id: uuid.UUID) -> tuple[str, bytes]:
+    """The booking's confirmation as a PDF, drawn from the frozen snapshots. Not a tax invoice."""
+    s = uow.session
+    b = await _get(s, ctx, booking_id)
+    if b.status not in ("confirmed", "completed"):
+        raise AppError("INVALID_TRANSITION", f"A {b.status.replace('_', ' ')} booking has no confirmation.")
+    hotel = (await s.execute(select(Hotel).where(Hotel.id == ctx.hotel_id))).scalar_one()
+    view = await payload_for(s, ctx, b)
+    return b.reference, booking_pdf.render(
+        {
+            **view,
+            "hotel": {
+                "name": hotel.name,
+                "address": hotel.address,
+                "phone": hotel.phone,
+                "email": hotel.email,
+            },
+        }
+    )
 
 
 async def _expire(s: AsyncSession, ctx: TenantContext, b: Booking) -> None:

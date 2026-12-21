@@ -573,6 +573,40 @@ async def cancel_mine(uow: UnitOfWork, customer_id: uuid.UUID, reference: str) -
     return _traveller_view(result, await _property_of(s, hotel_id))
 
 
+async def _in_my_booking(
+    s: AsyncSession, customer_id: uuid.UUID, reference: str
+) -> tuple[TenantContext, uuid.UUID]:
+    """Opens the tenant of one of the traveller's own bookings; anyone else's is not found."""
+    hotel_id, booking_id = await _mine(s, customer_id, reference)
+    await set_tenant(s, hotel_id)
+    return (
+        TenantContext(hotel_id=hotel_id, actor_type="system", actor_id=None, actor_label="traveller"),
+        booking_id,
+    )
+
+
+async def change_quote(
+    uow: UnitOfWork, customer_id: uuid.UUID, reference: str, body: dict[str, Any]
+) -> dict[str, Any]:
+    ctx, booking_id = await _in_my_booking(uow.session, customer_id, reference)
+    return await bookings.change_quote(uow, ctx, booking_id, body, actor_kind="customer")
+
+
+async def change_mine(
+    st: AppState, uow: UnitOfWork, customer_id: uuid.UUID, reference: str, body: dict[str, Any]
+) -> dict[str, Any]:
+    s = uow.session
+    ctx, booking_id = await _in_my_booking(s, customer_id, reference)
+    result = await bookings.change_dates(st, uow, ctx, booking_id, body, actor_kind="customer")
+    await set_tenant(s, None)
+    return _traveller_view(result, await _property_of(s, ctx.hotel_id))
+
+
+async def my_confirmation(uow: UnitOfWork, customer_id: uuid.UUID, reference: str) -> tuple[str, bytes]:
+    ctx, booking_id = await _in_my_booking(uow.session, customer_id, reference)
+    return await bookings.confirmation_pdf(uow, ctx, booking_id)
+
+
 async def featured_cards(st: AppState, uow: UnitOfWork) -> list[dict[str, Any]]:
     """Paid featured placements, always marked sponsored, only for live verified listings."""
     ids = await commission.featured(uow, date.today())

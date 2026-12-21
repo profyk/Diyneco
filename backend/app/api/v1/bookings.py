@@ -16,6 +16,9 @@ from app.schemas.bookings import (
     BookingOut,
     BookingStatus,
     CancelIn,
+    ChangeDates,
+    ChangeDatesIn,
+    ChangeQuote,
     PolicyIn,
     PolicyList,
     PolicyOut,
@@ -27,6 +30,17 @@ router = APIRouter(tags=["bookings"])
 StaysRead = Annotated[Principal, Depends(require_permission("stays.read"))]
 StaysManage = Annotated[Principal, Depends(require_permission("stays.manage"))]
 RoomsManage = Annotated[Principal, Depends(require_permission("rooms.manage"))]
+
+
+def pdf_response(reference: str, pdf: bytes) -> Response:
+    return Response(
+        pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="diyneco-{reference}.pdf"',
+            "Cache-Control": "private, no-store",
+        },
+    )
 
 
 async def _done(idem: Any, uow: Uow, result: dict[str, Any], status: int = 200) -> Response:
@@ -100,6 +114,38 @@ async def no_show(
     idem: IdemUser, booking_id: uuid.UUID, request: Request, uow: Uow, principal: StaysManage
 ) -> Response:
     return await _done(idem, uow, await svc.no_show(uow, principal.tenant(request), booking_id))
+
+
+@router.post("/bookings/{booking_id}/change-quote", response_model=ChangeQuote)
+async def change_quote(
+    booking_id: uuid.UUID, body: ChangeDates, request: Request, uow: Uow, principal: StaysManage
+) -> dict[str, Any]:
+    """The price of the booking on other dates. Changes nothing."""
+    return await svc.change_quote(uow, principal.tenant(request), booking_id, body.model_dump())
+
+
+@router.post("/bookings/{booking_id}/change-dates", response_model=BookingOut)
+async def change_dates(
+    idem: IdemUser,
+    booking_id: uuid.UUID,
+    body: ChangeDatesIn,
+    request: Request,
+    uow: Uow,
+    principal: StaysManage,
+) -> Response:
+    """Moves a confirmed booking at the price just shown; the old price stays on record (D112)."""
+    result = await svc.change_dates(
+        state_of(request), uow, principal.tenant(request), booking_id, body.model_dump()
+    )
+    return await _done(idem, uow, result)
+
+
+@router.get("/bookings/{booking_id}/confirmation.pdf", response_class=Response)
+async def confirmation_pdf(
+    booking_id: uuid.UUID, request: Request, uow: Uow, principal: StaysRead
+) -> Response:
+    reference, pdf = await svc.confirmation_pdf(uow, principal.tenant(request), booking_id)
+    return pdf_response(reference, pdf)
 
 
 @router.get("/cancellation-policies", response_model=PolicyList)

@@ -5432,6 +5432,91 @@
         "title": "CategoryRouted",
         "type": "object"
       },
+      "ChangeDates": {
+        "additionalProperties": false,
+        "properties": {
+          "arrival": {
+            "format": "date",
+            "title": "Arrival",
+            "type": "string"
+          },
+          "departure": {
+            "format": "date",
+            "title": "Departure",
+            "type": "string"
+          }
+        },
+        "required": [
+          "arrival",
+          "departure"
+        ],
+        "title": "ChangeDates",
+        "type": "object"
+      },
+      "ChangeDatesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "arrival": {
+            "format": "date",
+            "title": "Arrival",
+            "type": "string"
+          },
+          "departure": {
+            "format": "date",
+            "title": "Departure",
+            "type": "string"
+          },
+          "expected_total_minor": {
+            "minimum": 0.0,
+            "title": "Expected Total Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "arrival",
+          "departure",
+          "expected_total_minor"
+        ],
+        "title": "ChangeDatesIn",
+        "type": "object"
+      },
+      "ChangeQuote": {
+        "properties": {
+          "arrival_date": {
+            "format": "date",
+            "title": "Arrival Date",
+            "type": "string"
+          },
+          "current_total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "departure_date": {
+            "format": "date",
+            "title": "Departure Date",
+            "type": "string"
+          },
+          "difference": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "new_total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "nights": {
+            "title": "Nights",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "arrival_date",
+          "departure_date",
+          "nights",
+          "current_total",
+          "new_total",
+          "difference"
+        ],
+        "title": "ChangeQuote",
+        "type": "object"
+      },
       "ChannelRow": {
         "properties": {
           "bookings": {
@@ -39208,6 +39293,114 @@
         ]
       }
     },
+    "/api/v1/bookings/{booking_id}/change-dates": {
+      "post": {
+        "description": "Moves a confirmed booking at the price just shown; the old price stays on record (D112).",
+        "operationId": "change_dates_api_v1_bookings__booking_id__change_dates_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeDatesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Dates",
+        "tags": [
+          "bookings"
+        ]
+      }
+    },
+    "/api/v1/bookings/{booking_id}/change-quote": {
+      "post": {
+        "description": "The price of the booking on other dates. Changes nothing.",
+        "operationId": "change_quote_api_v1_bookings__booking_id__change_quote_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeDates"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeQuote"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Quote",
+        "tags": [
+          "bookings"
+        ]
+      }
+    },
     "/api/v1/bookings/{booking_id}/confirm": {
       "post": {
         "operationId": "confirm_booking_api_v1_bookings__booking_id__confirm_post",
@@ -39246,6 +39439,42 @@
           }
         },
         "summary": "Confirm Booking",
+        "tags": [
+          "bookings"
+        ]
+      }
+    },
+    "/api/v1/bookings/{booking_id}/confirmation.pdf": {
+      "get": {
+        "operationId": "confirmation_pdf_api_v1_bookings__booking_id__confirmation_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirmation Pdf",
         "tags": [
           "bookings"
         ]
@@ -39952,6 +40181,147 @@
           }
         },
         "summary": "Cancel",
+        "tags": [
+          "customer"
+        ]
+      }
+    },
+    "/api/v1/customer/bookings/{reference}/change-dates": {
+      "post": {
+        "description": "Moves my booking at the price I was shown, while cancelling it would still be free.",
+        "operationId": "change_dates_api_v1_customer_bookings__reference__change_dates_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference",
+            "required": true,
+            "schema": {
+              "title": "Reference",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeDatesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TravellerBooking"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Dates",
+        "tags": [
+          "customer"
+        ]
+      }
+    },
+    "/api/v1/customer/bookings/{reference}/change-quote": {
+      "post": {
+        "description": "The price of my booking on other dates. Changes nothing.",
+        "operationId": "change_quote_api_v1_customer_bookings__reference__change_quote_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference",
+            "required": true,
+            "schema": {
+              "title": "Reference",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeDates"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeQuote"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Quote",
+        "tags": [
+          "customer"
+        ]
+      }
+    },
+    "/api/v1/customer/bookings/{reference}/confirmation.pdf": {
+      "get": {
+        "operationId": "my_confirmation_api_v1_customer_bookings__reference__confirmation_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference",
+            "required": true,
+            "schema": {
+              "title": "Reference",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "My Confirmation",
         "tags": [
           "customer"
         ]

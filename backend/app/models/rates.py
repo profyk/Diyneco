@@ -145,6 +145,28 @@ class BookingEvent(Base):
     created_at: Mapped[datetime] = _created()
 
 
+class BookingRevision(Base):
+    """One change of a booking's dates and price (append-only, D112)."""
+
+    __tablename__ = "booking_revisions"
+    id: Mapped[uuid.UUID] = _pk()
+    hotel_id: Mapped[uuid.UUID]
+    booking_id: Mapped[uuid.UUID]
+    from_version: Mapped[int] = mapped_column(Integer)
+    actor_id: Mapped[uuid.UUID | None]
+    actor_kind: Mapped[str]
+    old_arrival_date: Mapped[date]
+    old_departure_date: Mapped[date]
+    old_total_minor: Mapped[int] = mapped_column(BigInteger)
+    old_price_snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    new_arrival_date: Mapped[date]
+    new_departure_date: Mapped[date]
+    new_total_minor: Mapped[int] = mapped_column(BigInteger)
+    new_price_snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    currency: Mapped[str] = mapped_column(CHAR(3))
+    created_at: Mapped[datetime] = _created()
+
+
 class CommissionRule(Base):
     __tablename__ = "commission_rules"
     id: Mapped[uuid.UUID] = _pk()

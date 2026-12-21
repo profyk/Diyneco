@@ -70,6 +70,25 @@ export async function call<T>(method: string, path: string, body?: unknown, opts
   return data as T;
 }
 
+/** Saves a PDF the API sends only to its owner. */
+export async function savePdf(path: string, name: string, retry = true): Promise<void> {
+  const res = await fetch(`${API_URL}/api/v1${path}`, {
+    credentials: "include",
+    headers: access ? { Authorization: `Bearer ${access}` } : {},
+  });
+  if (res.status === 401 && retry && (await refresh())) return savePdf(path, name, false);
+  if (!res.ok) {
+    const e = (await res.json().catch(() => ({})))?.error ?? {};
+    throw new ApiProblem(res.status, e.code ?? "ERROR", e.message ?? "Something went wrong. Please try again.");
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function problemText(e: unknown): string {
   if (e instanceof ApiProblem) {
     const fields = (e.details?.fields as { problem: string }[] | undefined) ?? [];

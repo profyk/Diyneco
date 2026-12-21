@@ -15,8 +15,10 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import select, text
 
 from app.api.deps import IdemAnon, Uow, _limit, bearer_token, client_ip, state_of
+from app.api.v1.bookings import pdf_response
 from app.core.errors import AppError
 from app.models.customers import Customer, CustomerSession
+from app.schemas.bookings import ChangeDates, ChangeDatesIn, ChangeQuote
 from app.schemas.care import (
     FeedbackIn,
     MessageIn,
@@ -345,6 +347,30 @@ async def book(idem: IdemAnon, body: MarketplaceBookingIn, request: Request, uow
 @customer_router.post("/bookings/{reference}/cancel", response_model=TravellerBooking)
 async def cancel(reference: str, uow: Uow, me: Me) -> dict[str, Any]:
     return await mp.cancel_mine(uow, me.id, reference)
+
+
+@customer_router.post("/bookings/{reference}/change-quote", response_model=ChangeQuote)
+async def change_quote(reference: str, body: ChangeDates, uow: Uow, me: Me) -> dict[str, Any]:
+    """The price of my booking on other dates. Changes nothing."""
+    return await mp.change_quote(uow, me.id, reference, body.model_dump())
+
+
+@customer_router.post("/bookings/{reference}/change-dates", response_model=TravellerBooking)
+async def change_dates(
+    idem: IdemAnon, reference: str, body: ChangeDatesIn, request: Request, uow: Uow, me: Me
+) -> Response:
+    """Moves my booking at the price I was shown, while cancelling it would still be free."""
+    result = await mp.change_mine(state_of(request), uow, me.id, reference, body.model_dump())
+    response: Response = await idem.complete(
+        uow, 200, TravellerBooking.model_validate(result).model_dump(mode="json")
+    )
+    return response
+
+
+@customer_router.get("/bookings/{reference}/confirmation.pdf", response_class=Response)
+async def my_confirmation(reference: str, uow: Uow, me: Me) -> Response:
+    ref, pdf = await mp.my_confirmation(uow, me.id, reference)
+    return pdf_response(ref, pdf)
 
 
 # --- Reviews, support and feedback (D109) --------------------------------------------------

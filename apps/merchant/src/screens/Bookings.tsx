@@ -285,6 +285,17 @@ function BookingDialog({ booking, onClose }: { booking: Booking; onClose: () => 
     onDone: onClose,
   });
   const confirm = useAction(() => ok(api.POST("/api/v1/bookings/{booking_id}/confirm", path)), { success: "Confirmed.", onDone: onClose });
+  const pdf = useAction(
+    async () => {
+      const file = (await ok(api.GET("/api/v1/bookings/{booking_id}/confirmation.pdf", { ...path, parseAs: "blob" }))) as unknown as Blob;
+      const url = URL.createObjectURL(file);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `diyneco-${booking.reference}.pdf`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    },
+  );
   const b = full.data ?? booking;
   const live = b.status === "confirmed" || b.status === "held";
   return (
@@ -307,6 +318,17 @@ function BookingDialog({ booking, onClose }: { booking: Booking; onClose: () => 
           <p className="mt-1 text-muted">{String(b.policy.description ?? "")}</p>
           {b.cancellation_fee ? <p className="mt-1">Cancellation fee: {formatMoney(b.cancellation_fee)}</p> : null}
         </div>
+        {b.status === "confirmed" || b.status === "completed" ? (
+          <div className="grid gap-2">
+            <Button variant="secondary" onClick={() => pdf.mutate(undefined)} disabled={pdf.isPending}>
+              Download confirmation (PDF)
+            </Button>
+            <ErrorNotice error={pdf.error} />
+          </div>
+        ) : null}
+        {b.status === "confirmed" && b.stay_status === "reserved" && can("stays.manage") ? (
+          <ChangeDates key={b.version} booking={b} onClose={onClose} />
+        ) : null}
         {full.data?.events?.length ? (
           <ol className="grid gap-1 text-xs text-muted">
             {full.data.events.map((e, i) => (
@@ -346,6 +368,45 @@ function BookingDialog({ booking, onClose }: { booking: Booking; onClose: () => 
         ) : null}
       </div>
     </Dialog>
+  );
+}
+
+/** New dates are priced by the server first; the change goes through only at that total (D112). */
+function ChangeDates({ booking, onClose }: { booking: Booking; onClose: () => void }) {
+  const { api } = useSession();
+  const [arrival, setArrival] = useState(booking.arrival_date);
+  const [departure, setDeparture] = useState(booking.departure_date);
+  const path = { params: { path: { booking_id: booking.id } } };
+  const moved = (arrival !== booking.arrival_date || departure !== booking.departure_date) && departure > arrival;
+  const quote = useQuery({
+    queryKey: ["change-quote", booking.id, arrival, departure],
+    enabled: moved,
+    queryFn: () => ok(api.POST("/api/v1/bookings/{booking_id}/change-quote", { ...path, body: { arrival, departure } })),
+  });
+  const q = moved ? quote.data : undefined;
+  const change = useAction(
+    (total: number) =>
+      ok(api.POST("/api/v1/bookings/{booking_id}/change-dates", { ...path, body: { arrival, departure, expected_total_minor: total } })),
+    { success: (b) => `Moved to ${b.arrival_date}, room ${b.room}.`, onDone: onClose },
+  );
+  return (
+    <div className="grid gap-3 rounded border border-line p-3">
+      <p className="font-semibold">Change dates</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Check-in">{(p) => <Input {...p} type="date" min={isoDay(0)} value={arrival} onChange={(e) => setArrival(e.target.value)} />}</Field>
+        <Field label="Check-out">{(p) => <Input {...p} type="date" min={arrival} value={departure} onChange={(e) => setDeparture(e.target.value)} />}</Field>
+      </div>
+      {moved && quote.isLoading ? <p>Pricing…</p> : null}
+      {q ? (
+        <p>
+          New total <strong>{formatMoney(q.new_total)}</strong>, was {formatMoney(q.current_total)}. The cancellation policy stays the same.
+        </p>
+      ) : null}
+      <ErrorNotice error={(moved ? quote.error : null) ?? change.error} />
+      <Button variant="secondary" disabled={!q || change.isPending} onClick={() => q && change.mutate(q.new_total.amount_minor)}>
+        Move booking
+      </Button>
+    </div>
   );
 }
 

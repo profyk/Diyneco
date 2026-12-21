@@ -8,7 +8,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, EmailStr, Field, StringConstraints
 
-from app.schemas.common import Money, StrictModel
+from app.schemas.common import Money, SignedMoney, StrictModel
 
 Bp = Annotated[int, Field(ge=0, le=10000, strict=True)]
 Phone = Annotated[str, StringConstraints(pattern=r"^\+[0-9]{6,15}$")]
@@ -65,6 +65,24 @@ class BookingIn(StrictModel):
 class CancelIn(StrictModel):
     reason_code: ReasonCode
     reason: Annotated[str, StringConstraints(max_length=1000)] | None = None
+
+
+class ChangeDates(StrictModel):
+    arrival: date
+    departure: date
+
+
+class ChangeDatesIn(ChangeDates):
+    expected_total_minor: Annotated[int, Field(ge=0, strict=True)]
+
+
+class ChangeQuote(BaseModel):
+    arrival_date: date
+    departure_date: date
+    nights: int
+    current_total: Money
+    new_total: Money
+    difference: SignedMoney  # negative when the new dates cost less
 
 
 class BookingRoomType(BaseModel):

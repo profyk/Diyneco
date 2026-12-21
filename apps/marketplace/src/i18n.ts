@@ -93,6 +93,11 @@ const en = {
   booked_title: "You are booked",
   reference: "Reference",
   cancel_booking: "Cancel booking",
+  change_dates: "Change dates",
+  check_price: "Check the price",
+  new_total: "New total",
+  confirm_change: "Confirm new dates",
+  download_confirmation: "Download confirmation (PDF)",
   cancel_fee: "Cancellation fee under the policy",
   delete_account: "Delete my account",
   language: "Language",
@@ -164,6 +169,11 @@ const pt: Record<Key, string> = {
   language: "Idioma",
   destinations: "Destinos",
   stays_in: "Onde ficar em",
+  change_dates: "Alterar datas",
+  check_price: "Ver o preço",
+  new_total: "Novo total",
+  confirm_change: "Confirmar novas datas",
+  download_confirmation: "Transferir confirmação (PDF)",
 };
 
 const fr: Record<Key, string> = {
@@ -224,6 +234,11 @@ const fr: Record<Key, string> = {
   language: "Langue",
   destinations: "Destinations",
   stays_in: "Où dormir à",
+  change_dates: "Modifier les dates",
+  check_price: "Voir le prix",
+  new_total: "Nouveau total",
+  confirm_change: "Confirmer les nouvelles dates",
+  download_confirmation: "Télécharger la confirmation (PDF)",
 };
 
 const CATEGORY_NAMES: Record<Locale, Record<string, string>> = {
