@@ -6,8 +6,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
-from sqlalchemy import insert, select, text
+from sqlalchemy import func, insert, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.db.session import UnitOfWork, set_tenant
@@ -15,7 +16,7 @@ from app.models.care import Review
 from app.models.customers import Customer
 from app.models.domain import Stay
 from app.models.rates import Booking, BookingEvent
-from app.models.tenancy import Hotel
+from app.models.tenancy import Hotel, HotelSettings
 from app.notifications.branding import Brand
 from app.notifications.email import Mailer
 
@@ -42,13 +43,19 @@ def _review_request(hotel: Hotel) -> str:
 
 
 async def _done(s: AsyncSession, booking_id: Any, action: str) -> bool:
-    return (
+    """Whether this email went out for the booking as it stands: a change of dates (D112)
+    starts afresh, so the reminder follows the new arrival."""
+    moved = (
         await s.execute(
-            select(BookingEvent.id).where(
-                BookingEvent.booking_id == booking_id, BookingEvent.action == action
+            select(func.max(BookingEvent.created_at)).where(
+                BookingEvent.booking_id == booking_id, BookingEvent.action == "dates_changed"
             )
         )
-    ).first() is not None
+    ).scalar_one()
+    q = select(BookingEvent.id).where(BookingEvent.booking_id == booking_id, BookingEvent.action == action)
+    if moved is not None:
+        q = q.where(BookingEvent.created_at > moved)
+    return (await s.execute(q)).first() is not None
 
 
 async def run(
@@ -67,7 +74,11 @@ async def run(
             async with s.begin():
                 await set_tenant(s, hotel_id)
                 hotel = (await s.execute(select(Hotel).where(Hotel.id == hotel_id))).scalar_one()
-                today = now.date()
+                # The hotel's own calendar day: in UTC it is still yesterday after local midnight.
+                tz = (
+                    await s.execute(select(HotelSettings.timezone).where(HotelSettings.hotel_id == hotel_id))
+                ).scalar_one()
+                today = now.astimezone(ZoneInfo(tz)).date()
                 due = (
                     (
                         await s.execute(
