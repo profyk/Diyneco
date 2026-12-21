@@ -1,5 +1,31 @@
 # Progress
 
+## 2026-12-21: Booking changes, PDF confirmations, dependency security (D111, D112)
+
+### Done
+
+- Online booking payments through the sandbox, with refunds (D111, 2026-12-15).
+- Changing a booking's dates, by the property and by the traveller, with every earlier price
+  kept (D112, migration 0048); PDF booking confirmations; screens in both apps.
+- Next.js 16.4.5 in all web apps and Pillow 13 in the backend (security advisories).
+- The owner's new logo in every app, with tab and home-screen icons (D113).
+- Load test profile for marketplace visitors (`infra/loadtest/locustfile.py`), not run yet.
+
+### Next
+
+- Release order: apply migrations 0039 to 0048 to Supabase and create the private `documents`
+  bucket **before** `main` is pushed (Railway deploys the API and worker from `main`); then a
+  Vercel project for `apps/marketplace` and `MARKETPLACE_URL`, CORS and Resend settings.
+
+### Known gaps
+
+- Settlement and payouts (E6) and live online payments (E5) wait on the owner: who collects
+  travellers' money, and with which provider. Neither is faked: production takes pay at property.
+- Load test and external penetration test of the marketplace (E8) need a staging deployment.
+- Changing dates cannot take an extra online payment; dearer dates mean cancel and rebook.
+- Changing dates keeps the room type and the number of guests.
+- Uploaded documents are still not scanned for malware.
+
 ## 2026-12-14: E3 marketplace, branded email and invoices, E7 customer care, E6/E8 commission and dashboards (D106 to D110)
 
 ### Done

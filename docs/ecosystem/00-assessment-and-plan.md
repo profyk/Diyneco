@@ -187,17 +187,17 @@ published properties: without E1 it would have nothing true to show.
 | Brief phase | Slice | Status |
 |---|---|---|
 | 1 Audit and architecture | This document | Done 2026-12-12 |
-| 2 Database and shared foundations | Each slice adds its own migration (0039 for E1) | In progress |
+| 2 Database and shared foundations | Each slice adds its own migration (0039 to 0048) | Done |
 | 4 Property registration and verification | E1 | **Backend done 2026-12-12** (migration 0039, `/listing`, `/admin/verification`, 8 tests); merchant and admin screens next |
 | 5 Property management portal | E1 screens, E2 calendar, E8 KPIs | E1 screens and **E2 rates & availability done 2026-12-13** (D103); KPIs in E8 |
-| 3 Customer marketplace | E3 | Planned |
-| 6 Booking engine and inventory | E2, E4 | E2 done (availability, rates, pricing engine); E4 next |
-| 7 Payments, commissions, settlements | E5, E6 | Planned; needs decision 5.1 |
+| 3 Customer marketplace | E3 | Done 2026-12-14 (D106, D108) |
+| 6 Booking engine and inventory | E2, E4 | Done: E2 (D103), E4 (D104), date changes and PDF confirmations (D112) |
+| 7 Payments, commissions, settlements | E5, E6 | Commission done (D110), booking payments in test mode only (D111); live payments, settlement and payouts wait on decision 5.1 |
 | 8 Guest services integration | E4 (bookings become stays) | Mostly built already (D93, D98); per-property activation to add |
-| 9 Central administration | E1 desk, then support tickets, finance views | Planned |
-| 10 Subscriptions, promotions, analytics | Subscriptions built (D72 to D89); promotions and marketplace analytics planned | Planned |
+| 9 Central administration | E1 desk, then support tickets, finance views | Done (D99, D109, D110); payout views wait on 5.1 |
+| 10 Subscriptions, promotions, analytics | Subscriptions built (D72 to D89); promotions and marketplace analytics built (D110) | Done; the four suggested packages are the owner's pricing |
 | 11 Mobile readiness | Same API for all clients; PWA marketplace | Planned |
-| 12 Security, performance, E2E QA | Every slice adds tests; a full pass at the end | Ongoing |
+| 12 Security, performance, E2E QA | Every slice adds tests | Load test and penetration test need staging |
 | 13 Staging and production readiness | Needs infrastructure status (5.7) | Blocked on owner |
 
 Sections 10 to 27 of the brief add these items to the slices above: admin roles (done in E1),
