@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker
@@ -102,9 +102,11 @@ async def test_completed_marketplace_stays_accrue_commission_once(
     st2 = (await client.get(f"/reports/commission?month={month2}", headers=fin)).json()
     assert next(x for x in st2["lines"] if x["reference"] == second["reference"])["rate_bp"] == 1000
 
+    # Diyneco-wide figures count days in UTC (they span every country's time zone).
+    utc_today = datetime.now(UTC).date().isoformat()
     figures = (
         await client.get(
-            f"/admin/marketplace/metrics?from={TODAY.isoformat()}&to={TODAY.isoformat()}",
+            f"/admin/marketplace/metrics?from={utc_today}&to={utc_today}",
             headers=await platform(factory),
         )
     ).json()

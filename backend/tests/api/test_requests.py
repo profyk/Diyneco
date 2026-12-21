@@ -49,7 +49,8 @@ async def test_a_guest_asks_and_staff_take_it_to_done(client, factory, owner_eng
             (
                 await conn.execute(
                     text(
-                        "SELECT type FROM app.event_outbox WHERE hotel_id = :h AND payload->>'request_id' = :r"
+                        "SELECT type FROM app.event_outbox WHERE hotel_id = :h AND payload->>'request_id' = :r "
+                        "ORDER BY id"
                     ),
                     {"h": hotel.id, "r": req["id"]},
                 )

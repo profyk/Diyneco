@@ -89,7 +89,7 @@ they are used publicly.
 ## 4. Architecture decisions
 
 - **Keep one modular backend** with clear domains. No microservices until a measured need.
-- **One reservation engine for time-based resources** (D114, R1): `bookable_resources`
+- **One reservation engine for time-based resources** (R1): `bookable_resources`
   (tables, meeting rooms, desks, treatment rooms, therapists, activity sessions) and
   `reservations` with one row per resource per interval in `reservation_resources`. Postgres
   enforces "no overlap for an exclusive resource" with an `EXCLUDE USING gist` constraint on
