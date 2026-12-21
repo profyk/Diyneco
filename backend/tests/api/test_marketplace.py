@@ -108,7 +108,7 @@ async def _projection(owner_engine, factory, *, name, kind, city, lat, lng, pric
             ),
             {
                 "id": hotel.id,
-                "slug": f"t-{hotel.id.hex[:10]}",
+                "slug": f"t-{hotel.id.hex[-10:]}",  # the random end; the start is a timestamp
                 "name": name,
                 "kind": kind,
                 "city": city,

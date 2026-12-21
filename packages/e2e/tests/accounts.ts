@@ -119,7 +119,8 @@ export async function expectNoErrorUntil(scope: Locator, done: () => Promise<boo
   const until = Date.now() + timeoutMs;
   while (Date.now() < until) {
     if (await done()) return;
-    const alert = scope.getByRole("alert").first();
+    // Next.js's route announcer is also role="alert" (it reads out each page's title): skip it.
+    const alert = scope.locator('[role="alert"]:not(#__next-route-announcer__)').first();
     if (await alert.isVisible().catch(() => false)) throw new Error(`The page showed an error: ${await alert.innerText()}`);
     await new Promise((r) => setTimeout(r, 250));
   }

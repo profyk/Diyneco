@@ -15,6 +15,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import time
 from collections.abc import AsyncIterator
 from pathlib import Path
 
@@ -29,6 +30,13 @@ from app.core.config import Settings
 from app.main import build_state, create_app
 from app.notifications.email import ConsoleEmailProvider
 from tests.factories import Factory
+
+# Test hotels keep Diyneco's default time zone, and the server works in each hotel's own
+# calendar day. Tests compute "today" with date.today(), so they run on the same clock;
+# otherwise every date-based test fails for two hours a night (after 22:00 UTC).
+os.environ["TZ"] = "Africa/Johannesburg"
+if hasattr(time, "tzset"):
+    time.tzset()
 
 BACKEND = Path(__file__).resolve().parent.parent
 
