@@ -56,3 +56,6 @@
 | `subscription.manage`    | ●   |     |     |     |     |     |     |     |     |     |
 | `integrations.manage` †  | ●   | ●   |     |     |     |     |     |     |     |     |
 | `listing.manage`         | ●   | ●   | ●   |     |     |     |     |     |     |     |
+| `reservations.read`      | ●   | ●   | ●   | ●   | ●   |     |     |     | ●   |     |
+| `reservations.manage`    | ●   | ●   | ●   | ●   | ●   |     |     |     | ●   |     |
+| `outlets.manage`         | ●   | ●   | ●   |     |     |     |     |     |     |     |

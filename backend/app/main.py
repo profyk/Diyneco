@@ -35,6 +35,7 @@ from app.api.v1 import (
     properties,
     reports,
     requests,
+    reservations,
     room_service,
     rooms,
     site,
@@ -159,6 +160,9 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
         care.admin_router,
         commission.router,
         commission.admin_router,
+        reservations.router,
+        reservations.public_router,
+        reservations.customer_router,
     ):
         api.include_router(router)
     if isinstance(app_state.storage, LocalStorage):

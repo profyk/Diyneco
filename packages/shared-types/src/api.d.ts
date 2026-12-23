@@ -3002,6 +3002,41 @@ export interface paths {
         patch: operations["patch_me_api_v1_customer_me_patch"];
         trace?: never;
     };
+    "/api/v1/customer/reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Reservations */
+        get: operations["my_reservations_api_v1_customer_reservations_get"];
+        put?: never;
+        /** Reserve Table */
+        post: operations["reserve_table_api_v1_customer_reservations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/reservations/{reference}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Mine */
+        post: operations["cancel_mine_api_v1_customer_reservations__reference__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customer/tickets": {
         parameters: {
             query?: never;
@@ -4481,6 +4516,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/marketplace/properties/{slug}/outlets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Property Outlets */
+        get: operations["property_outlets_api_v1_marketplace_properties__slug__outlets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/properties/{slug}/outlets/{outlet_id}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Property Availability
+         * @description Live: never cached, and checked again when the traveller books.
+         */
+        get: operations["property_availability_api_v1_marketplace_properties__slug__outlets__outlet_id__availability_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/marketplace/properties/{slug}/reviews": {
         parameters: {
             query?: never;
@@ -4960,6 +5032,115 @@ export interface paths {
          * @description Cancels one line of an order with a reason; its bill charge is reversed (D67).
          */
         post: operations["void_item_api_v1_orders__order_id__items__item_id__void_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outlets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Outlets */
+        get: operations["outlets_api_v1_outlets_get"];
+        put?: never;
+        /** Add Outlet */
+        post: operations["add_outlet_api_v1_outlets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outlets/{outlet_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Outlet */
+        get: operations["outlet_api_v1_outlets__outlet_id__get"];
+        /** Edit Outlet */
+        put: operations["edit_outlet_api_v1_outlets__outlet_id__put"];
+        post?: never;
+        /** Remove Outlet */
+        delete: operations["remove_outlet_api_v1_outlets__outlet_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outlets/{outlet_id}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Staff Availability */
+        get: operations["staff_availability_api_v1_outlets__outlet_id__availability_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outlets/{outlet_id}/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Resource */
+        post: operations["add_resource_api_v1_outlets__outlet_id__resources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outlets/{outlet_id}/resources/{resource_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit Resource */
+        put: operations["edit_resource_api_v1_outlets__outlet_id__resources__resource_id__put"];
+        post?: never;
+        /** Remove Resource */
+        delete: operations["remove_resource_api_v1_outlets__outlet_id__resources__resource_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outlets/{outlet_id}/resources/{resource_id}/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Block Resource
+         * @description Takes a table out of service for a time; refused while a reservation holds it.
+         */
+        post: operations["block_resource_api_v1_outlets__outlet_id__resources__resource_id__blocks_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5575,6 +5756,102 @@ export interface paths {
         /** Start */
         post: operations["start_api_v1_requests__request_id__start_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Book */
+        get: operations["book_api_v1_reservations_get"];
+        put?: never;
+        /**
+         * Reserve
+         * @description Phone, desk and walk-in reservations. Without resource_ids the smallest free table that
+         *     seats the party is taken; with several ids, tables are joined for a large party.
+         */
+        post: operations["reserve_api_v1_reservations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{reservation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reservation */
+        get: operations["reservation_api_v1_reservations__reservation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{reservation_id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move
+         * @description Moves the party to other tables, or joins tables, for the rest of its time.
+         */
+        post: operations["move_api_v1_reservations__reservation_id__move_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{reservation_id}/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Act
+         * @description confirm, decline, arrive, seat, complete, cancel or no-show.
+         */
+        post: operations["act_api_v1_reservations__reservation_id___action__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/resource-blocks/{block_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unblock */
+        delete: operations["unblock_api_v1_resource_blocks__block_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6831,6 +7108,11 @@ export interface components {
              */
             to: string;
         };
+        /** ActionIn */
+        ActionIn: {
+            /** Reason */
+            reason?: string | null;
+        };
         /** ActivityEvent */
         ActivityEvent: {
             /**
@@ -7637,6 +7919,27 @@ export interface components {
             /** Available */
             available: boolean;
         };
+        /** AvailabilityOut */
+        AvailabilityOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Guest Selects Resource */
+            guest_selects_resource: boolean;
+            /**
+             * Outlet Id
+             * Format: uuid
+             */
+            outlet_id: string;
+            /** Party Size */
+            party_size: number;
+            /** Slots */
+            slots: components["schemas"]["Slot"][];
+            /** Timezone */
+            timezone: string;
+        };
         /** BankDetails */
         BankDetails: {
             /** Account Holder */
@@ -7861,67 +8164,12 @@ export interface components {
             /** Trials */
             trials: number;
         };
-        /** BlockIn */
-        BlockIn: {
-            /**
-             * Ends On
-             * Format: date
-             */
-            ends_on: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "closure" | "maintenance";
-            /** Reason */
-            reason?: string | null;
-            /** Room Id */
-            room_id?: string | null;
-            /** Room Type Id */
-            room_type_id?: string | null;
-            /**
-             * Starts On
-             * Format: date
-             */
-            starts_on: string;
-        };
         /** BlockList */
         BlockList: {
             /** Data */
-            data: components["schemas"]["BlockOut"][];
+            data: components["schemas"]["app__schemas__inventory__BlockOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
-        };
-        /** BlockOut */
-        BlockOut: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Ends On
-             * Format: date
-             */
-            ends_on: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Kind */
-            kind: string;
-            /** Reason */
-            reason: string | null;
-            /** Room Id */
-            room_id: string | null;
-            /** Room Type Id */
-            room_type_id: string | null;
-            /**
-             * Starts On
-             * Format: date
-             */
-            starts_on: string;
         };
         /** BookingEventOut */
         BookingEventOut: {
@@ -9607,6 +9855,24 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** EventOut */
+        EventOut: {
+            /** Action */
+            action: string;
+            /** Actor Kind */
+            actor_kind: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** From Status */
+            from_status: string | null;
+            /** Note */
+            note: string | null;
+            /** To Status */
+            to_status: string | null;
+        };
         /** Facet */
         Facet: {
             /** Count */
@@ -10396,6 +10662,18 @@ export interface components {
              */
             status: "active" | "locked" | "disabled" | "reset_required" | "revoked";
         };
+        /** HeldResource */
+        HeldResource: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Zone */
+            zone: string | null;
+        };
         /** Hero */
         Hero: {
             /** Eyebrow */
@@ -10581,6 +10859,30 @@ export interface components {
             hour: number;
             /** Orders */
             orders: number;
+        };
+        /** HoursIn */
+        HoursIn: {
+            /**
+             * Closes
+             * Format: time
+             */
+            closes: string;
+            /**
+             * Opens
+             * Format: time
+             */
+            opens: string;
+            /** Weekday */
+            weekday: number;
+        };
+        /** HoursOut */
+        HoursOut: {
+            /** Closes */
+            closes: string;
+            /** Opens */
+            opens: string;
+            /** Weekday */
+            weekday: number;
         };
         /** IdNumberOut */
         IdNumberOut: {
@@ -12161,6 +12463,13 @@ export interface components {
             /** Currency */
             currency: string;
         };
+        /** MoveIn */
+        MoveIn: {
+            /** Reason */
+            reason?: string | null;
+            /** Resource Ids */
+            resource_ids: string[];
+        };
         /**
          * MultiInvite
          * @description One person invited to several of the owner's properties, with a role at each (D90).
@@ -12502,6 +12811,105 @@ export interface components {
              */
             to: string;
             value: components["schemas"]["SignedMoney"];
+        };
+        /** OutletIn */
+        OutletIn: {
+            /** Buffer Minutes */
+            buffer_minutes?: number | null;
+            /** Cancel Free Hours */
+            cancel_free_hours?: number | null;
+            /** Description */
+            description?: string | null;
+            /** Duration Minutes */
+            duration_minutes?: number | null;
+            /** Guest Selects Resource */
+            guest_selects_resource?: boolean | null;
+            /** Hours */
+            hours?: components["schemas"]["HoursIn"][] | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "restaurant" | "bar" | "venue" | "spa" | "activity" | "coworking";
+            /** Lead Minutes */
+            lead_minutes?: number | null;
+            /** Max Days Ahead */
+            max_days_ahead?: number | null;
+            /** Max Party */
+            max_party?: number | null;
+            /** Min Party */
+            min_party?: number | null;
+            /** Name */
+            name: string;
+            /** Policy Note */
+            policy_note?: string | null;
+            /** Published */
+            published?: boolean | null;
+            /** Requires Approval */
+            requires_approval?: boolean | null;
+            /** Slot Minutes */
+            slot_minutes?: (5 | 10 | 15 | 20 | 30 | 60) | null;
+        };
+        /** OutletList */
+        OutletList: {
+            /** Data */
+            data: components["schemas"]["OutletOut"][];
+        };
+        /** OutletOut */
+        OutletOut: {
+            /** Buffer Minutes */
+            buffer_minutes: number;
+            /** Cancel Free Hours */
+            cancel_free_hours: number;
+            /** Description */
+            description: string | null;
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Guest Selects Resource */
+            guest_selects_resource: boolean;
+            /** Hours */
+            hours: components["schemas"]["HoursOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Lead Minutes */
+            lead_minutes: number;
+            /** Max Days Ahead */
+            max_days_ahead: number;
+            /** Max Party */
+            max_party: number;
+            /** Min Party */
+            min_party: number;
+            /** Name */
+            name: string;
+            /** Policy Note */
+            policy_note: string | null;
+            /** Published */
+            published: boolean;
+            /** Requires Approval */
+            requires_approval: boolean;
+            /** Resources */
+            resources?: components["schemas"]["ResourceOut"][] | null;
+            /** Slot Minutes */
+            slot_minutes: number;
+            /** Version */
+            version: number;
+        };
+        /** OutletRef */
+        OutletRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
         };
         /** OutstandingInvoice */
         OutstandingInvoice: {
@@ -14334,12 +14742,179 @@ export interface components {
             /** Email */
             email: string;
         };
+        /** ReservationIn */
+        ReservationIn: {
+            /** Channel */
+            channel?: ("direct" | "phone" | "walk_in") | null;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Duration Minutes */
+            duration_minutes?: number | null;
+            /** Guest Email */
+            guest_email?: string | null;
+            /** Guest Name */
+            guest_name: string;
+            /** Guest Phone */
+            guest_phone?: string | null;
+            /** Occasion */
+            occasion?: string | null;
+            /**
+             * Outlet Id
+             * Format: uuid
+             */
+            outlet_id: string;
+            /** Party Size */
+            party_size: number;
+            /** Preferences */
+            preferences?: string[] | null;
+            /** Resource Ids */
+            resource_ids?: string[] | null;
+            /** Special Requests */
+            special_requests?: string | null;
+            /** Stay Id */
+            stay_id?: string | null;
+            /**
+             * Time
+             * Format: time
+             */
+            time: string;
+        };
+        /** ReservationList */
+        ReservationList: {
+            /** Data */
+            data: components["schemas"]["ReservationOut"][];
+        };
+        /** ReservationOut */
+        ReservationOut: {
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Channel */
+            channel: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Events */
+            events?: components["schemas"]["EventOut"][] | null;
+            /**
+             * Free Cancellation Until
+             * Format: date-time
+             */
+            free_cancellation_until: string;
+            /** Guest Email */
+            guest_email: string | null;
+            /** Guest Name */
+            guest_name: string;
+            /** Guest Phone */
+            guest_phone: string | null;
+            /** Hold Expires At */
+            hold_expires_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            /** Local Time */
+            local_time: string;
+            /** Occasion */
+            occasion: string | null;
+            outlet: components["schemas"]["OutletRef"];
+            /** Party Size */
+            party_size: number;
+            /** Preferences */
+            preferences: string[];
+            /** Reference */
+            reference: string;
+            /** Resources */
+            resources: components["schemas"]["HeldResource"][];
+            /** Special Requests */
+            special_requests: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "held" | "pending_approval" | "confirmed" | "arrived" | "seated" | "completed" | "cancelled" | "declined" | "no_show" | "expired";
+            /** Timezone */
+            timezone: string;
+            /** Version */
+            version: number;
+        };
         /** ResetPasswordRequest */
         ResetPasswordRequest: {
             /** New Password */
             new_password: string;
             /** Token */
             token: string;
+        };
+        /** ResourceIn */
+        ResourceIn: {
+            /** Features */
+            features?: string[] | null;
+            /**
+             * Kind
+             * @default table
+             * @enum {string}
+             */
+            kind: "table" | "room" | "desk" | "treatment_room" | "staff" | "equipment" | "session";
+            /** Label */
+            label: string;
+            /** Max Capacity */
+            max_capacity: number;
+            /** Min Capacity */
+            min_capacity?: number | null;
+            /** Online */
+            online?: boolean | null;
+            /** Sort Order */
+            sort_order?: number | null;
+            /** Zone */
+            zone?: string | null;
+        };
+        /** ResourceOut */
+        ResourceOut: {
+            /** Features */
+            features: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Max Capacity */
+            max_capacity: number;
+            /** Min Capacity */
+            min_capacity: number;
+            /** Online */
+            online: boolean;
+            /** Sort Order */
+            sort_order: number;
+            /** Version */
+            version: number;
+            /** Zone */
+            zone: string | null;
         };
         /** ResponseIn */
         ResponseIn: {
@@ -15157,6 +15732,36 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** Slot */
+        Slot: {
+            /** Available */
+            available: boolean;
+            /** Resources */
+            resources?: components["schemas"]["SlotResource"][] | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Time */
+            time: string;
+        };
+        /** SlotResource */
+        SlotResource: {
+            /** Features */
+            features: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Max Capacity */
+            max_capacity: number;
+            /** Zone */
+            zone: string | null;
         };
         /** SocialLink */
         SocialLink: {
@@ -16173,7 +16778,7 @@ export interface components {
             payment_result?: string | null;
             /** Policy */
             policy: string | null;
-            property: components["schemas"]["TravellerProperty"] | null;
+            property: components["schemas"]["app__schemas__marketplace__TravellerProperty"] | null;
             /** Reference */
             reference: string;
             refunded?: components["schemas"]["Money"] | null;
@@ -16190,16 +16795,106 @@ export interface components {
             /** Data */
             data: components["schemas"]["TravellerBooking"][];
         };
-        /** TravellerProperty */
-        TravellerProperty: {
-            /** City */
-            city: string | null;
-            /** Country */
-            country: string;
-            /** Name */
-            name: string;
+        /** TravellerReservation */
+        TravellerReservation: {
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Free Cancellation Until
+             * Format: date-time
+             */
+            free_cancellation_until: string;
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            /** Local Time */
+            local_time: string;
+            /** Occasion */
+            occasion: string | null;
+            outlet: components["schemas"]["OutletRef"];
+            /** Party Size */
+            party_size: number;
+            /** Preferences */
+            preferences: string[];
+            property: components["schemas"]["app__schemas__reservations__TravellerProperty"] | null;
+            /** Reference */
+            reference: string;
+            /** Resources */
+            resources: components["schemas"]["TravellerTable"][];
+            /** Special Requests */
+            special_requests: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "held" | "pending_approval" | "confirmed" | "arrived" | "seated" | "completed" | "cancelled" | "declined" | "no_show" | "expired";
+            /** Timezone */
+            timezone: string;
+        };
+        /** TravellerReservationIn */
+        TravellerReservationIn: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Guest Name */
+            guest_name?: string | null;
+            /** Guest Phone */
+            guest_phone?: string | null;
+            /** Occasion */
+            occasion?: string | null;
+            /**
+             * Outlet Id
+             * Format: uuid
+             */
+            outlet_id: string;
+            /** Party Size */
+            party_size: number;
+            /** Preferences */
+            preferences?: string[] | null;
+            /** Resource Ids */
+            resource_ids?: string[] | null;
             /** Slug */
             slug: string;
+            /** Special Requests */
+            special_requests?: string | null;
+            /**
+             * Time
+             * Format: time
+             */
+            time: string;
+        };
+        /** TravellerReservationList */
+        TravellerReservationList: {
+            /** Data */
+            data: components["schemas"]["TravellerReservation"][];
+        };
+        /** TravellerTable */
+        TravellerTable: {
+            /** Label */
+            label: string;
+            /** Zone */
+            zone: string | null;
         };
         /** TrialGrant */
         TrialGrant: {
@@ -16526,6 +17221,72 @@ export interface components {
             /** Wifi Name */
             wifi_name: string | null;
         };
+        /** BlockIn */
+        app__schemas__inventory__BlockIn: {
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "closure" | "maintenance";
+            /** Reason */
+            reason?: string | null;
+            /** Room Id */
+            room_id?: string | null;
+            /** Room Type Id */
+            room_type_id?: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+        };
+        /** BlockOut */
+        app__schemas__inventory__BlockOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Reason */
+            reason: string | null;
+            /** Room Id */
+            room_id: string | null;
+            /** Room Type Id */
+            room_type_id: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+        };
+        /** TravellerProperty */
+        app__schemas__marketplace__TravellerProperty: {
+            /** City */
+            city: string | null;
+            /** Country */
+            country: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
         /** QuoteLine */
         app__schemas__orders__QuoteLine: {
             line_total: components["schemas"]["Money"];
@@ -16703,6 +17464,58 @@ export interface components {
         app__schemas__requests__CancelRequest: {
             /** Reason */
             reason?: string | null;
+        };
+        /** BlockIn */
+        app__schemas__reservations__BlockIn: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Ends
+             * Format: time
+             */
+            ends: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Starts
+             * Format: time
+             */
+            starts: string;
+        };
+        /** BlockOut */
+        app__schemas__reservations__BlockOut: {
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Resource Id
+             * Format: uuid
+             */
+            resource_id: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+        };
+        /** TravellerProperty */
+        app__schemas__reservations__TravellerProperty: {
+            /** Name */
+            name: string | null;
+            /** Slug */
+            slug: string | null;
         };
         /** DeliveryList */
         app__schemas__room_service__DeliveryList: {
@@ -22950,6 +23763,90 @@ export interface operations {
             };
         };
     };
+    my_reservations_api_v1_customer_reservations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TravellerReservationList"];
+                };
+            };
+        };
+    };
+    reserve_table_api_v1_customer_reservations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TravellerReservationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TravellerReservation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_mine_api_v1_customer_reservations__reference__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TravellerReservation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_tickets_api_v1_customer_tickets_get: {
         parameters: {
             query?: never;
@@ -24620,7 +25517,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["BlockIn"];
+                "application/json": components["schemas"]["app__schemas__inventory__BlockIn"];
             };
         };
         responses: {
@@ -24630,7 +25527,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BlockOut"];
+                    "application/json": components["schemas"]["app__schemas__inventory__BlockOut"];
                 };
             };
             /** @description Validation Error */
@@ -25776,6 +26673,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PropertyPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    property_outlets_api_v1_marketplace_properties__slug__outlets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutletList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    property_availability_api_v1_marketplace_properties__slug__outlets__outlet_id__availability_get: {
+        parameters: {
+            query: {
+                date: string;
+                party: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+                outlet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityOut"];
                 };
             };
             /** @description Validation Error */
@@ -26957,6 +27920,325 @@ export interface operations {
             };
         };
     };
+    outlets_api_v1_outlets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutletList"];
+                };
+            };
+        };
+    };
+    add_outlet_api_v1_outlets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutletIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutletOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    outlet_api_v1_outlets__outlet_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutletOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_outlet_api_v1_outlets__outlet_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutletIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutletOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_outlet_api_v1_outlets__outlet_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_availability_api_v1_outlets__outlet_id__availability_get: {
+        parameters: {
+            query: {
+                date: string;
+                party: number;
+            };
+            header?: never;
+            path: {
+                outlet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_resource_api_v1_outlets__outlet_id__resources_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResourceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_resource_api_v1_outlets__outlet_id__resources__resource_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+                resource_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResourceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_resource_api_v1_outlets__outlet_id__resources__resource_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+                resource_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    block_resource_api_v1_outlets__outlet_id__resources__resource_id__blocks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+                resource_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__schemas__reservations__BlockIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__schemas__reservations__BlockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_payments_api_v1_payments_get: {
         parameters: {
             query?: {
@@ -28076,6 +29358,203 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RequestOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    book_api_v1_reservations_get: {
+        parameters: {
+            query?: {
+                outlet_id?: string | null;
+                date?: string | null;
+                status?: ("held" | "pending_approval" | "confirmed" | "arrived" | "seated" | "completed" | "cancelled" | "declined" | "no_show" | "expired") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reserve_api_v1_reservations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReservationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reservation_api_v1_reservations__reservation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_api_v1_reservations__reservation_id__move_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    act_api_v1_reservations__reservation_id___action__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservation_id: string;
+                action: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unblock_api_v1_resource_blocks__block_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
