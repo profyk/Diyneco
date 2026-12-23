@@ -46,6 +46,13 @@ const NAV: { title?: string; items: Entry[] }[] = [
     ],
   },
   {
+    title: "Restaurant & bar",
+    items: [
+      { href: "/service", label: "Bills, tabs & tills", icon: "receipt", perm: "service.use" },
+      { href: "/stock", label: "Stock", icon: "clipboard", perm: "stock.read" },
+    ],
+  },
+  {
     title: "Food & money",
     items: [
       { href: "/menu", label: "Menu", icon: "utensils", perm: "menu.read" },
@@ -77,6 +84,9 @@ const ROLE_NAMES: Record<string, string> = {
   kitchen_staff: "Kitchen",
   room_service_manager: "Room-service manager",
   room_service_staff: "Room service",
+  restaurant_manager: "Restaurant manager",
+  waiter: "Waiter",
+  bartender: "Bartender",
 };
 
 const PUBLIC = ["/signup", "/forgot-password", "/reset-password", "/invite", "/verify-email"];

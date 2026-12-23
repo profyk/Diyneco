@@ -13,6 +13,7 @@ import { PairScreen } from "./PairScreen";
 import { SignInPanel } from "./SignInPanel";
 import { audioReady, buzzNewOrder, buzzReminder, saveSoundPreference, soundPreference, unlockAudio } from "./sound";
 import { SoldOutPanel } from "./SoldOut";
+import { TableTickets } from "./TableTickets";
 
 type Mode = "loading" | "unpaired" | "board" | "locked" | "disabled" | "suspended";
 
@@ -162,6 +163,26 @@ function Kitchen({ onStatus }: { onStatus: (m: Mode) => void }) {
     refetchInterval: live === "live" ? 60_000 : 10_000,
   });
 
+  const tickets = useQuery({
+    queryKey: ["board", "tickets"],
+    queryFn: async () => {
+      await getDeviceToken();
+      return ok(deviceApi.GET("/api/v1/kitchen/tickets"));
+    },
+    refetchInterval: live === "live" ? 60_000 : 10_000,
+  });
+  // Something new from a table or the bar buzzes like a room order does; the first load does not.
+  const seenItems = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const list = tickets.data?.data;
+    if (!list) return;
+    const ids = new Set(list.flatMap((t) => t.items.map((i) => i.id)));
+    const fresh = seenItems.current !== null && [...ids].some((id) => !seenItems.current?.has(id));
+    // Keep what was seen: an item that leaves the board and returns (undo) is not new.
+    seenItems.current = new Set([...(seenItems.current ?? []), ...ids]);
+    if (fresh && soundRef.current) buzzNewOrder();
+  }, [tickets.data]);
+
   useEffect(() => {
     const rt = connectRealtime({
       baseUrl: API_URL,
@@ -301,6 +322,8 @@ function Kitchen({ onStatus }: { onStatus: (m: Mode) => void }) {
         </div>
       ) : null}
       {board.error ? <ErrorNotice error={board.error} /> : null}
+      {tickets.error ? <ErrorNotice error={tickets.error} /> : null}
+      <TableTickets tickets={tickets.data?.data ?? []} now={Date.now()} needCook={needCook} />
       {board.isLoading ? (
         <div className="flex flex-1 items-center justify-center">
           <Spinner className="size-8 text-muted" />

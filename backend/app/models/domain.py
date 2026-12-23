@@ -314,6 +314,7 @@ class MenuItem(Base):
     ingredients: Mapped[list[str]] = text_array()
     image_path: Mapped[str | None]
     image_variants: Mapped[dict[str, str] | None] = mapped_column(JSONB)
+    is_alcohol: Mapped[bool] = mapped_column(server_default=text("false"))  # D117
     sort_order: Mapped[int] = mapped_column(SmallInteger, server_default=text("0"))
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = _updated()

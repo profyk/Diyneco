@@ -36,6 +36,10 @@ FINANCIAL_TABLES = (
     "commission_entries",  # D110
     "booking_money",  # D111
     "booking_revisions",  # D112
+    "check_payments",  # D117
+    "till_movements",
+    "tip_entries",
+    "stock_movements",
 )
 APP_ROLES = ("diyneco_api", "diyneco_worker")
 

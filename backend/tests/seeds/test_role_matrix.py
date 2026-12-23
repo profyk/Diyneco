@@ -20,6 +20,9 @@ COLUMNS = {
     "KS": "kitchen_staff",
     "SM": "room_service_manager",
     "SS": "room_service_staff",
+    "RsM": "restaurant_manager",
+    "Wtr": "waiter",
+    "Bar": "bartender",
 }
 
 
@@ -69,8 +72,8 @@ async def test_seeded_hotel_roles_match_the_security_spec(owner_engine):
     hotel_perms = {p.code for p in perms if p.scope == "hotel"}
     assert hotel_perms == set().union(*spec.values())
     assert (
-        len(hotel_perms) == 58
-    )  # requests.view and requests.update (D93), listing.manage (D99), reservations and outlets (D115)
+        len(hotel_perms) == 62
+    )  # requests.view and requests.update (D93), listing.manage (D99), reservations and outlets (D115), service and stock (D117)
     assert {p.code for p in perms if p.sensitive and p.scope == "hotel"} == spec_sensitive
 
 

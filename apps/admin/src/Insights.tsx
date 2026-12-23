@@ -44,6 +44,9 @@ const ROLES: Record<string, string> = {
   kitchen_staff: "Kitchen staff",
   room_service_manager: "Room-service managers",
   room_service_staff: "Room-service staff",
+  restaurant_manager: "Restaurant managers",
+  waiter: "Waiters",
+  bartender: "Bartenders",
 };
 
 const pct = (bp: number) => `${(bp / 100).toFixed(bp % 100 ? 1 : 0)}%`;

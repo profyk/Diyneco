@@ -75,66 +75,70 @@ The ten hotel roles below are seeded system roles; hotels may copy and narrow th
 
 Columns: **Own** Hotel Owner · **Adm** Hotel Admin · **GM** General Manager · **RM** Reception Manager · **Rec** Receptionist · **Fin** Finance Manager · **KM** Kitchen Manager · **KS** Kitchen Staff · **SM** Room-Service Manager · **SS** Room-Service Staff.
 
-| Permission               | Own | Adm | GM  | RM  | Rec | Fin | KM  | KS  | SM  | SS  |
-|--------------------------|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
-| `hotel.read`             | ●   | ●   | ●   | ●   | ●   | ●   | ●   |     | ●   |     |
-| `hotel.update`           | ●   | ●   | ●   |     |     |     |     |     |     |     |
-| `settings.read`          | ●   | ●   | ●   | ●   |     | ●   |     |     |     |     |
-| `settings.update` †      | ●   | ●   | ●   |     |     |     |     |     |     |     |
-| `rooms.read`             | ●   | ●   | ●   | ●   | ●   | ●   |     |     | ●   |     |
-| `rooms.manage`           | ●   | ●   | ●   |     |     |     |     |     |     |     |
-| `rooms.status`           | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |
-| `devices.read`           | ●   | ●   | ●   | ●   | ●   |     | ●   |     |     |     |
-| `devices.manage`         | ●   | ●   | ●   | ●   |     |     |     |     |     |     |
-| `staff.read`             | ●   | ●   | ●   | ●   |     |     |     |     |     |     |
-| `staff.manage` †         | ●   | ●   | ●   |     |     |     |     |     |     |     |
-| `roles.manage` †         | ●   | ●   |     |     |     |     |     |     |     |     |
-| `guests.read`            | ●   | ●   | ●   | ●   | ●   | ●   |     |     |     |     |
-| `guests.manage`          | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |
-| `privacy.manage` †       | ●   | ●   | ●   |     |     |     |     |     |     |     |
-| `billing.manage`         | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |
-| `stays.read`             | ●   | ●   | ●   | ●   | ●   | ●   |     |     |     |     |
-| `stays.manage`           | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |
-| `stays.rate_override`    | ●   | ●   | ●   | ●   |     |     |     |     |     |     |
-| `menu.read`              | ●   | ●   | ●   | ●   | ●   |     | ●   | ●   | ●   |     |
-| `menu.manage`            | ●   | ●   | ●   |     |     |     | ●   |     |     |     |
-| `menu.price.update` †    | ●   | ●   | ●   |     |     |     |     |     |     |     |
-| `menu.availability`      | ●   | ●   | ●   | ●   |     |     | ●   | ●   |     |     |
-| `menu.certify`           | ●   | ●   | ●   |     |     |     | ●   |     |     |     |
-| `kitchen.manage`         | ●   | ●   | ●   |     |     |     | ●   |     |     |     |
-| `kitchen.view`           | ●   | ●   | ●   |     |     |     | ●   | ●   |     |     |
-| `kitchen.update`         | ●   | ●   | ●   |     |     |     | ●   | ●   |     |     |
-| `orders.read`            | ●   | ●   | ●   | ●   | ●   | ●   | ●   |     | ●   |     |
-| `orders.create`          | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |
-| `orders.approve` †       | ●   | ●   | ●   | ●   |     |     |     |     |     |     |
-| `orders.cancel` †        | ●   | ●   | ●   | ●   |     |     |     |     |     |     |
-| `deliveries.view`        | ●   | ●   | ●   | ●   | ●   |     |     |     | ●   | ●   |
-| `deliveries.update`      | ●   | ●   | ●   |     |     |     |     |     | ●   | ●   |
-| `deliveries.manage`      | ●   | ●   | ●   |     |     |     |     |     | ●   |     |
-| `requests.view`          | ●   | ●   | ●   | ●   | ●   |     |     |     | ●   | ●   |
-| `requests.update`        | ●   | ●   | ●   | ●   | ●   |     |     |     | ●   | ●   |
-| `folio.read`             | ●   | ●   | ●   | ●   | ●   | ●   |     |     |     |     |
-| `folio.charge`           | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |
-| `folio.discount` †       | ●   | ●   | ●   | ●   |     | ●   |     |     |     |     |
-| `folio.adjust.request`   | ●   | ●   | ●   | ●   | ●   | ●   |     |     |     |     |
-| `folio.adjust.approve` † | ●   | ●   | ●   | ●   |     | ●   |     |     |     |     |
-| `payments.record`        | ●   | ●   | ●   | ●   | ●   | ●   |     |     | ●   | ●   |
-| `payments.read`          | ●   | ●   | ●   | ●   | ●   | ●   |     |     | ●   |     |
-| `checkout.perform` †     | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |
-| `checkout.override` †    | ●   | ●   | ●   | ●   |     |     |     |     |     |     |
-| `invoices.read`          | ●   | ●   | ●   | ●   | ●   | ●   |     |     |     |     |
-| `invoices.send`          | ●   | ●   | ●   | ●   | ●   | ●   |     |     |     |     |
-| `invoices.credit` †      | ●   | ●   | ●   |     |     | ●   |     |     |     |     |
-| `reports.read`           | ●   | ●   | ●   | ●   |     | ●   | ●   |     | ●   |     |
-| `reports.finance`        | ●   | ●   | ●   |     |     | ●   |     |     |     |     |
-| `audit.read`             | ●   | ●   | ●   | ●   |     | ●   |     |     |     |     |
-| `subscription.read`      | ●   | ●   | ●   |     |     | ●   |     |     |     |     |
-| `subscription.manage`    | ●   |     |     |     |     |     |     |     |     |     |
-| `integrations.manage` †  | ●   | ●   |     |     |     |     |     |     |     |     |
-| `listing.manage`         | ●   | ●   | ●   |     |     |     |     |     |     |     |
-| `reservations.read`      | ●   | ●   | ●   | ●   | ●   |     |     |     | ●   |     |
-| `reservations.manage`    | ●   | ●   | ●   | ●   | ●   |     |     |     | ●   |     |
-| `outlets.manage`         | ●   | ●   | ●   |     |     |     |     |     |     |     |
+| Permission               | Own | Adm | GM  | RM  | Rec | Fin | KM  | KS  | SM  | SS  | RsM | Wtr | Bar |
+|--------------------------|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
+| `hotel.read`             | ●   | ●   | ●   | ●   | ●   | ●   | ●   |     | ●   |     | ●   |     |     |
+| `hotel.update`           | ●   | ●   | ●   |     |     |     |     |     |     |     |     |     |     |
+| `settings.read`          | ●   | ●   | ●   | ●   |     | ●   |     |     |     |     |     |     |     |
+| `settings.update` †      | ●   | ●   | ●   |     |     |     |     |     |     |     |     |     |     |
+| `rooms.read`             | ●   | ●   | ●   | ●   | ●   | ●   |     |     | ●   |     |     |     |     |
+| `rooms.manage`           | ●   | ●   | ●   |     |     |     |     |     |     |     |     |     |     |
+| `rooms.status`           | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |     |
+| `devices.read`           | ●   | ●   | ●   | ●   | ●   |     | ●   |     |     |     |     |     |     |
+| `devices.manage`         | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |     |     |
+| `staff.read`             | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |     |     |
+| `staff.manage` †         | ●   | ●   | ●   |     |     |     |     |     |     |     |     |     |     |
+| `roles.manage` †         | ●   | ●   |     |     |     |     |     |     |     |     |     |     |     |
+| `guests.read`            | ●   | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |
+| `guests.manage`          | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |     |
+| `privacy.manage` †       | ●   | ●   | ●   |     |     |     |     |     |     |     |     |     |     |
+| `billing.manage`         | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |     |
+| `stays.read`             | ●   | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |
+| `stays.manage`           | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |     |
+| `stays.rate_override`    | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |     |     |
+| `menu.read`              | ●   | ●   | ●   | ●   | ●   |     | ●   | ●   | ●   |     | ●   | ●   | ●   |
+| `menu.manage`            | ●   | ●   | ●   |     |     |     | ●   |     |     |     | ●   |     |     |
+| `menu.price.update` †    | ●   | ●   | ●   |     |     |     |     |     |     |     |     |     |     |
+| `menu.availability`      | ●   | ●   | ●   | ●   |     |     | ●   | ●   |     |     | ●   |     | ●   |
+| `menu.certify`           | ●   | ●   | ●   |     |     |     | ●   |     |     |     |     |     |     |
+| `kitchen.manage`         | ●   | ●   | ●   |     |     |     | ●   |     |     |     |     |     |     |
+| `kitchen.view`           | ●   | ●   | ●   |     |     |     | ●   | ●   |     |     | ●   |     | ●   |
+| `kitchen.update`         | ●   | ●   | ●   |     |     |     | ●   | ●   |     |     | ●   |     | ●   |
+| `orders.read`            | ●   | ●   | ●   | ●   | ●   | ●   | ●   |     | ●   |     |     |     |     |
+| `orders.create`          | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |     |
+| `orders.approve` †       | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |     |     |
+| `orders.cancel` †        | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |     |     |
+| `deliveries.view`        | ●   | ●   | ●   | ●   | ●   |     |     |     | ●   | ●   |     |     |     |
+| `deliveries.update`      | ●   | ●   | ●   |     |     |     |     |     | ●   | ●   |     |     |     |
+| `deliveries.manage`      | ●   | ●   | ●   |     |     |     |     |     | ●   |     |     |     |     |
+| `requests.view`          | ●   | ●   | ●   | ●   | ●   |     |     |     | ●   | ●   |     |     |     |
+| `requests.update`        | ●   | ●   | ●   | ●   | ●   |     |     |     | ●   | ●   |     |     |     |
+| `folio.read`             | ●   | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |
+| `folio.charge`           | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |     |
+| `folio.discount` †       | ●   | ●   | ●   | ●   |     | ●   |     |     |     |     |     |     |     |
+| `folio.adjust.request`   | ●   | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |
+| `folio.adjust.approve` † | ●   | ●   | ●   | ●   |     | ●   |     |     |     |     |     |     |     |
+| `payments.record`        | ●   | ●   | ●   | ●   | ●   | ●   |     |     | ●   | ●   |     |     |     |
+| `payments.read`          | ●   | ●   | ●   | ●   | ●   | ●   |     |     | ●   |     |     |     |     |
+| `checkout.perform` †     | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |     |
+| `checkout.override` †    | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |     |     |
+| `invoices.read`          | ●   | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |
+| `invoices.send`          | ●   | ●   | ●   | ●   | ●   | ●   |     |     |     |     |     |     |     |
+| `invoices.credit` †      | ●   | ●   | ●   |     |     | ●   |     |     |     |     |     |     |     |
+| `reports.read`           | ●   | ●   | ●   | ●   |     | ●   | ●   |     | ●   |     | ●   |     |     |
+| `reports.finance`        | ●   | ●   | ●   |     |     | ●   |     |     |     |     |     |     |     |
+| `audit.read`             | ●   | ●   | ●   | ●   |     | ●   |     |     |     |     |     |     |     |
+| `subscription.read`      | ●   | ●   | ●   |     |     | ●   |     |     |     |     |     |     |     |
+| `subscription.manage`    | ●   |     |     |     |     |     |     |     |     |     |     |     |     |
+| `integrations.manage` †  | ●   | ●   |     |     |     |     |     |     |     |     |     |     |     |
+| `listing.manage`         | ●   | ●   | ●   |     |     |     |     |     |     |     |     |     |     |
+| `reservations.read`      | ●   | ●   | ●   | ●   | ●   |     |     |     | ●   |     | ●   | ●   | ●   |
+| `reservations.manage`    | ●   | ●   | ●   | ●   | ●   |     |     |     | ●   |     | ●   | ●   | ●   |
+| `outlets.manage`         | ●   | ●   | ●   |     |     |     |     |     |     |     | ●   |     |     |
+| `service.use`            | ●   | ●   | ●   |     |     |     |     |     | ●   |     | ●   | ●   | ●   |
+| `service.manage`         | ●   | ●   | ●   |     |     |     |     |     |     |     | ●   |     |     |
+| `stock.read`             | ●   | ●   | ●   |     |     | ●   | ●   |     |     |     | ●   |     | ●   |
+| `stock.manage`           | ●   | ●   | ●   |     |     |     | ●   |     |     |     | ●   |     |     |
 
 **Platform roles** (Diyneco staff, separate from every hotel): Platform Super Admin holds all `platform.*` permissions; Platform Support holds `platform.metrics`, `platform.tenants.read`, `platform.support` and `platform.verification.read`. Marketplace verification roles (D99): Operations Administrator (metrics, tenants read, verification read and decide, listings moderate), Property Verification Officer (tenants read, verification read and decide), Compliance Officer (tenants read, verification read, listings moderate), Content Moderator (verification read, listings moderate), Finance Administrator (metrics, tenants read; finance permissions arrive with booking payments), Read-only Auditor (metrics, tenants read, verification read). `platform.verification.decide` and `platform.listings.moderate` need step-up. No platform role holds any hotel permission; support access to a hotel is a separate, time-boxed grant. `listing.manage` (hotel, D99) edits the marketplace listing and submits the property for verification. `reservations.read` and `reservations.manage` (hotel, D115) cover the reservation book for tables, venues and spas; `outlets.manage` sets up outlets, their hours, tables and rules.
 

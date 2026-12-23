@@ -34,6 +34,9 @@ ALL_HOTEL_ROLES = (
     "kitchen_staff",
     "room_service_manager",
     "room_service_staff",
+    "restaurant_manager",
+    "waiter",
+    "bartender",
 )
 MFA_ROLES = {"hotel_owner", "hotel_admin", "general_manager", "finance_manager"}
 PIN = "1234"

@@ -37,11 +37,13 @@ from app.api.v1 import (
     requests,
     reservations,
     restaurant,
+    restaurant_service,
     room_service,
     rooms,
     site,
     staff,
     stays,
+    stock,
     sub_invoices,
     sub_payments,
 )
@@ -165,6 +167,8 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
         reservations.public_router,
         reservations.customer_router,
         restaurant.router,
+        restaurant_service.router,
+        stock.router,
         restaurant.public_router,
     ):
         api.include_router(router)

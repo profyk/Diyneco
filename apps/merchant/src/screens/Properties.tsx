@@ -188,6 +188,9 @@ const ROLES = [
   ["kitchen_staff", "Kitchen staff"],
   ["room_service_manager", "Room-service manager"],
   ["room_service_staff", "Room-service staff"],
+  ["restaurant_manager", "Restaurant manager"],
+  ["waiter", "Waiter"],
+  ["bartender", "Bartender"],
   ["hotel_owner", "Co-owner"],
 ] as const;
 

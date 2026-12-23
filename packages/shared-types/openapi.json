@@ -2360,6 +2360,25 @@
         "title": "ApiKeyOut",
         "type": "object"
       },
+      "ApproveIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "ApproveIn",
+        "type": "object"
+      },
       "AssignRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2820,6 +2839,245 @@
           "count"
         ],
         "title": "Bed",
+        "type": "object"
+      },
+      "BillList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/BillOut"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "BillList",
+        "type": "object"
+      },
+      "BillOpen": {
+        "additionalProperties": false,
+        "description": "A table's bill (resource_id) or a bar tab (label), never both.",
+        "properties": {
+          "covers": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Covers"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          }
+        },
+        "title": "BillOpen",
+        "type": "object"
+      },
+      "BillOut": {
+        "properties": {
+          "age_checked": {
+            "title": "Age Checked",
+            "type": "boolean"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "covers": {
+            "title": "Covers",
+            "type": "integer"
+          },
+          "due": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CheckItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "table",
+              "tab"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "outlet_id": {
+            "format": "uuid",
+            "title": "Outlet Id",
+            "type": "string"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/CheckPaymentOut"
+            },
+            "title": "Payments",
+            "type": "array"
+          },
+          "reservation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reservation Id"
+          },
+          "server": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "paid",
+              "voided"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "table": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TableRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tips": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "vat": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "void_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Void Reason"
+          }
+        },
+        "required": [
+          "id",
+          "outlet_id",
+          "number",
+          "kind",
+          "label",
+          "table",
+          "reservation_id",
+          "covers",
+          "server",
+          "status",
+          "age_checked",
+          "void_reason",
+          "opened_at",
+          "closed_at",
+          "total",
+          "vat",
+          "paid",
+          "due",
+          "tips",
+          "items",
+          "payments"
+        ],
+        "title": "BillOut",
+        "type": "object"
+      },
+      "BillReason": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "BillReason",
         "type": "object"
       },
       "Billing": {
@@ -5797,6 +6055,63 @@
         "title": "ChargeRequest",
         "type": "object"
       },
+      "CheckChange": {
+        "additionalProperties": false,
+        "properties": {
+          "covers": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Covers"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "server_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Server Id"
+          }
+        },
+        "title": "CheckChange",
+        "type": "object"
+      },
       "CheckIn": {
         "additionalProperties": false,
         "properties": {
@@ -5829,6 +6144,211 @@
         "title": "CheckIn",
         "type": "object"
       },
+      "CheckItemOut": {
+        "properties": {
+          "course": {
+            "title": "Course",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "line_total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "menu_item_id": {
+            "format": "uuid",
+            "title": "Menu Item Id",
+            "type": "string"
+          },
+          "modifiers": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Modifiers",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "seat": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seat"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "sent",
+              "preparing",
+              "ready",
+              "served",
+              "voided"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unit_price": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "void_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Void Reason"
+          }
+        },
+        "required": [
+          "id",
+          "menu_item_id",
+          "name",
+          "quantity",
+          "unit_price",
+          "line_total",
+          "modifiers",
+          "note",
+          "seat",
+          "course",
+          "status",
+          "void_reason"
+        ],
+        "title": "CheckItemOut",
+        "type": "object"
+      },
+      "CheckItemsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "age_confirmed": {
+            "default": false,
+            "title": "Age Confirmed",
+            "type": "boolean"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CheckLineIn"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "send": {
+            "default": false,
+            "title": "Send",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "title": "CheckItemsIn",
+        "type": "object"
+      },
+      "CheckLineIn": {
+        "additionalProperties": false,
+        "properties": {
+          "course": {
+            "anyOf": [
+              {
+                "maximum": 9.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course"
+          },
+          "menu_item_id": {
+            "format": "uuid",
+            "title": "Menu Item Id",
+            "type": "string"
+          },
+          "modifier_option_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 30,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modifier Option Ids"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "quantity": {
+            "minimum": 1.0,
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "seat": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seat"
+          }
+        },
+        "required": [
+          "menu_item_id",
+          "quantity"
+        ],
+        "title": "CheckLineIn",
+        "type": "object"
+      },
       "CheckOut": {
         "properties": {
           "code": {
@@ -5845,6 +6365,179 @@
           "status"
         ],
         "title": "CheckOut",
+        "type": "object"
+      },
+      "CheckPaymentIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "enum": [
+              "cash",
+              "card_terminal",
+              "room_charge"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "room_number": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Number"
+          },
+          "surname": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surname"
+          },
+          "tendered": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terminal_reference": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9-]{4,20}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminal Reference"
+          },
+          "tip": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "method"
+        ],
+        "title": "CheckPaymentIn",
+        "type": "object"
+      },
+      "CheckPaymentOut": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reversed": {
+            "title": "Reversed",
+            "type": "boolean"
+          },
+          "reverses_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reverses Id"
+          },
+          "terminal_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminal Reference"
+          },
+          "tip": {
+            "$ref": "#/components/schemas/SignedMoney"
+          }
+        },
+        "required": [
+          "id",
+          "method",
+          "amount",
+          "tip",
+          "change",
+          "terminal_reference",
+          "reverses_id",
+          "reversed",
+          "reason",
+          "at"
+        ],
+        "title": "CheckPaymentOut",
         "type": "object"
       },
       "CheckoutRequest": {
@@ -6801,6 +7494,57 @@
           }
         },
         "title": "ContactAddress",
+        "type": "object"
+      },
+      "CountIn": {
+        "additionalProperties": false,
+        "properties": {
+          "counted_card": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "counted_cash": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "counted_cash",
+          "counted_card"
+        ],
+        "title": "CountIn",
+        "type": "object"
+      },
+      "CountLine": {
+        "additionalProperties": false,
+        "properties": {
+          "counted_milli": {
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Counted Milli",
+            "type": "integer"
+          },
+          "stock_item_id": {
+            "format": "uuid",
+            "title": "Stock Item Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stock_item_id",
+          "counted_milli"
+        ],
+        "title": "CountLine",
         "type": "object"
       },
       "CountryList": {
@@ -14370,6 +15114,28 @@
         "title": "ItemPatch",
         "type": "object"
       },
+      "ItemSales": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "quantity",
+          "amount"
+        ],
+        "title": "ItemSales",
+        "type": "object"
+      },
       "ItemsReport": {
         "properties": {
           "from": {
@@ -14775,6 +15541,22 @@
           "data"
         ],
         "title": "KitchenStaffList",
+        "type": "object"
+      },
+      "KitchenTickets": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Ticket"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "KitchenTickets",
         "type": "object"
       },
       "KitchenUser": {
@@ -16888,6 +17670,27 @@
         "title": "MessageIn",
         "type": "object"
       },
+      "MethodSales": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "tips": {
+            "$ref": "#/components/schemas/SignedMoney"
+          }
+        },
+        "required": [
+          "method",
+          "amount",
+          "tips"
+        ],
+        "title": "MethodSales",
+        "type": "object"
+      },
       "Metrics": {
         "properties": {
           "active_hotels": {
@@ -17476,6 +18279,64 @@
           "resource_ids"
         ],
         "title": "MoveIn",
+        "type": "object"
+      },
+      "MovementIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "kind": {
+            "enum": [
+              "paid_in",
+              "paid_out",
+              "safe_drop"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "amount",
+          "reason"
+        ],
+        "title": "MovementIn",
+        "type": "object"
+      },
+      "MovementOut": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "amount",
+          "reason",
+          "at"
+        ],
+        "title": "MovementOut",
         "type": "object"
       },
       "MultiInvite": {
@@ -21989,7 +22850,10 @@
                 "kitchen_manager",
                 "kitchen_staff",
                 "room_service_manager",
-                "room_service_staff"
+                "room_service_staff",
+                "restaurant_manager",
+                "waiter",
+                "bartender"
               ],
               "type": "string"
             },
@@ -23758,6 +24622,213 @@
           "room_id"
         ],
         "title": "ReassignRequest",
+        "type": "object"
+      },
+      "ReceiveIn": {
+        "additionalProperties": false,
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiveLine"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "title": "ReceiveIn",
+        "type": "object"
+      },
+      "ReceiveLine": {
+        "additionalProperties": false,
+        "properties": {
+          "quantity_milli": {
+            "maximum": 1000000000.0,
+            "minimum": 1.0,
+            "title": "Quantity Milli",
+            "type": "integer"
+          },
+          "stock_item_id": {
+            "format": "uuid",
+            "title": "Stock Item Id",
+            "type": "string"
+          },
+          "unit_cost": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "stock_item_id",
+          "quantity_milli",
+          "unit_cost"
+        ],
+        "title": "ReceiveLine",
+        "type": "object"
+      },
+      "RecipeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "is_alcohol": {
+            "title": "Is Alcohol",
+            "type": "boolean"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeLineIn"
+            },
+            "maxItems": 50,
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "is_alcohol",
+          "lines"
+        ],
+        "title": "RecipeIn",
+        "type": "object"
+      },
+      "RecipeLineIn": {
+        "additionalProperties": false,
+        "properties": {
+          "quantity_milli": {
+            "maximum": 1000000000.0,
+            "minimum": 1.0,
+            "title": "Quantity Milli",
+            "type": "integer"
+          },
+          "stock_item_id": {
+            "format": "uuid",
+            "title": "Stock Item Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stock_item_id",
+          "quantity_milli"
+        ],
+        "title": "RecipeLineIn",
+        "type": "object"
+      },
+      "RecipeLineOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "quantity_milli": {
+            "title": "Quantity Milli",
+            "type": "integer"
+          },
+          "stock_item_id": {
+            "format": "uuid",
+            "title": "Stock Item Id",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "each",
+              "kg",
+              "l",
+              "bottle",
+              "case",
+              "portion"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stock_item_id",
+          "name",
+          "unit",
+          "quantity_milli"
+        ],
+        "title": "RecipeLineOut",
+        "type": "object"
+      },
+      "RecipeList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeOut"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "RecipeList",
+        "type": "object"
+      },
+      "RecipeOut": {
+        "properties": {
+          "cost": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "is_alcohol": {
+            "title": "Is Alcohol",
+            "type": "boolean"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "menu_item_id": {
+            "format": "uuid",
+            "title": "Menu Item Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "menu_item_id",
+          "name",
+          "price",
+          "is_alcohol",
+          "lines",
+          "cost"
+        ],
+        "title": "RecipeOut",
         "type": "object"
       },
       "ReconcileRequest": {
@@ -27134,6 +28205,85 @@
         "title": "RuleOut",
         "type": "object"
       },
+      "SalesOut": {
+        "properties": {
+          "average_per_cover": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "bills": {
+            "title": "Bills",
+            "type": "integer"
+          },
+          "by_method": {
+            "items": {
+              "$ref": "#/components/schemas/MethodSales"
+            },
+            "title": "By Method",
+            "type": "array"
+          },
+          "by_server": {
+            "items": {
+              "$ref": "#/components/schemas/ServerSales"
+            },
+            "title": "By Server",
+            "type": "array"
+          },
+          "covers": {
+            "title": "Covers",
+            "type": "integer"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemSales"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "sales": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "tips": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "vat": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "voided": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "voided_items": {
+            "title": "Voided Items",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "bills",
+          "covers",
+          "sales",
+          "vat",
+          "tips",
+          "average_per_cover",
+          "voided_items",
+          "voided",
+          "by_method",
+          "by_server",
+          "items"
+        ],
+        "title": "SalesOut",
+        "type": "object"
+      },
       "SandboxOutcome": {
         "additionalProperties": false,
         "properties": {
@@ -27272,6 +28422,26 @@
         "title": "SearchOut",
         "type": "object"
       },
+      "SendIn": {
+        "additionalProperties": false,
+        "properties": {
+          "course": {
+            "anyOf": [
+              {
+                "maximum": 9.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course"
+          }
+        },
+        "title": "SendIn",
+        "type": "object"
+      },
       "SentOut": {
         "properties": {
           "recipients": {
@@ -27331,6 +28501,52 @@
           }
         },
         "title": "Seo",
+        "type": "object"
+      },
+      "ServeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "item_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Item Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item_ids"
+        ],
+        "title": "ServeIn",
+        "type": "object"
+      },
+      "ServerSales": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "bills": {
+            "title": "Bills",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tips": {
+            "$ref": "#/components/schemas/SignedMoney"
+          }
+        },
+        "required": [
+          "name",
+          "bills",
+          "amount",
+          "tips"
+        ],
+        "title": "ServerSales",
         "type": "object"
       },
       "SessionList": {
@@ -27772,6 +28988,227 @@
           }
         },
         "title": "SettingsPatch",
+        "type": "object"
+      },
+      "ShiftIn": {
+        "additionalProperties": false,
+        "properties": {
+          "float": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "float"
+        ],
+        "title": "ShiftIn",
+        "type": "object"
+      },
+      "ShiftList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ShiftOut"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ShiftList",
+        "type": "object"
+      },
+      "ShiftOut": {
+        "description": "expected_* stay empty for the person counting until they have counted.",
+        "properties": {
+          "approval_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Note"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "approved_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "card_difference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cash_difference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counted At"
+          },
+          "counted_card": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counted_cash": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expected_card": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expected_cash": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "float": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "movements": {
+            "items": {
+              "$ref": "#/components/schemas/MovementOut"
+            },
+            "title": "Movements",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "outlet_id": {
+            "format": "uuid",
+            "title": "Outlet Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "counted",
+              "approved"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tips": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "user": {
+            "$ref": "#/components/schemas/Person"
+          }
+        },
+        "required": [
+          "id",
+          "outlet_id",
+          "user",
+          "status",
+          "opened_at",
+          "float",
+          "movements",
+          "tips",
+          "expected_cash",
+          "expected_card",
+          "counted_cash",
+          "counted_card",
+          "cash_difference",
+          "card_difference",
+          "note",
+          "counted_at",
+          "approved_by",
+          "approved_at",
+          "approval_note"
+        ],
+        "title": "ShiftOut",
         "type": "object"
       },
       "SignedMoney": {
@@ -29755,6 +31192,299 @@
         "title": "Steps",
         "type": "object"
       },
+      "StockCountIn": {
+        "additionalProperties": false,
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CountLine"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "title": "StockCountIn",
+        "type": "object"
+      },
+      "StockItemIn": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "enum": [
+              "kitchen",
+              "bar",
+              "store"
+            ],
+            "title": "Area",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "par_milli": {
+            "default": 0,
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Par Milli",
+            "type": "integer"
+          },
+          "reorder_milli": {
+            "default": 0,
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Reorder Milli",
+            "type": "integer"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          },
+          "unit": {
+            "enum": [
+              "each",
+              "kg",
+              "l",
+              "bottle",
+              "case",
+              "portion"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "area",
+          "unit"
+        ],
+        "title": "StockItemIn",
+        "type": "object"
+      },
+      "StockItemOut": {
+        "properties": {
+          "area": {
+            "enum": [
+              "kitchen",
+              "bar",
+              "store"
+            ],
+            "title": "Area",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "low": {
+            "title": "Low",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "on_hand_milli": {
+            "title": "On Hand Milli",
+            "type": "integer"
+          },
+          "par_milli": {
+            "title": "Par Milli",
+            "type": "integer"
+          },
+          "reorder_milli": {
+            "title": "Reorder Milli",
+            "type": "integer"
+          },
+          "supplier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to_order_milli": {
+            "title": "To Order Milli",
+            "type": "integer"
+          },
+          "unit": {
+            "enum": [
+              "each",
+              "kg",
+              "l",
+              "bottle",
+              "case",
+              "portion"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "unit_cost": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "area",
+          "unit",
+          "supplier",
+          "on_hand_milli",
+          "reorder_milli",
+          "par_milli",
+          "low",
+          "to_order_milli",
+          "unit_cost",
+          "value"
+        ],
+        "title": "StockItemOut",
+        "type": "object"
+      },
+      "StockList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/StockItemOut"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "low": {
+            "title": "Low",
+            "type": "integer"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "data",
+          "low",
+          "value"
+        ],
+        "title": "StockList",
+        "type": "object"
+      },
+      "StockMovementList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/StockMovementOut"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "StockMovementList",
+        "type": "object"
+      },
+      "StockMovementOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "balance_milli": {
+            "title": "Balance Milli",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "received",
+              "sold",
+              "returned",
+              "wasted",
+              "counted"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "quantity_milli": {
+            "title": "Quantity Milli",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "unit_cost": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "quantity_milli",
+          "balance_milli",
+          "unit_cost",
+          "reference",
+          "reason",
+          "at"
+        ],
+        "title": "StockMovementOut",
+        "type": "object"
+      },
       "SubjectScore": {
         "properties": {
           "average": {
@@ -30389,6 +32119,130 @@
         "title": "Supplier",
         "type": "object"
       },
+      "SupplierIn": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "pattern": "^[^@\\s]+@[^@\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "SupplierIn",
+        "type": "object"
+      },
+      "SupplierList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierOut"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "SupplierList",
+        "type": "object"
+      },
+      "SupplierOut": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "email",
+          "note"
+        ],
+        "title": "SupplierOut",
+        "type": "object"
+      },
       "SupportAccessOut": {
         "properties": {
           "access_token": {
@@ -30562,6 +32416,25 @@
         "title": "SuspendRequest",
         "type": "object"
       },
+      "TableRef": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "TableRef",
+        "type": "object"
+      },
       "TaxRateCreate": {
         "additionalProperties": false,
         "properties": {
@@ -30723,6 +32596,22 @@
         "title": "TaxToday",
         "type": "object"
       },
+      "TeamList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "TeamList",
+        "type": "object"
+      },
       "Testimonial": {
         "additionalProperties": false,
         "properties": {
@@ -30810,6 +32699,54 @@
         "title": "Testimonials",
         "type": "object"
       },
+      "Ticket": {
+        "properties": {
+          "check_id": {
+            "format": "uuid",
+            "title": "Check Id",
+            "type": "string"
+          },
+          "covers": {
+            "title": "Covers",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TicketItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "outlet": {
+            "title": "Outlet",
+            "type": "string"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
+          },
+          "sent_at": {
+            "format": "date-time",
+            "title": "Sent At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "check_id",
+          "number",
+          "outlet",
+          "place",
+          "covers",
+          "sent_at",
+          "items"
+        ],
+        "title": "Ticket",
+        "type": "object"
+      },
       "TicketIn": {
         "additionalProperties": false,
         "properties": {
@@ -30857,6 +32794,85 @@
           "message"
         ],
         "title": "TicketIn",
+        "type": "object"
+      },
+      "TicketItem": {
+        "properties": {
+          "course": {
+            "title": "Course",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "modifiers": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Modifiers",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "seat": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seat"
+          },
+          "station": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "sent",
+              "preparing",
+              "ready",
+              "served",
+              "voided"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "quantity",
+          "note",
+          "modifiers",
+          "seat",
+          "course",
+          "station",
+          "status"
+        ],
+        "title": "TicketItem",
         "type": "object"
       },
       "TicketList": {
@@ -31115,6 +33131,224 @@
           "fee_bp"
         ],
         "title": "Tier",
+        "type": "object"
+      },
+      "TipEntryOut": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "earned",
+              "reversed",
+              "share_out",
+              "share_in",
+              "paid_out"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "paid_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid By"
+          },
+          "user": {
+            "$ref": "#/components/schemas/Person"
+          }
+        },
+        "required": [
+          "user",
+          "kind",
+          "amount",
+          "paid_by",
+          "note",
+          "at"
+        ],
+        "title": "TipEntryOut",
+        "type": "object"
+      },
+      "TipPayoutIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "paid_by": {
+            "enum": [
+              "till",
+              "payroll"
+            ],
+            "title": "Paid By",
+            "type": "string"
+          },
+          "shift_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shift Id"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "amount",
+          "paid_by"
+        ],
+        "title": "TipPayoutIn",
+        "type": "object"
+      },
+      "TipPerson": {
+        "properties": {
+          "earned": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "owed": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "paid_out": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "shared": {
+            "$ref": "#/components/schemas/SignedMoney"
+          },
+          "user": {
+            "$ref": "#/components/schemas/Person"
+          }
+        },
+        "required": [
+          "user",
+          "earned",
+          "shared",
+          "paid_out",
+          "owed"
+        ],
+        "title": "TipPerson",
+        "type": "object"
+      },
+      "TipShare": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "amount"
+        ],
+        "title": "TipShare",
+        "type": "object"
+      },
+      "TipShareIn": {
+        "additionalProperties": false,
+        "properties": {
+          "from_user_id": {
+            "format": "uuid",
+            "title": "From User Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "shares": {
+            "items": {
+              "$ref": "#/components/schemas/TipShare"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Shares",
+            "type": "array"
+          }
+        },
+        "required": [
+          "from_user_id",
+          "shares"
+        ],
+        "title": "TipShareIn",
+        "type": "object"
+      },
+      "TipsOut": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/TipEntryOut"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/TipPerson"
+            },
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "people",
+          "entries"
+        ],
+        "title": "TipsOut",
         "type": "object"
       },
       "TokenResponse": {
@@ -31857,6 +34091,51 @@
         "title": "VerifyEmailRequest",
         "type": "object"
       },
+      "VoidIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Reason",
+            "type": "string"
+          },
+          "restock": {
+            "default": false,
+            "title": "Restock",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "VoidIn",
+        "type": "object"
+      },
+      "VoidItemIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "restock": {
+            "default": false,
+            "title": "Restock",
+            "type": "boolean"
+          }
+        },
+        "title": "VoidItemIn",
+        "type": "object"
+      },
       "VoidRequest": {
         "additionalProperties": false,
         "properties": {
@@ -32289,6 +34568,35 @@
           "party_size"
         ],
         "title": "WalkInIn",
+        "type": "object"
+      },
+      "WasteIn": {
+        "additionalProperties": false,
+        "properties": {
+          "quantity_milli": {
+            "maximum": 1000000000.0,
+            "minimum": 1.0,
+            "title": "Quantity Milli",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Reason",
+            "type": "string"
+          },
+          "stock_item_id": {
+            "format": "uuid",
+            "title": "Stock Item Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stock_item_id",
+          "quantity_milli",
+          "reason"
+        ],
+        "title": "WasteIn",
         "type": "object"
       },
       "WebhookAck": {
@@ -42345,6 +44653,491 @@
         ]
       }
     },
+    "/api/v1/checks/{check_id}": {
+      "get": {
+        "operationId": "bill_api_v1_checks__check_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "check_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Check Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bill",
+        "tags": [
+          "restaurant service"
+        ]
+      },
+      "patch": {
+        "operationId": "change_bill_api_v1_checks__check_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "check_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Check Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Bill",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
+    "/api/v1/checks/{check_id}/items": {
+      "post": {
+        "operationId": "order_items_api_v1_checks__check_id__items_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "check_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Check Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckItemsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Order Items",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
+    "/api/v1/checks/{check_id}/items/{item_id}/void": {
+      "post": {
+        "operationId": "void_bill_item_api_v1_checks__check_id__items__item_id__void_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "check_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Check Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Void Bill Item",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
+    "/api/v1/checks/{check_id}/payments": {
+      "post": {
+        "operationId": "pay_bill_api_v1_checks__check_id__payments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "check_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Check Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckPaymentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pay Bill",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
+    "/api/v1/checks/{check_id}/payments/{payment_id}/reverse": {
+      "post": {
+        "operationId": "reverse_payment_api_v1_checks__check_id__payments__payment_id__reverse_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "check_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Check Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillReason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reverse Payment",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
+    "/api/v1/checks/{check_id}/send": {
+      "post": {
+        "operationId": "send_items_api_v1_checks__check_id__send_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "check_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Check Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Items",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
+    "/api/v1/checks/{check_id}/serve": {
+      "post": {
+        "operationId": "serve_items_api_v1_checks__check_id__serve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "check_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Check Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Serve Items",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
+    "/api/v1/checks/{check_id}/void": {
+      "post": {
+        "operationId": "void_bill_api_v1_checks__check_id__void_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "check_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Check Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Void Bill",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
     "/api/v1/countries": {
       "get": {
         "description": "Countries where new hotels can sign up, with the defaults each suggests (public: the\nsignup form needs it). The platform chooses them (operational countries, D84).",
@@ -46421,6 +49214,84 @@
         ]
       }
     },
+    "/api/v1/kitchen/tickets": {
+      "get": {
+        "operationId": "station_tickets_api_v1_kitchen_tickets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitchenTickets"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Station Tickets",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
+    "/api/v1/kitchen/tickets/{item_id}/{action}": {
+      "post": {
+        "operationId": "ticket_step_api_v1_kitchen_tickets__item_id___action__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "action",
+            "required": true,
+            "schema": {
+              "enum": [
+                "start",
+                "ready",
+                "unready"
+              ],
+              "title": "Action",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitchenTickets"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ticket Step",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
     "/api/v1/legal/accept": {
       "post": {
         "operationId": "accept_api_v1_legal_accept_post",
@@ -49886,6 +52757,110 @@
         ]
       }
     },
+    "/api/v1/outlets/{outlet_id}/checks": {
+      "get": {
+        "operationId": "bills_api_v1_outlets__outlet_id__checks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Outlet Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "closed",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Closed",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bills",
+        "tags": [
+          "restaurant service"
+        ]
+      },
+      "post": {
+        "operationId": "open_bill_api_v1_outlets__outlet_id__checks_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Outlet Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillOpen"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Bill",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
     "/api/v1/outlets/{outlet_id}/floor": {
       "get": {
         "description": "Who is at each table now, who is next, and who is waiting.",
@@ -50353,6 +53328,312 @@
         "summary": "Block Resource",
         "tags": [
           "reservations"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet_id}/sales": {
+      "get": {
+        "operationId": "outlet_sales_api_v1_outlets__outlet_id__sales_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Outlet Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Outlet Sales",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet_id}/tills": {
+      "get": {
+        "operationId": "tills_api_v1_outlets__outlet_id__tills_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Outlet Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tills",
+        "tags": [
+          "restaurant service"
+        ]
+      },
+      "post": {
+        "operationId": "open_till_api_v1_outlets__outlet_id__tills_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Outlet Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShiftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Till",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet_id}/tips": {
+      "get": {
+        "operationId": "outlet_tips_api_v1_outlets__outlet_id__tips_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Outlet Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TipsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Outlet Tips",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet_id}/tips/payouts": {
+      "post": {
+        "operationId": "pay_tips_api_v1_outlets__outlet_id__tips_payouts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Outlet Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TipPayoutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TipsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pay Tips",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
+    "/api/v1/outlets/{outlet_id}/tips/share": {
+      "post": {
+        "operationId": "share_tips_api_v1_outlets__outlet_id__tips_share_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "outlet_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Outlet Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TipShareIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TipsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Share Tips",
+        "tags": [
+          "restaurant service"
         ]
       }
     },
@@ -53458,6 +56739,27 @@
         ]
       }
     },
+    "/api/v1/service/team": {
+      "get": {
+        "operationId": "the_team_api_v1_service_team_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "The Team",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
     "/api/v1/signup": {
       "post": {
         "operationId": "signup_api_v1_signup_post",
@@ -54925,6 +58227,506 @@
         ]
       }
     },
+    "/api/v1/stock/counts": {
+      "post": {
+        "operationId": "count_api_v1_stock_counts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockCountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Count",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/stock/items": {
+      "get": {
+        "operationId": "items_api_v1_stock_items_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Items",
+        "tags": [
+          "stock"
+        ]
+      },
+      "post": {
+        "operationId": "add_item_api_v1_stock_items_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Item",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/stock/items/{item_id}": {
+      "delete": {
+        "operationId": "remove_item_api_v1_stock_items__item_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Item",
+        "tags": [
+          "stock"
+        ]
+      },
+      "put": {
+        "operationId": "edit_item_api_v1_stock_items__item_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Item",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/stock/items/{item_id}/movements": {
+      "get": {
+        "operationId": "item_movements_api_v1_stock_items__item_id__movements_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockMovementList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Item Movements",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/stock/receipts": {
+      "post": {
+        "operationId": "receive_api_v1_stock_receipts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Receive",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/stock/recipes": {
+      "get": {
+        "operationId": "recipes_api_v1_stock_recipes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Recipes",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/stock/recipes/{menu_item_id}": {
+      "put": {
+        "operationId": "put_recipe_api_v1_stock_recipes__menu_item_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "menu_item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Menu Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Recipe",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/stock/suppliers": {
+      "get": {
+        "operationId": "suppliers_api_v1_stock_suppliers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Suppliers",
+        "tags": [
+          "stock"
+        ]
+      },
+      "post": {
+        "operationId": "add_supplier_api_v1_stock_suppliers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Supplier",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/stock/suppliers/{supplier_id}": {
+      "put": {
+        "operationId": "edit_supplier_api_v1_stock_suppliers__supplier_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "supplier_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Supplier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Supplier",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/stock/waste": {
+      "post": {
+        "operationId": "waste_api_v1_stock_waste_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WasteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Waste",
+        "tags": [
+          "stock"
+        ]
+      }
+    },
     "/api/v1/subscription": {
       "get": {
         "operationId": "get_subscription_api_v1_subscription_get",
@@ -55726,6 +59528,165 @@
         "summary": "Reply Ticket",
         "tags": [
           "care"
+        ]
+      }
+    },
+    "/api/v1/tills/{shift_id}/approve": {
+      "post": {
+        "operationId": "approve_till_api_v1_tills__shift_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shift_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Shift Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Till",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
+    "/api/v1/tills/{shift_id}/count": {
+      "post": {
+        "operationId": "count_till_api_v1_tills__shift_id__count_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shift_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Shift Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Count Till",
+        "tags": [
+          "restaurant service"
+        ]
+      }
+    },
+    "/api/v1/tills/{shift_id}/movements": {
+      "post": {
+        "operationId": "move_cash_api_v1_tills__shift_id__movements_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shift_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Shift Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MovementIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Move Cash",
+        "tags": [
+          "restaurant service"
         ]
       }
     },

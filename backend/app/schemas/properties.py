@@ -131,6 +131,9 @@ HotelRole = Literal[
     "kitchen_staff",
     "room_service_manager",
     "room_service_staff",
+    "restaurant_manager",
+    "waiter",
+    "bartender",
 ]
 
 
