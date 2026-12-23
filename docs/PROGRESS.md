@@ -1,5 +1,30 @@
 # Progress
 
+## 2026-12-23: Shared reservation engine, R1 (D115)
+
+### Done
+
+- Migration 0050: outlets with hours and booking rules, bookable resources (tables, rooms,
+  people, equipment), reservations with holds, resource bookings and blocks, append-only
+  reservation history. A database trigger refuses any overlap on a resource.
+- Hotel API for outlets, resources, blocks, availability, reservations, moves and the visit
+  lifecycle (confirm, arrive, seat, finish, cancel, no-show); public outlets and availability per
+  property; traveller reservations and cancellation; the worker releases lapsed holds.
+- Merchant app: a Reservations screen (`/reservations`).
+- Tests: 542 backend tests pass, including concurrency, a direct-SQL overlap, lapsed holds,
+  time zones and tenant isolation. Ruff, mypy, migration and route checks, merchant typecheck
+  and build pass.
+
+### Next
+
+- R2 restaurant tables: floor-plan designer, guest table selection, deposits, host view.
+- Owner: apply migrations 0049 and 0050 to Supabase (not applied); Railway still cannot deploy.
+
+### Known gaps
+
+- `uv` is not installed on this laptop, so `pnpm gen:types` fails here; run
+  `backend/scripts/export_openapi.py` with the backend venv, then openapi-typescript.
+
 ## 2026-12-21: Booking changes, PDF confirmations, dependency security (D111, D112)
 
 ### Done

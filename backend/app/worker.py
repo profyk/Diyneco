@@ -44,6 +44,7 @@ from app.services import (
     integrations,
     listings,
     privacy,
+    reservations,
     traveller_jobs,
     webhook_delivery,
 )
@@ -184,6 +185,7 @@ class Worker:
                         )
                     last_images = time.monotonic()
                 await bookings.expire_holds(self.db.sessionmaker)
+                await reservations.expire_holds(self.db.sessionmaker)
                 drained = await drain_once(self.db.sessionmaker, self.bus)
                 if self.http is not None and self.keyring is not None:
                     await webhook_delivery.deliver_due(
