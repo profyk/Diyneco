@@ -24,6 +24,8 @@ import { useState } from "react";
 
 import { isoDay, useAction } from "../common";
 import { useSession } from "../session";
+import { LiveFloor } from "./LiveFloor";
+import { FloorPlans } from "./FloorDesigner";
 
 // Reservations (D115): tables, venues and spa rooms on one engine. The book shows the day's
 // parties with the host's actions; set-up holds outlets, opening hours, tables and rules. The
@@ -67,7 +69,7 @@ const KINDS: Kind[] = ["restaurant", "bar", "venue", "spa", "activity", "coworki
 
 export function Reservations() {
   const { api, can } = useSession();
-  const [tab, setTab] = useState<"book" | "setup">("book");
+  const [tab, setTab] = useState<"book" | "floor" | "setup">("book");
   const outlets = useQuery({ queryKey: ["outlets"], queryFn: () => ok(api.GET("/api/v1/outlets")) });
   const list = outlets.data?.data ?? [];
   return (
@@ -76,27 +78,31 @@ export function Reservations() {
         title="Reservations"
         description="Tables, venues and spa bookings from the marketplace, the phone and walk-ins. The server never gives one table to two parties at once."
         actions={
-          can("outlets.manage") ? (
-            <div className="flex gap-2">
-              <Button variant={tab === "book" ? "primary" : "secondary"} onClick={() => setTab("book")}>
-                Book
-              </Button>
+          <div className="flex gap-2">
+            <Button variant={tab === "book" ? "primary" : "secondary"} onClick={() => setTab("book")}>
+              Book
+            </Button>
+            <Button variant={tab === "floor" ? "primary" : "secondary"} onClick={() => setTab("floor")}>
+              Floor
+            </Button>
+            {can("outlets.manage") ? (
               <Button variant={tab === "setup" ? "primary" : "secondary"} onClick={() => setTab("setup")}>
                 Set-up
               </Button>
-            </div>
-          ) : null
+            ) : null}
+          </div>
         }
       />
       <ErrorNotice error={outlets.error} />
       {outlets.isLoading ? <Skeleton className="h-48" /> : null}
-      {!outlets.isLoading && tab === "book" && list.length === 0 ? (
+      {!outlets.isLoading && tab !== "setup" && list.length === 0 ? (
         <EmptyState
           title="No restaurant or venue yet"
           body={can("outlets.manage") ? "Open Set-up to add a restaurant, its opening hours and its tables." : "A manager sets up restaurants and tables first."}
         />
       ) : null}
       {tab === "book" && list.length ? <Book outlets={list} /> : null}
+      {tab === "floor" && list.length ? <LiveFloor outlets={list} /> : null}
       {tab === "setup" ? <Setup outlets={list} /> : null}
     </>
   );
@@ -433,6 +439,7 @@ function Setup({ outlets }: { outlets: Outlet[] }) {
                 : "No opening hours: guests cannot book online yet."}
             </p>
             <Tables outlet={o} />
+            <FloorPlans outlet={o} />
           </div>
         </Card>
       ))}

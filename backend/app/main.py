@@ -36,6 +36,7 @@ from app.api.v1 import (
     reports,
     requests,
     reservations,
+    restaurant,
     room_service,
     rooms,
     site,
@@ -163,6 +164,8 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
         reservations.router,
         reservations.public_router,
         reservations.customer_router,
+        restaurant.router,
+        restaurant.public_router,
     ):
         api.include_router(router)
     if isinstance(app_state.storage, LocalStorage):

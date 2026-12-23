@@ -1,4 +1,4 @@
-import { Reservations } from "@/screens/Reservations";
+import { Reservations } from "@/restaurant/ReservationBook";
 
 export const metadata = { title: "Reservations" };
 

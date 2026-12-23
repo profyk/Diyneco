@@ -1,11 +1,14 @@
-"""Reservations for tables, venues, spas and activities (migration 0050, DECISIONS D115)."""
+"""Reservations for tables, venues, spas and activities (migrations 0050 and 0051, D115, D116)."""
 
 from __future__ import annotations
+
+from typing import Any
 
 from sqlalchemy import text
 
 from app.models.base import (
     ARRAY,
+    JSONB,
     Base,
     Integer,
     Mapped,
@@ -96,6 +99,7 @@ class Reservation(Base):
     special_requests: Mapped[str | None]
     preferences: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=text("'{}'"))
     hold_expires_at: Mapped[datetime | None]
+    floor_plan_version_id: Mapped[uuid.UUID | None]
     cancelled_at: Mapped[datetime | None]
     cancel_reason: Mapped[str | None]
     created_by: Mapped[uuid.UUID | None]
@@ -132,3 +136,52 @@ class ReservationEvent(Base):
     to_status: Mapped[str | None]
     note: Mapped[str | None]
     created_at: Mapped[datetime] = _created()
+
+
+class FloorPlan(Base):
+    __tablename__ = "floor_plans"
+    id: Mapped[uuid.UUID] = _pk()
+    hotel_id: Mapped[uuid.UUID]
+    outlet_id: Mapped[uuid.UUID]
+    name: Mapped[str]
+    level: Mapped[int] = mapped_column(SmallInteger, server_default=text("0"))
+    sort_order: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    current_version_id: Mapped[uuid.UUID | None]
+    deleted_at: Mapped[datetime | None]
+    created_at: Mapped[datetime] = _created()
+    updated_at: Mapped[datetime] = _updated()
+    version: Mapped[int] = _version()
+
+
+class FloorPlanVersion(Base):
+    __tablename__ = "floor_plan_versions"
+    id: Mapped[uuid.UUID] = _pk()
+    hotel_id: Mapped[uuid.UUID]
+    floor_plan_id: Mapped[uuid.UUID]
+    number: Mapped[int] = mapped_column(Integer)
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    objects: Mapped[list[Any]] = mapped_column(JSONB)
+    created_by: Mapped[uuid.UUID | None]
+    created_at: Mapped[datetime] = _created()
+
+
+class WaitlistEntry(Base):
+    __tablename__ = "waitlist_entries"
+    id: Mapped[uuid.UUID] = _pk()
+    hotel_id: Mapped[uuid.UUID]
+    outlet_id: Mapped[uuid.UUID]
+    guest_name: Mapped[str]
+    guest_phone: Mapped[str | None]
+    party_size: Mapped[int] = mapped_column(SmallInteger)
+    quoted_minutes: Mapped[int | None] = mapped_column(SmallInteger)
+    preferences: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=text("'{}'"))
+    note: Mapped[str | None]
+    status: Mapped[str] = mapped_column(server_default=text("'waiting'"))
+    reservation_id: Mapped[uuid.UUID | None]
+    notified_at: Mapped[datetime | None]
+    closed_at: Mapped[datetime | None]
+    created_by: Mapped[uuid.UUID | None]
+    created_at: Mapped[datetime] = _created()
+    updated_at: Mapped[datetime] = _updated()
+    version: Mapped[int] = _version()

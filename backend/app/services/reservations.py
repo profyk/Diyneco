@@ -43,6 +43,8 @@ from app.db.session import TenantContext, UnitOfWork, set_tenant
 from app.models.listings import ListingProperty
 from app.models.reservations import (
     BookableResource,
+    FloorPlan,
+    FloorPlanVersion,
     Outlet,
     OutletHours,
     Reservation,
@@ -787,6 +789,27 @@ async def _occupy(
     raise AppError("SLOT_NOT_AVAILABLE", "No suitable table is free at that time. Choose another time.")
 
 
+async def _keep_plan(s: AsyncSession, ctx: TenantContext, r: Reservation, table_id: uuid.UUID) -> None:
+    """Remembers the version of the floor plan the table was on when it was booked (D116)."""
+    version_id = (
+        await s.execute(
+            select(FloorPlanVersion.id)
+            .join(FloorPlan, FloorPlan.current_version_id == FloorPlanVersion.id)
+            .where(
+                FloorPlan.hotel_id == ctx.hotel_id,
+                FloorPlan.outlet_id == r.outlet_id,
+                FloorPlan.deleted_at.is_(None),
+                FloorPlanVersion.objects.contains([{"resource_id": str(table_id)}]),
+            )
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    if version_id is not None:
+        await s.execute(
+            update(Reservation).where(Reservation.id == r.id).values(floor_plan_version_id=version_id)
+        )
+
+
 def _candidates(
     resources: list[BookableResource], o: Outlet, body: dict[str, Any], party: int, *, public: bool
 ) -> list[list[BookableResource]]:
@@ -884,6 +907,7 @@ async def create(
         )
     ).scalar_one()
     taken = await _occupy(s, ctx, r, candidates, occupied_until)
+    await _keep_plan(s, ctx, r, taken[0].id)
     await _event(s, ctx, r, "created", None, status, actor_kind, ", ".join(x.label for x in taken))
     await write_audit(
         s,

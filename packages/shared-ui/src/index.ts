@@ -29,3 +29,4 @@ export type { PropertyType } from "./property-types";
 export { BrandLogo, DeviceSetupForm, looksLikeHotelCode, rememberedHotelCode, tidyHotelCode } from "./brand";
 export type { DeviceSetup } from "./brand";
 export { Dialog, ErrorNotice, StepUpProvider, ToastProvider, useStepUp, useToast } from "./overlays";
+export { FloorPlanDrawing, type PlanObject, type TableLook } from "./floor-plan";

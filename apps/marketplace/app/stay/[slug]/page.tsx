@@ -2,8 +2,9 @@ import { propertyTypeLabel } from "@diyneco/shared-ui";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { type Query, formatMoney, property } from "@/api";
+import { type Query, formatMoney, outlets, property } from "@/api";
 import { SITE_URL } from "@/config";
+import { Dining } from "@/dining/Dining";
 import { dict } from "@/i18n";
 import { currentLocale } from "@/locale";
 import { Reviews } from "@/Reviews";
@@ -34,7 +35,7 @@ export default async function Stay({ params, searchParams }: Props) {
   const sp = await searchParams;
   const locale = await currentLocale();
   const t = dict(locale);
-  const p = await property(slug, pick(sp));
+  const [p, places] = await Promise.all([property(slug, pick(sp)), outlets(slug)]);
   if (!p) notFound();
   const where = [p.city, p.region, p.country_name].filter(Boolean).join(", ");
   // schema.org structured data for search engines (only public facts).
@@ -94,6 +95,7 @@ export default async function Stay({ params, searchParams }: Props) {
             ) : null}
           </section>
           <RoomOffers property={p} />
+          <Dining slug={p.slug} outlets={places} t={t} />
           <Reviews slug={p.slug} />
         </div>
         <aside className="grid h-fit gap-4 text-sm">

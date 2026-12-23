@@ -4553,6 +4553,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/marketplace/properties/{slug}/outlets/{outlet_id}/floor-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Property Floor Plans
+         * @description The plan guests choose a table on; empty where the restaurant assigns tables.
+         */
+        get: operations["property_floor_plans_api_v1_marketplace_properties__slug__outlets__outlet_id__floor_plans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/marketplace/properties/{slug}/reviews": {
         parameters: {
             query?: never;
@@ -5092,6 +5112,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/outlets/{outlet_id}/floor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Floor Now
+         * @description Who is at each table now, who is next, and who is waiting.
+         */
+        get: operations["floor_now_api_v1_outlets__outlet_id__floor_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outlets/{outlet_id}/floor-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plans */
+        get: operations["plans_api_v1_outlets__outlet_id__floor_plans_get"];
+        put?: never;
+        /** Add Floor Plan */
+        post: operations["add_floor_plan_api_v1_outlets__outlet_id__floor_plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outlets/{outlet_id}/floor-plans/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Floor Plan
+         * @description Saves a new version. base_version is the number it was opened at; 412 if it has moved on.
+         */
+        put: operations["save_floor_plan_api_v1_outlets__outlet_id__floor_plans__plan_id__put"];
+        post?: never;
+        /** Remove Floor Plan */
+        delete: operations["remove_floor_plan_api_v1_outlets__outlet_id__floor_plans__plan_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/outlets/{outlet_id}/resources": {
         parameters: {
             query?: never;
@@ -5141,6 +5220,44 @@ export interface paths {
          * @description Takes a table out of service for a time; refused while a reservation holds it.
          */
         post: operations["block_resource_api_v1_outlets__outlet_id__resources__resource_id__blocks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outlets/{outlet_id}/waitlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Waiting */
+        get: operations["waiting_api_v1_outlets__outlet_id__waitlist_get"];
+        put?: never;
+        /** Add To Waitlist */
+        post: operations["add_to_waitlist_api_v1_outlets__outlet_id__waitlist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outlets/{outlet_id}/walk-ins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Seat Walk In
+         * @description Seats a party now, at the chosen tables or the smallest free one that seats them.
+         */
+        post: operations["seat_walk_in_api_v1_outlets__outlet_id__walk_ins_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6975,6 +7092,26 @@ export interface paths {
         put?: never;
         /** Reply Ticket */
         post: operations["reply_ticket_api_v1_support_tickets__ticket_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/waitlist/{entry_id}/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Act On Waiting
+         * @description notify, leave or cancel. Seating is POST /outlets/{outlet_id}/walk-ins.
+         */
+        post: operations["act_on_waiting_api_v1_waitlist__entry_id___action__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10117,6 +10254,140 @@ export interface components {
         FlagPatch: {
             /** Changes */
             changes: components["schemas"]["FlagChange"][];
+        };
+        /** FloorOut */
+        FloorOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Outlet Id
+             * Format: uuid
+             */
+            outlet_id: string;
+            /** Plans */
+            plans: components["schemas"]["FloorPlanOut"][];
+            /** Tables */
+            tables: components["schemas"]["FloorTable"][];
+            /** Timezone */
+            timezone: string;
+            /** Waitlist */
+            waitlist: components["schemas"]["WaitlistOut"][];
+        };
+        /** FloorParty */
+        FloorParty: {
+            /** Channel */
+            channel: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Guest Name */
+            guest_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Local Time */
+            local_time: string;
+            /** Party Size */
+            party_size: number;
+            /** Reference */
+            reference: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "held" | "pending_approval" | "confirmed" | "arrived" | "seated" | "completed" | "cancelled" | "declined" | "no_show" | "expired";
+        };
+        /** FloorPlanIn */
+        FloorPlanIn: {
+            /** Base Version */
+            base_version?: number | null;
+            /** Height */
+            height: number;
+            /** Level */
+            level?: number | null;
+            /** Name */
+            name: string;
+            /** Objects */
+            objects: components["schemas"]["PlanObject"][];
+            /** Sort Order */
+            sort_order?: number | null;
+            /** Width */
+            width: number;
+        };
+        /** FloorPlanList */
+        FloorPlanList: {
+            /** Data */
+            data: components["schemas"]["FloorPlanOut"][];
+        };
+        /** FloorPlanOut */
+        FloorPlanOut: {
+            /** Height */
+            height: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Level */
+            level: number;
+            /** Level Name */
+            level_name: string;
+            /** Name */
+            name: string;
+            /** Number */
+            number: number;
+            /** Objects */
+            objects: components["schemas"]["PlanObjectOut"][];
+            /**
+             * Outlet Id
+             * Format: uuid
+             */
+            outlet_id: string;
+            /** Saved At */
+            saved_at: string | null;
+            /** Sort Order */
+            sort_order: number;
+            /** Version Id */
+            version_id: string | null;
+            /** Width */
+            width: number;
+        };
+        /** FloorTable */
+        FloorTable: {
+            /** Block Reason */
+            block_reason: string | null;
+            current: components["schemas"]["FloorParty"] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Max Capacity */
+            max_capacity: number;
+            /** Min Capacity */
+            min_capacity: number;
+            next: components["schemas"]["FloorParty"] | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "free" | "held" | "booked" | "arrived" | "seated" | "turnover" | "blocked";
+            /** Zone */
+            zone: string | null;
         };
         /** FolioEntryOut */
         FolioEntryOut: {
@@ -13405,6 +13676,61 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /**
+         * PlanObject
+         * @description One drawn object. Tables carry the bookable resource they stand for; nothing else does.
+         */
+        PlanObject: {
+            /** H */
+            h: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "table" | "wall" | "zone" | "door" | "window" | "bar" | "label" | "plant" | "stairs" | "lift" | "kitchen" | "till" | "toilets";
+            /** Label */
+            label?: string | null;
+            /** Resource Id */
+            resource_id?: string | null;
+            /**
+             * Rotation
+             * @default 0
+             */
+            rotation: number;
+            /**
+             * Shape
+             * @default rect
+             * @enum {string}
+             */
+            shape: "rect" | "circle";
+            /** W */
+            w: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /** PlanObjectOut */
+        PlanObjectOut: {
+            /** H */
+            h: number;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string | null;
+            /** Resource Id */
+            resource_id: string | null;
+            /** Rotation */
+            rotation: number;
+            /** Shape */
+            shape: string;
+            /** W */
+            w: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
         /** PlanPatch */
         PlanPatch: {
             /** Can Downgrade */
@@ -14103,6 +14429,31 @@ export interface components {
             /** Updated At */
             updated_at: string | null;
         };
+        /** PublicFloorPlan */
+        PublicFloorPlan: {
+            /** Height */
+            height: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Level */
+            level: number;
+            /** Level Name */
+            level_name: string;
+            /** Name */
+            name: string;
+            /** Objects */
+            objects: components["schemas"]["PublicPlanObject"][];
+            /** Width */
+            width: number;
+        };
+        /** PublicFloorPlanList */
+        PublicFloorPlanList: {
+            /** Data */
+            data: components["schemas"]["PublicFloorPlan"][];
+        };
         /** PublicPlan */
         PublicPlan: {
             /** Code */
@@ -14152,6 +14503,27 @@ export interface components {
             tax_name: string | null;
             /** Tax Rate Bp */
             tax_rate_bp: number | null;
+        };
+        /** PublicPlanObject */
+        PublicPlanObject: {
+            /** H */
+            h: number;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string | null;
+            /** Resource Id */
+            resource_id: string | null;
+            /** Rotation */
+            rotation: number;
+            /** Shape */
+            shape: string;
+            /** W */
+            w: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
         };
         /** PublicPrice */
         PublicPrice: {
@@ -16981,6 +17353,69 @@ export interface components {
             /** Voided At */
             voided_at: string | null;
         };
+        /** WaitlistIn */
+        WaitlistIn: {
+            /** Guest Name */
+            guest_name: string;
+            /** Guest Phone */
+            guest_phone?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Party Size */
+            party_size: number;
+            /** Preferences */
+            preferences?: string[] | null;
+            /** Quoted Minutes */
+            quoted_minutes?: number | null;
+        };
+        /** WaitlistList */
+        WaitlistList: {
+            /** Data */
+            data: components["schemas"]["WaitlistOut"][];
+        };
+        /** WaitlistOut */
+        WaitlistOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Guest Name */
+            guest_name: string;
+            /** Guest Phone */
+            guest_phone: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Note */
+            note: string | null;
+            /** Notified At */
+            notified_at: string | null;
+            /**
+             * Outlet Id
+             * Format: uuid
+             */
+            outlet_id: string;
+            /** Party Size */
+            party_size: number;
+            /** Preferences */
+            preferences: string[];
+            /** Quoted Minutes */
+            quoted_minutes: number | null;
+            /** Reservation Id */
+            reservation_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "notified" | "seated" | "left" | "cancelled";
+            /** Version */
+            version: number;
+            /** Waited Minutes */
+            waited_minutes: number;
+        };
         /** WalkIn */
         WalkIn: {
             billing?: components["schemas"]["Billing"];
@@ -16997,6 +17432,21 @@ export interface components {
              * @default false
              */
             training: boolean;
+        };
+        /** WalkInIn */
+        WalkInIn: {
+            /** Duration Minutes */
+            duration_minutes?: number | null;
+            /** Guest Name */
+            guest_name?: string | null;
+            /** Guest Phone */
+            guest_phone?: string | null;
+            /** Party Size */
+            party_size: number;
+            /** Resource Ids */
+            resource_ids?: string[] | null;
+            /** Waitlist Entry Id */
+            waitlist_entry_id?: string | null;
         };
         /** WebhookAck */
         WebhookAck: {
@@ -26752,6 +27202,38 @@ export interface operations {
             };
         };
     };
+    property_floor_plans_api_v1_marketplace_properties__slug__outlets__outlet_id__floor_plans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                outlet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicFloorPlanList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     property_reviews_api_v1_marketplace_properties__slug__reviews_get: {
         parameters: {
             query?: {
@@ -28102,6 +28584,169 @@ export interface operations {
             };
         };
     };
+    floor_now_api_v1_outlets__outlet_id__floor_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plans_api_v1_outlets__outlet_id__floor_plans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorPlanList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_floor_plan_api_v1_outlets__outlet_id__floor_plans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FloorPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_floor_plan_api_v1_outlets__outlet_id__floor_plans__plan_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FloorPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_floor_plan_api_v1_outlets__outlet_id__floor_plans__plan_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     add_resource_api_v1_outlets__outlet_id__resources_post: {
         parameters: {
             query?: never;
@@ -28226,6 +28871,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["app__schemas__reservations__BlockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    waiting_api_v1_outlets__outlet_id__waitlist_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitlistList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_to_waitlist_api_v1_outlets__outlet_id__waitlist_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaitlistIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitlistOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seat_walk_in_api_v1_outlets__outlet_id__walk_ins_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WalkInIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationOut"];
                 };
             };
             /** @description Validation Error */
@@ -31731,6 +32477,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TicketOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    act_on_waiting_api_v1_waitlist__entry_id___action__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+                action: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitlistOut"];
                 };
             };
             /** @description Validation Error */

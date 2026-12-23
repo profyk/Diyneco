@@ -40,6 +40,13 @@ export function property(slug: string, query: Query): Promise<Property | null> {
   return get<Property>(`/marketplace/properties/${encodeURIComponent(slug)}`, query, Boolean(query.arrival));
 }
 
+export type Outlet = components["schemas"]["OutletOut"];
+
+/** A property's restaurants, bars and other places that take reservations. */
+export async function outlets(slug: string): Promise<Outlet[]> {
+  return (await get<{ data: Outlet[] }>(`/marketplace/properties/${encodeURIComponent(slug)}/outlets`))?.data ?? [];
+}
+
 export async function destinations(country?: string): Promise<Destination[]> {
   return (await get<{ data: Destination[] }>("/marketplace/destinations", { country }))?.data ?? [];
 }

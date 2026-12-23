@@ -8,6 +8,7 @@ import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { formatMoney } from "./api";
 import { ChangeDates } from "./ChangeDates";
 import { ApiProblem, call, problemText, savePdf } from "./client";
+import { MyTables } from "./dining/MyTables";
 import { Help } from "./Help";
 import { WriteReview } from "./Reviews";
 import { useSession } from "./Session";
@@ -372,6 +373,7 @@ export function AccountHome() {
       ) : null}
       <ul className="grid gap-3">{upcoming.map(row)}</ul>
       {past.length ? <ul className="mt-6 grid gap-3 opacity-80">{past.map(row)}</ul> : null}
+      <MyTables />
       <Help />
       <div className="mt-12 border-t border-line pt-6 text-sm">
         <label className="mb-4 flex items-center gap-2">
