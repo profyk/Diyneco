@@ -24,7 +24,7 @@ export function PayDialog({ check, onClose }: { check: Check; onClose: () => voi
   const [method, setMethod] = useState<Method>("card_terminal");
   const [ways, setWays] = useState("1");
   const [amount, setAmount] = useState(toAmountInput(check.due));
-  const [tip, setTip] = useState("");
+  const [tip, setTip] = useState(check.tip_offer ? toAmountInput(check.tip_offer) : "");
   const [tendered, setTendered] = useState("");
   const [reference, setReference] = useState("");
   const [room, setRoom] = useState("");
@@ -62,7 +62,7 @@ export function PayDialog({ check, onClose }: { check: Check; onClose: () => voi
       open
       onClose={onClose}
       title={`Pay ${billName(check).toLowerCase()}`}
-      description={`${formatMoney(check.due)} is owed on bill #${check.number}.`}
+      description={`${formatMoney(check.due)} is owed on bill #${check.number}${check.service.amount_minor ? `, ${check.service_bp / 100}% service included` : ""}.`}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>Back</Button>
@@ -101,7 +101,7 @@ export function PayDialog({ check, onClose }: { check: Check; onClose: () => voi
               )}
             </Field>
             <AmountField label="Amount" currency={cur} value={amount} onChange={setAmount} />
-            <AmountField label="Tip" currency={cur} value={tip} onChange={setTip} />
+            <AmountField label={check.tip_offer ? "Tip the guest offered" : check.service_bp ? "Extra tip (service is included)" : "Tip"} currency={cur} value={tip} onChange={setTip} />
             {method === "cash" ? (
               <AmountField label="Cash given" currency={cur} value={tendered} onChange={setTendered} />
             ) : (

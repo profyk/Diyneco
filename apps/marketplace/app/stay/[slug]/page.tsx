@@ -7,6 +7,7 @@ import { SITE_URL } from "@/config";
 import { Dining } from "@/dining/Dining";
 import { dict } from "@/i18n";
 import { currentLocale } from "@/locale";
+import { orderText } from "@/ordering/text";
 import { Reviews } from "@/Reviews";
 import { RoomOffers } from "@/RoomOffers";
 import { SaveButton } from "@/SaveButton";
@@ -95,7 +96,7 @@ export default async function Stay({ params, searchParams }: Props) {
             ) : null}
           </section>
           <RoomOffers property={p} />
-          <Dining slug={p.slug} outlets={places} t={t} />
+          <Dining slug={p.slug} outlets={places} t={t} words={orderText(locale)} />
           <Reviews slug={p.slug} />
         </div>
         <aside className="grid h-fit gap-4 text-sm">

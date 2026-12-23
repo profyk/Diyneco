@@ -157,7 +157,7 @@ export function Requests() {
                 </div>
                 {r.note ? <p className="rounded bg-surface-2 p-2 text-sm text-ink">{r.note}</p> : null}
                 <p className="text-xs text-muted">
-                  {r.source === "guest" ? "From the room tablet" : `Logged by ${r.created_by?.name ?? "staff"}`} at {formatTime(r.created_at)}
+                  {r.source === "guest" ? (r.from_phone ? "From the guest's phone" : "From the room tablet") : `Logged by ${r.created_by?.name ?? "staff"}`} at {formatTime(r.created_at)}
                   {r.assigned_to ? ` · with ${r.assigned_to.name}` : ""}
                   {r.cancel_reason ? ` · ${r.cancel_reason}` : ""}
                 </p>

@@ -10,6 +10,7 @@ import { ChangeDates } from "./ChangeDates";
 import { ApiProblem, call, problemText, savePdf } from "./client";
 import { MyTables } from "./dining/MyTables";
 import { Help } from "./Help";
+import { orderText } from "./ordering/text";
 import { WriteReview } from "./Reviews";
 import { useSession } from "./Session";
 
@@ -362,6 +363,13 @@ export function AccountHome() {
         </button>
       </div>
       <Problem text={problem} />
+      <Link href="/my-stay" className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-5 hover:border-blue">
+        <span>
+          <span className="block font-display text-lg font-semibold">{orderText(locale).my_stay}</span>
+          <span className="text-sm text-muted">{orderText(locale).same_bill}</span>
+        </span>
+        <span aria-hidden>→</span>
+      </Link>
       <h2 className="mb-3 mt-4 font-display text-xl font-semibold">{t.my_bookings}</h2>
       {bookings === null ? <p className="text-muted">…</p> : null}
       {bookings && bookings.length === 0 ? (

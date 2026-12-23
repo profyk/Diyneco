@@ -48,10 +48,10 @@ export async function refresh(): Promise<boolean> {
   return refreshing;
 }
 
-export async function call<T>(method: string, path: string, body?: unknown, opts: { idem?: boolean; retry?: boolean } = {}): Promise<T> {
+export async function call<T>(method: string, path: string, body?: unknown, opts: { idem?: boolean | string; retry?: boolean } = {}): Promise<T> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (access) headers.Authorization = `Bearer ${access}`;
-  if (opts.idem) headers["Idempotency-Key"] = crypto.randomUUID();
+  if (opts.idem) headers["Idempotency-Key"] = typeof opts.idem === "string" ? opts.idem : crypto.randomUUID();
   const res = await fetch(`${API_URL}/api/v1${path}`, {
     method,
     headers,
@@ -59,7 +59,7 @@ export async function call<T>(method: string, path: string, body?: unknown, opts
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (res.status === 401 && opts.retry !== false && access !== null && (await refresh())) {
-    return call<T>(method, path, body, { ...opts, retry: false });
+    return call<T>(method, path, body, { idem: headers["Idempotency-Key"], retry: false });
   }
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));

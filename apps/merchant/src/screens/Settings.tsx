@@ -27,15 +27,17 @@ import { useEffect, useState } from "react";
 
 import { label, useAction } from "../common";
 import { useMe, useSession } from "../session";
+import { TipSettings } from "./TipSettings";
 import { Plan } from "./Subscription";
 
-type Tab = "hotel" | "billing" | "tablet" | "integrations" | "plan" | "support" | "audit";
+type Tab = "hotel" | "billing" | "tablet" | "tips" | "integrations" | "plan" | "support" | "audit";
 
 export function Settings() {
   const { can } = useSession();
   const tabs: { key: Tab; title: string; show: boolean }[] = [
     { key: "hotel", title: "Hotel", show: can("hotel.read") },
     { key: "billing", title: "Billing & tax", show: can("settings.read") },
+    { key: "tips", title: "Service & tips", show: can("settings.read") },
     { key: "tablet", title: "Guest tablet", show: can("settings.read") },
     { key: "integrations", title: "Integrations", show: can("integrations.manage") },
     { key: "plan", title: "Plan", show: can("subscription.read") },
@@ -70,6 +72,7 @@ export function Settings() {
       </div>
       {tab === "hotel" ? <HotelProfile /> : null}
       {tab === "billing" ? <BillingSettings /> : null}
+      {tab === "tips" ? <TipSettings /> : null}
       {tab === "tablet" ? <InfoPages /> : null}
       {tab === "integrations" ? <Integrations /> : null}
       {tab === "plan" ? <Plan /> : null}
@@ -381,6 +384,7 @@ function BillingSettings() {
           {toggle("accommodation_rates_include_vat", `Room rates include ${tax}`)}
           {toggle("menu_prices_include_vat", `Menu prices include ${tax}`)}
           {toggle("room_charging_enabled", "Guests may charge orders to their room")}
+          {toggle("guest_phones_enabled", "Guests may use their own phone beside the room tablet")}
           {toggle("checkout_override_allowed", "Managers may check out a guest who still owes money")}
           {toggle("guest_id_number_enabled", "Record guests' ID or passport numbers (encrypted; only shown in a privacy export)")}
         </div>

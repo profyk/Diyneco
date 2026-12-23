@@ -102,6 +102,15 @@ export function StayDetail({ id }: { id: string }) {
         }
       />
       {checkIn.error || cancel.error ? <ErrorNotice error={checkIn.error ?? cancel.error} className="mb-4" /> : null}
+      {s.status === "reserved" && s.check_in_requested_at ? (
+        <p role="status" className="mb-4 rounded-lg bg-warn-bg px-4 py-3 text-warn">The guest says they are here. Check their ID, then check them in.</p>
+      ) : null}
+      {live && s.check_out_requested_at ? (
+        <p role="status" className="mb-4 rounded-lg bg-warn-bg px-4 py-3 text-warn">The guest asked to check out. Settle the bill, then check them out: their phone and the room tablet sign out together.</p>
+      ) : null}
+      {live && s.tip_offer ? (
+        <p role="status" className="mb-4 rounded-lg bg-good-bg px-4 py-3 text-good">The guest offered a tip of {formatMoney(s.tip_offer)} for the team. Add it to what you take when they pay.</p>
+      ) : null}
 
       {f ? (
         <div className="grid gap-6 lg:grid-cols-3">

@@ -137,7 +137,7 @@ async def _price(uow: UnitOfWork, t: Table, c: Check, lines: list[dict[str, Any]
 async def _open_bill(s: AsyncSession, t: Table, *, lock: bool = False) -> Check:
     c = await _bill(s, t, lock=lock)
     if c is None:
-        raise AppError("PRECONDITION_FAILED", "Please ask your waiter to open a bill for your table first.")
+        raise AppError("INVALID_TRANSITION", "Please ask your waiter to open a bill for your table first.")
     return c
 
 

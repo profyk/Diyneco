@@ -29,13 +29,16 @@ export function BillDialog({ id, outlet, onClose }: { id: string; outlet: Outlet
   const [mode, setMode] = useState<"bill" | "order" | "pay" | "move">("bill");
   const [voiding, setVoiding] = useState<Item | "bill" | null>(null);
   const [reversing, setReversing] = useState<string | null>(null);
+  const [removingService, setRemovingService] = useState(false);
+  const [why, setWhy] = useState("");
   const q = useQuery({
     queryKey: ["check", id],
     refetchInterval: 15_000,
     queryFn: () => ok(api.GET("/api/v1/checks/{check_id}", { params: { path: { check_id: id } } })),
   });
   const path = { params: { path: { check_id: id } } };
-  const send = useAction(() => ok(api.POST("/api/v1/checks/{check_id}/send", { ...path, body: {} })), { success: "Sent." });
+  const send = useAction((ofAge: boolean) => ok(api.POST("/api/v1/checks/{check_id}/send", { ...path, body: { age_confirmed: ofAge } })), { success: "Sent." });
+  const service = useAction((v: { include: boolean; reason: string }) => ok(api.POST("/api/v1/checks/{check_id}/service", { ...path, body: v })), { success: "Bill updated.", onDone: () => setRemovingService(false) });
   const serve = useAction((ids: string[]) => ok(api.POST("/api/v1/checks/{check_id}/serve", { ...path, body: { item_ids: ids } })));
   const takeOff = useAction((item: Item) =>
     ok(api.POST("/api/v1/checks/{check_id}/items/{item_id}/void", { params: { path: { check_id: id, item_id: item.id } }, body: { restock: false } })),
@@ -66,7 +69,7 @@ export function BillDialog({ id, outlet, onClose }: { id: string; outlet: Outlet
           isOpen ? (
             <div className="flex w-full flex-wrap gap-2">
               <Button variant="secondary" onClick={() => setMode("order")}>Add items</Button>
-              {unsent ? <Button disabled={send.isPending} onClick={() => send.mutate(undefined)}>Send to kitchen and bar</Button> : null}
+              {unsent ? <Button disabled={send.isPending} onClick={() => send.mutate(false)}>Send to kitchen and bar</Button> : null}
               {ready.length ? <Button variant="success" disabled={serve.isPending} onClick={() => serve.mutate(ready)}>Served what is ready</Button> : null}
               <Button variant="ghost" onClick={() => setMode("move")}>Move or hand over</Button>
               <Button variant="ghost" onClick={() => setVoiding("bill")}>Void bill</Button>
@@ -76,6 +79,14 @@ export function BillDialog({ id, outlet, onClose }: { id: string; outlet: Outlet
         }
       >
         <div className="grid gap-4">
+          {isOpen && c.bill_requested_at ? <p role="status" className="rounded-lg bg-warn-bg px-3 py-2 text-sm text-warn">The guests asked for the bill{c.tip_offer ? ` and offered a tip of ${formatMoney(c.tip_offer)}` : ""}.</p> : null}
+          {live.some((i) => i.by_guest && i.status === "new") ? <p role="status" className="rounded-lg bg-warn-bg px-3 py-2 text-sm text-warn">Guests ordered from their phone. Check the items with them, then send.</p> : null}
+          {needsAgeCheck(send.error) ? (
+            <div className="flex flex-wrap items-center gap-3 rounded-lg bg-warn-bg px-3 py-2 text-sm text-warn">
+              <span className="flex-1">There is alcohol on this order. Check that everyone drinking is of legal age.</span>
+              <Button disabled={send.isPending} onClick={() => send.mutate(true)}>Checked, send</Button>
+            </div>
+          ) : null}
           {c.void_reason ? <p className="text-sm text-crit">Voided: {c.void_reason}</p> : null}
           {live.length === 0 ? <p className="text-sm text-muted">Nothing ordered yet.</p> : null}
           <ul className="divide-y divide-line">
@@ -85,7 +96,7 @@ export function BillDialog({ id, outlet, onClose }: { id: string; outlet: Outlet
                 <span className="min-w-40 flex-1">
                   {i.name}
                   <span className="block text-xs text-muted">
-                    {[i.course > 1 ? `course ${i.course}` : "", ...i.modifiers.map((m) => String(m.name)), i.note ?? "", i.void_reason ?? ""].filter(Boolean).join(" · ")}
+                    {[i.by_guest ? "ordered on a phone" : "", i.course > 1 ? `course ${i.course}` : "", ...i.modifiers.map((m) => String(m.name)), i.note ?? "", i.void_reason ?? ""].filter(Boolean).join(" · ")}
                   </span>
                 </span>
                 <Badge tone={TONE[i.status]}>{i.status === "new" ? "not sent" : i.status}</Badge>
@@ -104,11 +115,22 @@ export function BillDialog({ id, outlet, onClose }: { id: string; outlet: Outlet
             ))}
           </ul>
           <dl className="ml-auto grid w-64 grid-cols-2 gap-1 text-sm">
+            {c.service.amount_minor ? <><dt className="text-muted">Service {c.service_bp / 100}%</dt><dd className="text-right tabular-nums">{formatMoney(c.service)}</dd></> : null}
             <dt className="text-muted">Total</dt><dd className="text-right font-semibold tabular-nums">{formatMoney(c.total)}</dd>
             <dt className="text-muted">VAT included</dt><dd className="text-right tabular-nums">{formatMoney(c.vat)}</dd>
             <dt className="text-muted">Paid</dt><dd className="text-right tabular-nums">{formatMoney(c.paid)}</dd>
             <dt className="text-muted">Owed</dt><dd className="text-right font-semibold tabular-nums">{formatMoney(c.due)}</dd>
           </dl>
+          {isOpen && c.service_bp && !c.paid.amount_minor && can("service.manage") ? (
+            removingService ? (
+              <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); service.mutate({ include: false, reason: why.trim() }); }}>
+                <Field label="Why take the service off?" className="flex-1">{(p) => <Input {...p} autoFocus maxLength={200} value={why} onChange={(e) => setWhy(e.target.value)} />}</Field>
+                <Button type="submit" disabled={why.trim().length < 2 || service.isPending}>Take off</Button>
+              </form>
+            ) : (
+              <Button variant="ghost" className="justify-self-end" onClick={() => setRemovingService(true)}>Take the service off</Button>
+            )
+          ) : null}
           {c.payments.length ? (
             <ul className="grid gap-1 border-t border-line pt-3 text-sm">
               {c.payments.map((p) => (
@@ -126,7 +148,7 @@ export function BillDialog({ id, outlet, onClose }: { id: string; outlet: Outlet
               ))}
             </ul>
           ) : null}
-          <ErrorNotice error={send.error ?? serve.error ?? takeOff.error} />
+          <ErrorNotice error={(needsAgeCheck(send.error) ? null : send.error) ?? serve.error ?? takeOff.error ?? service.error} />
         </div>
       </Dialog>
       {mode === "move" ? <Move check={c} outlet={outlet} onClose={() => setMode("bill")} /> : null}

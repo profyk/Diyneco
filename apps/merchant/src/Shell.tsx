@@ -129,6 +129,8 @@ function useLiveUpdates(): RealtimeStatus {
         if (e.type === "FEEDBACK_RECEIVED" && e.data.low === true && canReports) {
           toast("crit", `Room ${String(e.data.room)} gave ${String(e.data.rating)} star${e.data.rating === 1 ? "" : "s"}. See Reports > Guest feedback.`);
         }
+        if (e.type === "GUEST_TABLE_ORDER") toast("good", `Table ${String(e.data.table)} ordered from a phone.`);
+        if (e.type === "BILL_REQUESTED") toast("good", `Table ${String(e.data.table)} asked for the bill.`);
         // Events are notifications; refetch what is on screen, at most every 1.5 s.
         if (timer.current) return;
         timer.current = setTimeout(() => {

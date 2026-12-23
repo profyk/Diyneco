@@ -47,6 +47,13 @@ export async function outlets(slug: string): Promise<Outlet[]> {
   return (await get<{ data: Outlet[] }>(`/marketplace/properties/${encodeURIComponent(slug)}/outlets`))?.data ?? [];
 }
 
+export type PublicMenu = components["schemas"]["GuestMenu"];
+
+/** The menu anyone may read before choosing where to eat (D120). */
+export function menu(slug: string): Promise<PublicMenu | null> {
+  return get<PublicMenu>(`/marketplace/properties/${encodeURIComponent(slug)}/menu`);
+}
+
 export async function destinations(country?: string): Promise<Destination[]> {
   return (await get<{ data: Destination[] }>("/marketplace/destinations", { country }))?.data ?? [];
 }

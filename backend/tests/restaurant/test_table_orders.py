@@ -37,9 +37,7 @@ async def test_a_guest_orders_at_the_table_and_the_waiter_confirms(client, facto
     assert view["table"] == "T1" and view["ordering"] == "ask_waiter" and view["bill"] is None
     assert view["service"]["percent_bp"] == 1000
     lines = [{"menu_item_id": p.items["Burger"], "quantity": 2}]
-    assert (
-        code(await client.post(f"{base}/quote", json={"lines": lines}, headers=me)) == "PRECONDITION_FAILED"
-    )
+    assert code(await client.post(f"{base}/quote", json={"lines": lines}, headers=me)) == "INVALID_TRANSITION"
     c = await p.check(waiter)
     menu = (await client.get(f"{base}/menu", headers=me)).json()
     assert menu["service"]["mode"] == "included"

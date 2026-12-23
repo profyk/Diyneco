@@ -333,6 +333,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/gratuities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Defaults */
+        get: operations["defaults_api_v1_admin_gratuities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/gratuities/{area}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Default
+         * @description The rule for every property that has not set its own.
+         */
+        put: operations["set_default_api_v1_admin_gratuities__area__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/health": {
         parameters: {
             query?: never;
@@ -2695,6 +2732,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/checks/{check_id}/service": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Include Service
+         * @description A manager takes the included service off this bill, or puts it back, with a reason.
+         */
+        post: operations["include_service_api_v1_checks__check_id__service_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/checks/{check_id}/void": {
         parameters: {
             query?: never;
@@ -3174,6 +3231,356 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/customer/stays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Stays
+         * @description My stays that are coming up or going on now. An ended stay is gone from here at once.
+         */
+        get: operations["my_stays_api_v1_customer_stays_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/stays/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join
+         * @description Joins the stay whose room tablet shows this code.
+         */
+        post: operations["join_api_v1_customer_stays_join_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/stays/{stay_id}/check-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check In
+         * @description Tells reception I am here. They check my ID and hand over the room.
+         */
+        post: operations["check_in_api_v1_customer_stays__stay_id__check_in_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/stays/{stay_id}/check-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Out
+         * @description Tells reception I am leaving. They settle the bill and close the stay.
+         */
+        post: operations["check_out_api_v1_customer_stays__stay_id__check_out_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/stays/{stay_id}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Feedback */
+        get: operations["my_feedback_api_v1_customer_stays__stay_id__feedback_get"];
+        put?: never;
+        /** Give Feedback */
+        post: operations["give_feedback_api_v1_customer_stays__stay_id__feedback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/stays/{stay_id}/folio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Folio */
+        get: operations["my_folio_api_v1_customer_stays__stay_id__folio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/stays/{stay_id}/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Info */
+        get: operations["info_api_v1_customer_stays__stay_id__info_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/stays/{stay_id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Leave
+         * @description Removes my phone from a stay I joined with a code.
+         */
+        post: operations["leave_api_v1_customer_stays__stay_id__leave_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/stays/{stay_id}/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Menu */
+        get: operations["menu_api_v1_customer_stays__stay_id__menu_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/stays/{stay_id}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Orders
+         * @description Every order of the stay, from whichever screen it was placed.
+         */
+        get: operations["my_orders_api_v1_customer_stays__stay_id__orders_get"];
+        put?: never;
+        /** Place Order */
+        post: operations["place_order_api_v1_customer_stays__stay_id__orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/stays/{stay_id}/orders/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Quote */
+        post: operations["quote_api_v1_customer_stays__stay_id__orders_quote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/stays/{stay_id}/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Requests */
+        get: operations["my_requests_api_v1_customer_stays__stay_id__requests_get"];
+        put?: never;
+        /** Ask */
+        post: operations["ask_api_v1_customer_stays__stay_id__requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/stays/{stay_id}/requests/{request_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Request */
+        post: operations["cancel_request_api_v1_customer_stays__stay_id__requests__request_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/stays/{stay_id}/tip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tip
+         * @description What I would like to leave for the team; nothing takes it back.
+         */
+        post: operations["tip_api_v1_customer_stays__stay_id__tip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/tables/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Table */
+        get: operations["table_api_v1_customer_tables__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/tables/{token}/ask-bill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Bill */
+        post: operations["ask_bill_api_v1_customer_tables__token__ask_bill_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/tables/{token}/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Menu */
+        get: operations["menu_api_v1_customer_tables__token__menu_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/tables/{token}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Order
+         * @description Adds to the table's open bill, at the total the guest was shown.
+         */
+        post: operations["order_api_v1_customer_tables__token__orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/tables/{token}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Quote */
+        post: operations["quote_api_v1_customer_tables__token__quote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customer/tickets": {
         parameters: {
             query?: never;
@@ -3634,6 +4041,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gratuities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rules */
+        get: operations["rules_api_v1_gratuities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gratuities/{area}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Rule
+         * @description New orders and bills use it; amounts already on a bill stay as they are.
+         */
+        put: operations["set_rule_api_v1_gratuities__area__put"];
+        post?: never;
+        /** Use Default */
+        delete: operations["use_default_api_v1_gratuities__area__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/guest/feedback": {
         parameters: {
             query?: never;
@@ -3773,6 +4218,60 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guest/phone-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Phone Code
+         * @description A code (and its QR image) that lets a guest use this stay on their own phone (D118).
+         */
+        post: operations["phone_code_api_v1_guest_phone_code_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guest/phones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Phones */
+        get: operations["phones_api_v1_guest_phones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guest/phones/{phone_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Phone */
+        delete: operations["remove_phone_api_v1_guest_phones__phone_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4687,6 +5186,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/marketplace/properties/{slug}/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Property Menu
+         * @description Dishes and drinks with photos, videos, ingredients and allergens, and the service added.
+         */
+        get: operations["property_menu_api_v1_marketplace_properties__slug__menu_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/marketplace/properties/{slug}/outlets": {
         parameters: {
             query?: never;
@@ -4980,6 +5499,24 @@ export interface paths {
         put: operations["set_item_groups_api_v1_menu_items__item_id__modifier_groups_put"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/menu/items/{item_id}/video": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Video Upload */
+        post: operations["start_video_upload_api_v1_menu_items__item_id__video_post"];
+        /** Remove Video */
+        delete: operations["remove_video_api_v1_menu_items__item_id__video_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5426,6 +5963,40 @@ export interface paths {
         get: operations["outlet_sales_api_v1_outlets__outlet_id__sales_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outlets/{outlet_id}/table-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Codes */
+        get: operations["codes_api_v1_outlets__outlet_id__table_codes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outlets/{outlet_id}/table-codes/{resource_id}/replace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replace Code */
+        post: operations["replace_code_api_v1_outlets__outlet_id__table_codes__resource_id__replace_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8474,6 +9045,14 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** AskFor */
+        AskFor: {
+            /**
+             * Wanted
+             * @default true
+             */
+            wanted: boolean;
+        };
         /** AssignRequest */
         AssignRequest: {
             /**
@@ -8644,6 +9223,8 @@ export interface components {
         BillOut: {
             /** Age Checked */
             age_checked: boolean;
+            /** Bill Requested At */
+            bill_requested_at: string | null;
             /** Closed At */
             closed_at: string | null;
             /** Covers */
@@ -8681,12 +9262,16 @@ export interface components {
             /** Reservation Id */
             reservation_id: string | null;
             server: components["schemas"]["Person"];
+            service: components["schemas"]["Money"];
+            /** Service Bp */
+            service_bp: number;
             /**
              * Status
              * @enum {string}
              */
             status: "open" | "paid" | "voided";
             table: components["schemas"]["TableRef"] | null;
+            tip_offer: components["schemas"]["Money"] | null;
             tips: components["schemas"]["SignedMoney"];
             total: components["schemas"]["Money"];
             vat: components["schemas"]["Money"];
@@ -9614,6 +10199,8 @@ export interface components {
         };
         /** CheckItemOut */
         CheckItemOut: {
+            /** By Guest */
+            by_guest: boolean;
             /** Course */
             course: number;
             /**
@@ -11288,6 +11875,45 @@ export interface components {
              */
             image_id: string;
         };
+        /** GratuityIn */
+        GratuityIn: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "included" | "ask" | "off";
+            /**
+             * Percent Bp
+             * @default 0
+             */
+            percent_bp: number;
+            /** Suggested Bp */
+            suggested_bp?: number[];
+        };
+        /** GratuityList */
+        GratuityList: {
+            /** Data */
+            data: components["schemas"]["GratuityOut"][];
+        };
+        /** GratuityOut */
+        GratuityOut: {
+            /**
+             * Area
+             * @enum {string}
+             */
+            area: "room_service" | "restaurant" | "extras";
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "included" | "ask" | "off";
+            /** Own */
+            own: boolean;
+            /** Percent Bp */
+            percent_bp: number;
+            /** Suggested Bp */
+            suggested_bp: number[];
+        };
         /** GroupCheckoutOut */
         GroupCheckoutOut: {
             amount: components["schemas"]["SignedMoney"];
@@ -11434,6 +12060,7 @@ export interface components {
         GuestMenu: {
             /** Categories */
             categories: components["schemas"]["GuestMenuCategory"][];
+            service: components["schemas"]["GratuityOut"];
         };
         /** GuestMenuCategory */
         GuestMenuCategory: {
@@ -11468,6 +12095,8 @@ export interface components {
             image_url: string | null;
             /** Ingredients */
             ingredients: string[];
+            /** Is Alcohol */
+            is_alcohol: boolean;
             /** Modifier Groups */
             modifier_groups: {
                 [key: string]: unknown;
@@ -11477,6 +12106,8 @@ export interface components {
             /** Next Available At */
             next_available_at: string | null;
             price: components["schemas"]["Money"];
+            /** Video Url */
+            video_url: string | null;
         };
         /** GuestOut */
         GuestOut: {
@@ -12392,6 +13023,8 @@ export interface components {
             image_url: string | null;
             /** Ingredients */
             ingredients: string[];
+            /** Is Alcohol */
+            is_alcohol: boolean;
             /** Is Available */
             is_available: boolean;
             /** Modifier Groups */
@@ -12419,6 +13052,8 @@ export interface components {
             vat_rate_bp: number | null;
             /** Version */
             version: number;
+            /** Video Url */
+            video_url: string | null;
         };
         /** ItemPatch */
         ItemPatch: {
@@ -12468,6 +13103,11 @@ export interface components {
              * Format: date
              */
             to: string;
+        };
+        /** JoinStay */
+        JoinStay: {
+            /** Code */
+            code: string;
         };
         /** KitchenBoard */
         KitchenBoard: {
@@ -13566,6 +14206,56 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /** MyStay */
+        MyStay: {
+            /**
+             * Arrival Date
+             * Format: date
+             */
+            arrival_date: string;
+            /** Booked By Me */
+            booked_by_me: boolean;
+            /** Can Check In */
+            can_check_in: boolean;
+            /** Check In Requested At */
+            check_in_requested_at: string | null;
+            /** Check Out Requested At */
+            check_out_requested_at: string | null;
+            /** Checkout Time */
+            checkout_time: string;
+            /**
+             * Departure Date
+             * Format: date
+             */
+            departure_date: string;
+            /** Hotel */
+            hotel: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Locale */
+            locale: string;
+            /** Ordering Enabled */
+            ordering_enabled: boolean;
+            /** Room */
+            room: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "upcoming" | "in_house" | "leaving";
+            /** Timezone */
+            timezone: string;
+            tip_offer: components["schemas"]["Money"] | null;
+            tips: components["schemas"]["GratuityOut"];
+        };
+        /** MyStays */
+        MyStays: {
+            /** Data */
+            data: components["schemas"]["MyStay"][];
+        };
         /** NavLink */
         NavLink: {
             /** Href */
@@ -13784,6 +14474,11 @@ export interface components {
              * @enum {string}
              */
             placed_by: "guest" | "staff";
+            /**
+             * Placed On
+             * @enum {string}
+             */
+            placed_on: "tablet" | "phone" | "staff";
             /** Room */
             room: string;
             /**
@@ -13791,6 +14486,9 @@ export interface components {
              * Format: uuid
              */
             room_id: string;
+            service: components["schemas"]["Money"];
+            /** Service Bp */
+            service_bp: number;
             /** Special Instructions */
             special_instructions: string | null;
             /**
@@ -13829,6 +14527,9 @@ export interface components {
             number: number;
             /** Room */
             room: string;
+            service: components["schemas"]["Money"];
+            /** Service Bp */
+            service_bp: number;
             /**
              * Status
              * @enum {string}
@@ -13873,6 +14574,8 @@ export interface components {
             description?: string | null;
             /** Duration Minutes */
             duration_minutes?: number | null;
+            /** Guest Orders */
+            guest_orders?: ("off" | "approve" | "direct") | null;
             /** Guest Selects Resource */
             guest_selects_resource?: boolean | null;
             /** Hours */
@@ -13916,6 +14619,8 @@ export interface components {
             description: string | null;
             /** Duration Minutes */
             duration_minutes: number;
+            /** Guest Orders */
+            guest_orders: string;
             /** Guest Selects Resource */
             guest_selects_resource: boolean;
             /** Hours */
@@ -14352,6 +15057,37 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Name */
+            name: string;
+        };
+        /** PhoneCode */
+        PhoneCode: {
+            /** Code */
+            code: string;
+            /** Expires In */
+            expires_in: number;
+            /** Qr Svg */
+            qr_svg: string;
+            /** Url */
+            url: string;
+        };
+        /** PhoneList */
+        PhoneList: {
+            /** Data */
+            data: components["schemas"]["PhoneOut"][];
+        };
+        /** PhoneOut */
+        PhoneOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Joined At
+             * Format: date-time
+             */
+            joined_at: string;
             /** Name */
             name: string;
         };
@@ -15423,6 +16159,9 @@ export interface components {
             lines: components["schemas"]["app__schemas__orders__QuoteLine"][];
             /** Needs Approval */
             needs_approval: boolean;
+            service: components["schemas"]["Money"];
+            /** Service Bp */
+            service_bp: number;
             subtotal: components["schemas"]["Money"];
             total: components["schemas"]["Money"];
             vat_included: components["schemas"]["Money"];
@@ -15834,6 +16573,8 @@ export interface components {
             created_by: components["schemas"]["Person"] | null;
             /** Due At */
             due_at: string | null;
+            /** From Phone */
+            from_phone: boolean;
             /**
              * Id
              * Format: uuid
@@ -16694,6 +17435,7 @@ export interface components {
             /** Items */
             items: components["schemas"]["ItemSales"][];
             sales: components["schemas"]["Money"];
+            service: components["schemas"]["Money"];
             /**
              * Start
              * Format: date
@@ -16755,6 +17497,11 @@ export interface components {
         };
         /** SendIn */
         SendIn: {
+            /**
+             * Age Confirmed
+             * @default false
+             */
+            age_confirmed: boolean;
             /** Course */
             course?: number | null;
         };
@@ -16790,6 +17537,13 @@ export interface components {
             /** Name */
             name: string;
             tips: components["schemas"]["SignedMoney"];
+        };
+        /** ServiceIn */
+        ServiceIn: {
+            /** Include */
+            include: boolean;
+            /** Reason */
+            reason: string;
         };
         /** SessionList */
         SessionList: {
@@ -16864,6 +17618,8 @@ export interface components {
             guest_data_retention_days?: number | null;
             /** Guest Id Number Enabled */
             guest_id_number_enabled?: boolean | null;
+            /** Guest Phones Enabled */
+            guest_phones_enabled?: boolean | null;
             /** Info Pages */
             info_pages?: components["schemas"]["InfoPage"][] | null;
             /** Invoice Prefix */
@@ -17493,6 +18249,10 @@ export interface components {
             billing_type: string;
             /** Charges Blocked */
             charges_blocked: boolean;
+            /** Check In Requested At */
+            check_in_requested_at: string | null;
+            /** Check Out Requested At */
+            check_out_requested_at: string | null;
             /** Checked In At */
             checked_in_at: string | null;
             /** Checked Out At */
@@ -17522,6 +18282,7 @@ export interface components {
              * @enum {string}
              */
             status: "reserved" | "checked_in" | "active" | "checkout_pending" | "checked_out" | "cancelled";
+            tip_offer: components["schemas"]["Money"] | null;
             /** Traveller Name */
             traveller_name: string | null;
             /** Version */
@@ -18010,6 +18771,71 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** TableBill */
+        TableBill: {
+            /** Bill Requested At */
+            bill_requested_at: string | null;
+            due: components["schemas"]["Money"];
+            /** Items */
+            items: components["schemas"]["TableItem"][];
+            /** Number */
+            number: number;
+            paid: components["schemas"]["SignedMoney"];
+            /** Server */
+            server: string;
+            service: components["schemas"]["Money"];
+            /** Service Bp */
+            service_bp: number;
+            tip_offer: components["schemas"]["Money"] | null;
+            total: components["schemas"]["Money"];
+            vat: components["schemas"]["Money"];
+        };
+        /** TableCode */
+        TableCode: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Qr Svg */
+            qr_svg: string;
+            /** Url */
+            url: string;
+            /** Zone */
+            zone: string | null;
+        };
+        /** TableCodeList */
+        TableCodeList: {
+            /** Data */
+            data: components["schemas"]["TableCode"][];
+        };
+        /** TableItem */
+        TableItem: {
+            /** By Guest */
+            by_guest: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            line_total: components["schemas"]["Money"];
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Quantity */
+            quantity: number;
+            /** Status */
+            status: string;
+        };
+        /** TableOrderIn */
+        TableOrderIn: {
+            /** Lines */
+            lines: components["schemas"]["CartLine"][];
+            quoted_total: components["schemas"]["Money"];
+        };
         /** TableRef */
         TableRef: {
             /**
@@ -18019,6 +18845,24 @@ export interface components {
             id: string;
             /** Label */
             label: string;
+        };
+        /** TableView */
+        TableView: {
+            bill: components["schemas"]["TableBill"] | null;
+            /** Confirmed By Waiter */
+            confirmed_by_waiter: boolean;
+            /**
+             * Ordering
+             * @enum {string}
+             */
+            ordering: "open" | "ask_waiter";
+            /** Outlet */
+            outlet: string;
+            /** Property */
+            property: string;
+            service: components["schemas"]["GratuityOut"];
+            /** Table */
+            table: string;
         };
         /** TaxRateCreate */
         TaxRateCreate: {
@@ -18274,7 +19118,16 @@ export interface components {
             note: string | null;
             /** Paid By */
             paid_by: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "tip" | "service";
             user: components["schemas"]["Person"];
+        };
+        /** TipOffer */
+        TipOffer: {
+            tip?: components["schemas"]["Money"] | null;
         };
         /** TipPayoutIn */
         TipPayoutIn: {
@@ -18457,6 +19310,8 @@ export interface components {
              * @enum {string}
              */
             status: "held" | "pending_approval" | "confirmed" | "arrived" | "seated" | "completed" | "cancelled" | "declined" | "no_show" | "expired";
+            /** Table Token */
+            table_token?: string | null;
             /** Timezone */
             timezone: string;
         };
@@ -18568,6 +19423,16 @@ export interface components {
         VerifyEmailRequest: {
             /** Token */
             token: string;
+        };
+        /** VideoUploadRequest */
+        VideoUploadRequest: {
+            /**
+             * Content Type
+             * @enum {string}
+             */
+            content_type: "video/mp4" | "video/webm";
+            /** Size Bytes */
+            size_bytes: number;
         };
         /** VoidIn */
         VoidIn: {
@@ -18911,6 +19776,8 @@ export interface components {
             guest_data_retention_days: number;
             /** Guest Id Number Enabled */
             guest_id_number_enabled: boolean;
+            /** Guest Phones Enabled */
+            guest_phones_enabled: boolean;
             /** Info Pages */
             info_pages: components["schemas"]["InfoPage"][];
             /** Invoice Prefix */
@@ -20148,6 +21015,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeedbackSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    defaults_api_v1_admin_gratuities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GratuityList"];
+                };
+            };
+        };
+    };
+    set_default_api_v1_admin_gratuities__area__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                area: "room_service" | "restaurant" | "extras";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GratuityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GratuityList"];
                 };
             };
             /** @description Validation Error */
@@ -24979,6 +25901,41 @@ export interface operations {
             };
         };
     };
+    include_service_api_v1_checks__check_id__service_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     void_bill_api_v1_checks__check_id__void_post: {
         parameters: {
             query?: never;
@@ -25880,6 +26837,718 @@ export interface operations {
             };
         };
     };
+    my_stays_api_v1_customer_stays_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyStays"];
+                };
+            };
+        };
+    };
+    join_api_v1_customer_stays_join_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinStay"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyStays"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_in_api_v1_customer_stays__stay_id__check_in_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskFor"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyStay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_out_api_v1_customer_stays__stay_id__check_out_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskFor"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyStay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_feedback_api_v1_customer_stays__stay_id__feedback_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    give_feedback_api_v1_customer_stays__stay_id__feedback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_folio_api_v1_customer_stays__stay_id__folio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestFolio"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    info_api_v1_customer_stays__stay_id__info_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestInfo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leave_api_v1_customer_stays__stay_id__leave_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    menu_api_v1_customer_stays__stay_id__menu_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestMenu"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_orders_api_v1_customer_stays__stay_id__orders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    place_order_api_v1_customer_stays__stay_id__orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceOrder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderPlaced"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quote_api_v1_customer_stays__stay_id__orders_quote_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__schemas__orders__QuoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Quote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_requests_api_v1_customer_stays__stay_id__requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestRequestList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_api_v1_customer_stays__stay_id__requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestRequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_request_api_v1_customer_stays__stay_id__requests__request_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tip_api_v1_customer_stays__stay_id__tip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipOffer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyStay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    table_api_v1_customer_tables__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_bill_api_v1_customer_tables__token__ask_bill_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipOffer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    menu_api_v1_customer_tables__token__menu_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestMenu"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    order_api_v1_customer_tables__token__orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TableOrderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quote_api_v1_customer_tables__token__quote_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__schemas__orders__QuoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Quote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_tickets_api_v1_customer_tickets_get: {
         parameters: {
             query?: never;
@@ -26738,6 +28407,92 @@ export interface operations {
             };
         };
     };
+    rules_api_v1_gratuities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GratuityList"];
+                };
+            };
+        };
+    };
+    set_rule_api_v1_gratuities__area__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                area: "room_service" | "restaurant" | "extras";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GratuityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GratuityList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    use_default_api_v1_gratuities__area__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                area: "room_service" | "restaurant" | "extras";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GratuityList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_feedback_api_v1_guest_feedback_get: {
         parameters: {
             query?: never;
@@ -26976,6 +28731,75 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OrderOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    phone_code_api_v1_guest_phone_code_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneCode"];
+                };
+            };
+        };
+    };
+    phones_api_v1_guest_phones_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneList"];
+                };
+            };
+        };
+    };
+    remove_phone_api_v1_guest_phones__phone_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                phone_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -28771,6 +30595,37 @@ export interface operations {
             };
         };
     };
+    property_menu_api_v1_marketplace_properties__slug__menu_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestMenu"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     property_outlets_api_v1_marketplace_properties__slug__outlets_get: {
         parameters: {
             query?: never;
@@ -29463,6 +31318,70 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ItemOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_video_upload_api_v1_menu_items__item_id__video_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageUploadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_video_api_v1_menu_items__item_id__video_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -30608,6 +32527,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SalesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    codes_api_v1_outlets__outlet_id__table_codes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableCodeList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_code_api_v1_outlets__outlet_id__table_codes__resource_id__replace_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outlet_id: string;
+                resource_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableCodeList"];
                 };
             };
             /** @description Validation Error */

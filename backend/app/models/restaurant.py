@@ -25,6 +25,12 @@ from app.models.base import pk as _pk
 from app.models.base import updated_at as _updated
 
 
+class CheckSequence(Base):
+    __tablename__ = "check_sequences"
+    hotel_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    next_number: Mapped[int] = mapped_column(BigInteger, server_default=text("1001"))
+
+
 class Check(Base):
     __tablename__ = "checks"
     id: Mapped[uuid.UUID] = _pk()

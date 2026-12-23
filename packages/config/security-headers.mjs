@@ -35,6 +35,7 @@ export function securityHeaders({ dev = process.env.NODE_ENV !== "production", g
     `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${apis} ${storage}`,
+    `media-src 'self' ${apis} ${storage}`, // menu videos (D120)
     "font-src 'self'",
     `connect-src 'self' ${apis} ${ws} ${storage}${dev ? " ws://localhost:*" : ""}`,
     "manifest-src 'self'",

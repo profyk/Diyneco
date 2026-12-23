@@ -1,5 +1,27 @@
 # Progress
 
+## 2026-12-24: Restaurants, guest phones, tips and table ordering (D116 to D120)
+
+### Done
+
+- R2 floor plans (0051): levels, stairs, table numbers; drafts and publishing; live host view.
+- Restaurant service (0052): bills and tabs, kitchen and bar tickets, split payments, blind
+  cash-up, tips per waiter, stock, recipes, suppliers, sales report.
+- Guest phones (0053): `/customer/stays`, codes on the room tablet, asking to check in or out.
+- Service and tips (0054): 10% included on room service and restaurant bills, a tip of the
+  guest's choice elsewhere; defaults in Diyneco Admin, own rules in the Merchant app's settings.
+- Table ordering (0054): QR codes, `/customer/tables`, public menu, menu videos.
+
+### Known gaps
+
+- Guests cannot pay online yet: bills are settled at reception or with the waiter. It needs the
+  owner's choice of payment provider.
+- Included service on room-service orders is on the folio as `service_charge`; sharing it among
+  the room-service team is done outside Diyneco for now.
+- Menu videos are not re-encoded, so a large file uses the guest's data. The Supabase bucket must
+  allow `video/mp4` and `video/webm`.
+- Migrations 0049 to 0054 are not applied to Supabase.
+
 ## 2026-12-23: Shared reservation engine, R1 (D115)
 
 ### Done

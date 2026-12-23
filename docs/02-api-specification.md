@@ -519,6 +519,7 @@ Clients switch on `code`, never on `message`. Codes are stable within v1; new on
 | 409 | `OUTSTANDING_BALANCE` | Checkout with a balance and no valid override |
 | 409 | `ROOM_NOT_AVAILABLE` | Check-in to a room that is not available |
 | 409 | `SLOT_NOT_AVAILABLE` | The table, room or person is already reserved for that time (D115) |
+| 409 | `AGE_CHECK_REQUIRED` | Alcohol on the bill and nobody has confirmed the guests' age yet (D117) |
 | 409 | `ROOM_OCCUPIED` | Room status change or delete while a stay is active |
 | 412 | `PRECONDITION_FAILED` | `If-Match` ETag is stale |
 | 422 | `NO_ACTIVE_STAY` | Guest action with no active stay |

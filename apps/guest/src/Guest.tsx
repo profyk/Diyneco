@@ -30,6 +30,8 @@ import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { API_CHOICE_NEEDED, API_URL, APP_VERSION, apiReady, apiUrl } from "./config";
+import { PhoneButton } from "./Phones";
+import { ServiceNote } from "./Service";
 import { credential, currentDeviceToken, DeviceRevoked, getDeviceToken } from "./device";
 
 type MenuItem = components["schemas"]["GuestMenuItem"];
@@ -215,7 +217,10 @@ function Room({ onUnpaired }: { onUnpaired: () => void }) {
           <p className="font-display text-xl font-semibold text-ink">{hotel.name}</p>
           <p className="text-sm text-muted">Room {room.number}</p>
         </div>
-        <ThemeSwitch className="order-last lg:order-none" />
+        <div className="order-last flex gap-2 lg:order-none">
+          <PhoneButton api={api} />
+          <ThemeSwitch />
+        </div>
         <nav className="flex gap-2 overflow-x-auto" aria-label="Sections">
           {tabs.map((t) => (
             <Button key={t.key} size="lg" variant={tab === t.key ? "primary" : "secondary"} aria-current={tab === t.key ? "page" : undefined} onClick={() => setTab(t.key)}>
@@ -281,6 +286,7 @@ function MenuTab({ cart, setCart, enabled, onOrdered }: { cart: CartLine[]; setC
         ))}
       </nav>
       <section className="grid flex-1 grid-cols-1 gap-4 p-4 pb-32 sm:grid-cols-2 xl:grid-cols-3">
+        {menu.data ? <ServiceNote rule={menu.data.service} className="col-span-full" /> : null}
         {menu.isLoading ? <Spinner className="m-10 size-8 text-muted" /> : null}
         {current?.items.map((item) => (
           <button
@@ -374,7 +380,9 @@ function ItemDialog({ item, onClose, onAdd }: { item: MenuItem; onClose: () => v
       }
     >
       <div className="flex flex-col gap-5">
-        {item.image_url ? (
+        {item.video_url ? (
+          <video src={item.video_url} poster={item.image_url ?? undefined} controls muted playsInline preload="metadata" aria-label={item.name} className="max-h-96 w-full rounded-[var(--radius-card)] bg-black" />
+        ) : item.image_url ? (
           <img src={item.image_url} alt={item.name} className="max-h-72 w-full rounded-[var(--radius-card)] object-cover" />
         ) : null}
         {item.description ? <p className="text-lg text-ink">{item.description}</p> : null}
@@ -480,6 +488,12 @@ function ReviewDialog({ cart, setCart, onClose, onOrdered }: { cart: CartLine[];
           </li>
         ))}
       </ul>
+      {quote.data?.service.amount_minor ? (
+        <p className="flex justify-between py-2 text-muted">
+          <span>Service for the staff ({quote.data.service_bp / 100}%), included in the total</span>
+          <span>{formatMoney(quote.data.service)}</span>
+        </p>
+      ) : null}
       {quote.data?.fee.amount_minor ? (
         <p className="flex justify-between py-2 text-muted">
           <span>Room-service fee</span>
@@ -648,6 +662,7 @@ function OrdersTab() {
             ) : null}
             {o.decline_reason ? <p className="mt-2 text-sm text-muted">{o.decline_reason}</p> : null}
             <p className="mt-2 text-sm text-muted">{o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}</p>
+            {o.placed_on !== "tablet" ? <p className="mt-1 text-sm text-muted">{o.placed_on === "phone" ? "Ordered from a phone" : "Ordered by the staff"}</p> : null}
             {o.status === "DELIVERED" || o.status === "CLOSED" ? <RateIt subject="order" id={o.id} prompt="How was it?" /> : null}
           </article>
         );
@@ -839,7 +854,7 @@ function BillTab() {
           <p className="mt-4 text-sm text-muted">Tips of {formatMoney(totals.tips)} go to the staff and are not part of your bill.</p>
         ) : null}
       </div>
-      <p className="mt-4 text-center text-muted">You settle your bill at reception when you check out.</p>
+      <p className="mt-4 text-center text-muted">You settle your bill at reception when you check out. If you enjoyed your stay, you can leave the team a tip of your choice when you pay.</p>
     </section>
   );
 }

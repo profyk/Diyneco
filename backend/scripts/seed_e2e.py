@@ -9,7 +9,8 @@ fresh owner (with two-step sign-in) to the demo hotel, puts the demo hotel back 
 (ending any current subscription; nothing is deleted) and publishes a test plan priced in the
 database. For the device and staff-code journey (D82) it unpairs the demo hotel's devices and
 prints its Hotel ID and a room to set a tablet up in. For the restaurant journey (D116) it lists the
-demo hotel on the marketplace and adds a confirmed traveller. Refuses to run unless
+demo hotel on the marketplace and adds a confirmed traveller, and a dish and a drink on
+the menu for ordering from a table or a phone (D118, D120). Refuses to run unless
 APP_ENV=development. The output holds credentials for local demo accounts only.
 """
 
@@ -78,6 +79,7 @@ async def main() -> int:
         plan = await _published_plan(s)
         devices = await _free_devices(s)
         dining = await _on_the_marketplace(s)
+        await _menu(s)
     await db.dispose()
     print(
         json.dumps(
@@ -220,6 +222,32 @@ async def _on_the_marketplace(s) -> dict[str, object]:  # type: ignore[no-untype
         {"e": email, "p": crypto.hash_secret(password)},
     )
     return {"traveller": {"email": email, "password": password}, "slug": slug}
+
+
+async def _menu(s) -> None:  # type: ignore[no-untyped-def]
+    hotel_id = (await s.execute(select(t.Hotel.id).where(t.Hotel.slug == HOTELS[0]["slug"]))).scalar_one()
+    for name, section, station, item, price, ingredients in (
+        ("E2E Mains", "food", "Main Kitchen", "Garden Burger", 14500, "{beef,lettuce,brioche bun}"),
+        ("E2E Drinks", "drinks", "Bar", "Rooibos Iced Tea", 4500, "{rooibos,lemon}"),
+    ):
+        params = {"h": hotel_id, "c": name, "sec": section, "st": station, "i": item, "p": price}
+        await s.execute(
+            text(
+                "INSERT INTO app.menu_categories (hotel_id, name, section) SELECT :h, :c, :sec WHERE NOT "
+                "EXISTS (SELECT 1 FROM app.menu_categories WHERE hotel_id = :h AND name = :c)"
+            ),
+            params,
+        )
+        await s.execute(
+            text(
+                "INSERT INTO app.menu_items (hotel_id, category_id, station_id, name, description, "
+                "price_minor, currency, ingredients) SELECT :h, c.id, k.id, :i, 'For browser tests.', :p, "
+                "'ZAR', CAST(:g AS text[]) FROM app.menu_categories c, app.kitchen_stations k "
+                "WHERE c.hotel_id = :h AND c.name = :c AND k.hotel_id = :h AND k.name = :st AND NOT "
+                "EXISTS (SELECT 1 FROM app.menu_items WHERE hotel_id = :h AND name = :i)"
+            ),
+            {**params, "g": ingredients},
+        )
 
 
 async def _published_plan(s) -> dict[str, str]:  # type: ignore[no-untyped-def]

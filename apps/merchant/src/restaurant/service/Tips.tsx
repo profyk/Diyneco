@@ -68,7 +68,7 @@ export function Tips({ outlet }: { outlet: Outlet }) {
           <ul className="grid gap-1 p-4 text-sm">
             {q.data.entries.map((e, n) => (
               <li key={n} className="flex flex-wrap justify-between gap-2">
-                <span>{formatDate(e.at)} {formatTime(e.at)} · {e.user.name} · {WHAT[e.kind]}{e.paid_by ? ` (${e.paid_by === "till" ? "cash from the till" : "with the salary"})` : ""}{e.note ? `: ${e.note}` : ""}</span>
+                <span>{formatDate(e.at)} {formatTime(e.at)} · {e.user.name} · {WHAT[e.kind]}{e.source === "service" ? " (included service)" : ""}{e.paid_by ? ` (${e.paid_by === "till" ? "cash from the till" : "with the salary"})` : ""}{e.note ? `: ${e.note}` : ""}</span>
                 <span className="tabular-nums">{formatMoney(e.amount)}</span>
               </li>
             ))}

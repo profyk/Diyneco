@@ -61,6 +61,8 @@ export function billName(c: Check): string {
 
 function BillState({ check: c }: { check: Check }) {
   if (c.status !== "open") return <Badge tone={c.status === "paid" ? "good" : "crit"}>{c.status === "paid" ? "Paid" : "Voided"}</Badge>;
+  if (c.bill_requested_at) return <Badge tone="warn">Asked for the bill</Badge>;
+  if (c.items.some((i) => i.by_guest && i.status === "new")) return <Badge tone="warn">Phone order to confirm</Badge>;
   if (c.items.some((i) => i.status === "ready")) return <Badge tone="good">Ready to serve</Badge>;
   if (c.items.some((i) => i.status === "new")) return <Badge tone="warn">Not sent</Badge>;
   return <Badge tone="info">Open</Badge>;

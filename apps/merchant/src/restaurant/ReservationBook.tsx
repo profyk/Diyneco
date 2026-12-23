@@ -24,6 +24,7 @@ import { useState } from "react";
 
 import { isoDay, useAction } from "../common";
 import { useSession } from "../session";
+import { TableCodes } from "./TableCodes";
 import { LiveFloor } from "./LiveFloor";
 import { FloorPlans } from "./FloorDesigner";
 
@@ -410,8 +411,11 @@ function MoveDialog({ outlet, reservation, onClose }: { outlet: Outlet; reservat
 
 // --- Set-up ------------------------------------------------------------------------------
 
+type GuestOrders = NonNullable<components["schemas"]["OutletIn"]["guest_orders"]>;
+
 function Setup({ outlets }: { outlets: Outlet[] }) {
   const [editing, setEditing] = useState<Outlet | "new" | null>(null);
+  const [codes, setCodes] = useState<Outlet | null>(null);
   return (
     <div className="grid gap-4">
       <div className="flex justify-end">
@@ -424,9 +428,16 @@ function Setup({ outlets }: { outlets: Outlet[] }) {
             title={o.name}
             description={`${o.kind} · ${o.duration_minutes} min visits · ${o.min_party}–${o.max_party} guests online · ${o.published ? "on the marketplace" : "not published"}${o.requires_approval ? " · requests need approval" : ""}`}
             actions={
-              <Button variant="secondary" onClick={() => setEditing(o)}>
-                Edit
-              </Button>
+              <>
+                {o.kind === "restaurant" || o.kind === "bar" ? (
+                  <Button variant="secondary" onClick={() => setCodes(o)}>
+                    Table QR codes
+                  </Button>
+                ) : null}
+                <Button variant="secondary" onClick={() => setEditing(o)}>
+                  Edit
+                </Button>
+              </>
             }
           />
           <div className="px-5 pb-5">
@@ -443,6 +454,7 @@ function Setup({ outlets }: { outlets: Outlet[] }) {
           </div>
         </Card>
       ))}
+      {codes ? <TableCodes outlet={codes} onClose={() => setCodes(null)} /> : null}
       {editing ? <OutletDialog outlet={editing === "new" ? null : editing} onClose={() => setEditing(null)} /> : null}
     </div>
   );
@@ -567,6 +579,7 @@ function OutletDialog({ outlet, onClose }: { outlet: Outlet | null; onClose: () 
     approval: outlet?.requires_approval ?? false,
     published: outlet?.published ?? false,
     note: outlet?.policy_note ?? "",
+    guestOrders: (outlet?.guest_orders ?? "approve") as GuestOrders,
   });
   const save = useAction(
     () => {
@@ -586,6 +599,7 @@ function OutletDialog({ outlet, onClose }: { outlet: Outlet | null; onClose: () 
         requires_approval: f.approval,
         published: f.published,
         policy_note: f.note.trim() || null,
+        guest_orders: f.guestOrders,
         hours: f.keepHours && outlet ? undefined : f.days.flatMap((on, i) => (on ? [{ weekday: i, opens: f.opens, closes: f.closes }] : [])),
       };
       return outlet
@@ -662,6 +676,17 @@ function OutletDialog({ outlet, onClose }: { outlet: Outlet | null; onClose: () 
         <Field label="Smallest party online">{(p) => <Input {...p} type="number" min={1} value={f.minParty} onChange={set("minParty")} />}</Field>
         <Field label="Largest party online">{(p) => <Input {...p} type="number" min={1} value={f.maxParty} onChange={set("maxParty")} />}</Field>
         <Field label="Policy shown to guests" className="sm:col-span-3">{(p) => <Input {...p} maxLength={1000} value={f.note} onChange={set("note")} />}</Field>
+        {f.kind === "restaurant" || f.kind === "bar" ? (
+          <Field label="Guests order from the table on their phone" hint="They scan the table's QR code. Alcohol always waits for a waiter's age check." className="sm:col-span-3">
+            {(p) => (
+              <Select {...p} value={f.guestOrders} onChange={(e) => setF({ ...f, guestOrders: e.target.value as GuestOrders })}>
+                <option value="approve">Yes, a waiter confirms each order first</option>
+                <option value="direct">Yes, straight to the kitchen and bar</option>
+                <option value="off">No</option>
+              </Select>
+            )}
+          </Field>
+        ) : null}
         <div className="grid gap-2 sm:col-span-3">
           {check("choose", "Guests choose their own table")}
           {check("approval", "We approve each online request")}

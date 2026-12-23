@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { call, problemText } from "../client";
+import { orderText } from "../ordering/text";
 import { useSession } from "../Session";
 
 type Reservation = components["schemas"]["TravellerReservation"];
 
 /** The traveller's own table reservations, with cancelling. */
 export function MyTables() {
-  const { t } = useSession();
+  const { t, locale } = useSession();
   const [rows, setRows] = useState<Reservation[]>([]);
   const [asking, setAsking] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -36,6 +37,9 @@ export function MyTables() {
                 {r.resources.length ? ` · ${t.table} ${r.resources.map((x) => x.label).join(" + ")}` : ""} · <span className="font-mono">{r.reference}</span>
               </p>
             </div>
+            {r.table_token ? (
+              <a href={`/table#t=${r.table_token}`} className="rounded-lg bg-blue px-4 py-2 font-semibold text-white">{orderText(locale).order_here}</a>
+            ) : null}
             {["held", "pending_approval", "confirmed"].includes(r.status) && new Date(r.starts_at).getTime() > Date.now() ? (
               <button
                 type="button"

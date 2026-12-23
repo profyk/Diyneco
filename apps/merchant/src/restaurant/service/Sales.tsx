@@ -38,7 +38,7 @@ export function Sales({ outlet }: { outlet: Outlet }) {
             <StatTile label="Average per guest" value={formatMoney(r.average_per_cover)} />
             <StatTile label="Tips (not sales)" value={formatMoney(r.tips)} />
           </div>
-          <p className="text-sm text-muted">VAT included: {formatMoney(r.vat)}. Voided after sending: {r.voided_items} {r.voided_items === 1 ? "item" : "items"}, {formatMoney(r.voided)}.</p>
+          <p className="text-sm text-muted">Included service (not sales): {formatMoney(r.service)}. VAT included: {formatMoney(r.vat)}. Voided after sending: {r.voided_items} {r.voided_items === 1 ? "item" : "items"}, {formatMoney(r.voided)}.</p>
           {r.bills === 0 ? <EmptyState title="No paid bills in this period" /> : null}
           {r.bills ? (
             <div className="grid gap-4 lg:grid-cols-2">

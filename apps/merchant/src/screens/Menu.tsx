@@ -21,6 +21,7 @@ import { useState } from "react";
 
 import { useAction } from "../common";
 import { useCurrency, useSession } from "../session";
+import { VideoField } from "./MenuVideo";
 
 const DIETARY = ["vegetarian", "vegan", "halaal", "kosher", "gluten_free"] as const;
 const ALLERGENS = [
@@ -467,6 +468,7 @@ function ItemDialog({
             </fieldset>
           ) : null}
           {itemId && item ? <ImageField itemId={itemId} imageUrl={item.image_url} /> : null}
+          {itemId && item ? <VideoField itemId={itemId} videoUrl={item.video_url} /> : null}
         </div>
       )}
       {save.error || remove.error ? <ErrorNotice error={save.error ?? remove.error} className="mt-4" /> : null}

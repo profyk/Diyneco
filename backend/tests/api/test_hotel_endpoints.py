@@ -240,11 +240,11 @@ async def test_permissions_and_roles_catalogue(client, factory, owner_engine):
             )
     headers = await factory.auth(hotel, "general_manager")
     perms = (await client.get("/permissions", headers=headers)).json()["data"]
-    assert len(perms) == 58 and all(not p["code"].startswith("platform.") for p in perms)
+    assert len(perms) == 62 and all(not p["code"].startswith("platform.") for p in perms)
     assert {p["code"] for p in perms if p["sensitive"]} >= {"settings.update", "folio.adjust.approve"}
     roles = (await client.get("/roles", headers=headers)).json()["data"]
     codes = [r["code"] for r in roles]
-    assert len([r for r in roles if r["is_system"]]) == 10
+    assert len([r for r in roles if r["is_system"]]) == 13
     assert "night_auditor" in codes and "secret_role" not in codes
     assert not any(c.startswith("platform_") for c in codes)
     kitchen = await factory.auth(hotel, "kitchen_staff")

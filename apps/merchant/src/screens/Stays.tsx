@@ -56,11 +56,14 @@ export function Stays() {
   });
   const today = isoDay();
   const needle = q.trim().toLowerCase();
+  const waiting = (s: { check_in_requested_at?: string | null; check_out_requested_at?: string | null }) =>
+    Boolean(s.check_in_requested_at || s.check_out_requested_at);
+  // Guests who told us on their phone that they are here or leaving come first (D118).
   const rows = (stays.data?.data ?? []).filter(
     (s) =>
       (!t.keep || t.keep(s, today)) &&
       (!needle || s.room.number.toLowerCase().includes(needle) || s.guest.name.toLowerCase().includes(needle)),
-  );
+  ).sort((a, b) => Number(waiting(b)) - Number(waiting(a)));
 
   return (
     <>
@@ -138,6 +141,8 @@ export function Stays() {
                   </Td>
                   <Td>
                     <StayStatus status={s.status} />
+                    {s.status === "reserved" && s.check_in_requested_at ? <Badge tone="info" className="ml-1">Guest is here</Badge> : null}
+                    {s.status === "active" && s.check_out_requested_at ? <Badge tone="info" className="ml-1">Wants to check out</Badge> : null}
                     {s.status === "active" && s.departure_date < today ? <Badge tone="crit" className="ml-1">Overdue</Badge> : null}
                     {s.status === "active" && s.departure_date === today ? <Badge tone="warn" className="ml-1">Due out</Badge> : null}
                     {s.status === "reserved" && s.arrival_date < today ? <Badge tone="crit" className="ml-1">No-show</Badge> : null}
