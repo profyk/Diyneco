@@ -163,6 +163,9 @@ class StayOut(BaseModel):
     is_training: bool
     checked_in_at: datetime | None
     checked_out_at: datetime | None
+    check_in_requested_at: datetime | None  # asked for on the guest's phone (D118)
+    check_out_requested_at: datetime | None
+    tip_offer: Money | None  # offered on the guest's phone, taken with the payment (D119)
     folio: FolioSummary | None
     version: int
 

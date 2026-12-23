@@ -74,6 +74,7 @@ class RequestOut(GuestRequestOut):
     room: str
     stay_id: uuid.UUID | None
     source: Literal["guest", "staff"]
+    from_phone: bool  # the guest asked on their own phone, not the tablet (D118)
     created_by: Person | None
     assigned_to: Person | None
     started_at: datetime | None

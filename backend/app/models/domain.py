@@ -179,6 +179,9 @@ class Stay(Base):
     charges_blocked: Mapped[bool] = mapped_column(server_default=text("false"))
     is_training: Mapped[bool] = mapped_column(server_default=text("false"))
     booking_id: Mapped[uuid.UUID | None]  # D104
+    check_in_requested_at: Mapped[datetime | None]  # asked on the guest's phone, D118
+    check_out_requested_at: Mapped[datetime | None]
+    tip_offer_minor: Mapped[int | None] = mapped_column(BigInteger)  # offered on the phone, D119
     checked_in_at: Mapped[datetime | None]
     checked_in_by: Mapped[uuid.UUID | None]
     checked_out_at: Mapped[datetime | None]
@@ -314,6 +317,7 @@ class MenuItem(Base):
     ingredients: Mapped[list[str]] = text_array()
     image_path: Mapped[str | None]
     image_variants: Mapped[dict[str, str] | None] = mapped_column(JSONB)
+    video_path: Mapped[str | None]  # D120
     is_alcohol: Mapped[bool] = mapped_column(server_default=text("false"))  # D117
     sort_order: Mapped[int] = mapped_column(SmallInteger, server_default=text("0"))
     created_at: Mapped[datetime] = _created()
@@ -372,12 +376,15 @@ class Order(Base):
     room_number: Mapped[str]
     device_id: Mapped[uuid.UUID | None]
     placed_by_user: Mapped[uuid.UUID | None]
+    customer_id: Mapped[uuid.UUID | None]  # placed on this guest's phone (D118)
     late_reason: Mapped[str | None]
     status: Mapped[str]
     payment_method: Mapped[str] = mapped_column(server_default=text("'room_charge'"))
     special_instructions: Mapped[str | None]
     subtotal_minor: Mapped[int] = mapped_column(BigInteger)
     fee_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
+    service_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))  # included service, D119
+    service_bp: Mapped[int] = mapped_column(server_default=text("0"))
     total_minor: Mapped[int] = mapped_column(BigInteger)
     vat_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
     currency: Mapped[str] = _currency()
@@ -410,6 +417,8 @@ class OrderItem(Base):
     line_total_minor: Mapped[int] = mapped_column(BigInteger)
     vat_rate_bp: Mapped[int]
     vat_minor: Mapped[int] = mapped_column(BigInteger)
+    service_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))  # D119
+    service_vat_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
     note: Mapped[str | None]
     prep_status: Mapped[str] = mapped_column(server_default=text("'PENDING'"))
     ready_at: Mapped[datetime | None]
@@ -471,6 +480,7 @@ class ServiceRequest(Base):
     source: Mapped[str]
     created_by: Mapped[uuid.UUID | None]
     device_id: Mapped[uuid.UUID | None]
+    customer_id: Mapped[uuid.UUID | None]  # D118
     status: Mapped[str] = mapped_column(server_default=text("'open'"))
     assigned_to: Mapped[uuid.UUID | None]
     acknowledged_at: Mapped[datetime | None]

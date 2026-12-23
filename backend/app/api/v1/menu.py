@@ -40,6 +40,7 @@ from app.schemas.menu import (
     StationList,
     StationOut,
     StationPatch,
+    VideoUploadRequest,
 )
 from app.services import menu as svc
 from app.services import menu_import, menu_layout
@@ -257,6 +258,21 @@ async def start_image_upload(
     return await svc.start_image_upload(
         state_of(request), uow, principal.tenant(request), item_id, body.content_type, body.size_bytes
     )
+
+
+@router.post("/menu/items/{item_id}/video", response_model=ImageUploadOut)
+async def start_video_upload(
+    item_id: uuid.UUID, body: VideoUploadRequest, request: Request, uow: Uow, principal: MenuManage
+) -> dict[str, Any]:
+    return await svc.start_video_upload(
+        state_of(request), uow, principal.tenant(request), item_id, body.content_type
+    )
+
+
+@router.delete("/menu/items/{item_id}/video", status_code=204)
+async def remove_video(item_id: uuid.UUID, request: Request, uow: Uow, principal: MenuManage) -> Response:
+    await svc.remove_video(uow, principal.tenant(request), item_id)
+    return Response(status_code=204)
 
 
 @router.put("/menu/items/{item_id}/modifier-groups", response_model=ItemOut)

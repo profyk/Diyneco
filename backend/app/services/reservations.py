@@ -171,6 +171,7 @@ def outlet_payload(
         "requires_approval": o.requires_approval,
         "cancel_free_hours": o.cancel_free_hours,
         "policy_note": o.policy_note,
+        "guest_orders": o.guest_orders,
         "hours": [
             {"weekday": h.weekday, "opens": h.opens.strftime("%H:%M"), "closes": h.closes.strftime("%H:%M")}
             for h in hours
@@ -239,6 +240,10 @@ async def payload_for(
         "free_cancellation_until": r.starts_at - timedelta(hours=outlet.cancel_free_hours),
         "created_at": r.created_at,
         "version": r.version,
+        # Seated guests open their table's menu from their own reservation, without the QR code.
+        "table_token": held[0].order_token
+        if held and r.status == "seated" and outlet.guest_orders != "off"
+        else None,
     }
     if events:
         history = (
@@ -281,6 +286,7 @@ OUTLET_FIELDS = (
     "requires_approval",
     "cancel_free_hours",
     "policy_note",
+    "guest_orders",
 )
 
 
@@ -1318,6 +1324,7 @@ def _traveller_view(p: dict[str, Any], slug: str | None, property_name: str | No
         "cancel_reason",
         "free_cancellation_until",
         "created_at",
+        "table_token",
     )
     out = {k: p[k] for k in keep}
     out["resources"] = [{"label": x["label"], "zone": x["zone"]} for x in p["resources"]]

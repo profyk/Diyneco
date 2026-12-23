@@ -23,8 +23,9 @@ from app.models.reservations import BookableResource, Outlet, Reservation, Resou
 from app.models.restaurant import Check, CheckItem, CheckPayment
 from app.realtime.outbox import emit, hotel_channel
 from app.repositories.hotels import HotelRepository
+from app.services import gratuity
 from app.services import reservations as engine
-from app.services.pricing import money, price_cart
+from app.services.pricing import PricedCart, money, price_cart
 from app.services.restaurant import stock, team
 
 IN_KITCHEN = ("sent", "preparing", "ready")
@@ -69,9 +70,17 @@ async def live_items(s: AsyncSession, ctx: TenantContext, check_id: uuid.UUID) -
     )
 
 
+def service(i: CheckItem, bp: int) -> tuple[int, int]:
+    """The included service on one item, and the VAT inside it (D119)."""
+    return gratuity.on(i.line_total_minor, bp, i.vat_rate_bp)
+
+
 async def owed(s: AsyncSession, ctx: TenantContext, check_id: uuid.UUID) -> tuple[int, int]:
-    """(total, paid) of one bill."""
-    total = sum(i.line_total_minor for i in await live_items(s, ctx, check_id))
+    """(total with the included service, paid) of one bill."""
+    bp = (
+        await s.execute(select(Check.service_bp).where(Check.hotel_id == ctx.hotel_id, Check.id == check_id))
+    ).scalar_one()
+    total = sum(i.line_total_minor + service(i, bp)[0] for i in await live_items(s, ctx, check_id))
     paid = (
         await s.execute(
             select(func.coalesce(func.sum(CheckPayment.amount_minor), 0)).where(
@@ -120,7 +129,9 @@ async def payloads(s: AsyncSession, ctx: TenantContext, rows: list[Check]) -> li
     for c in rows:
         cur = c.currency
         live = [i for i in items[c.id] if i.status != "voided"]
-        total = sum(i.line_total_minor for i in live)
+        added = [service(i, c.service_bp) for i in live]
+        extra = sum(a for a, _ in added)
+        total = sum(i.line_total_minor for i in live) + extra
         paid = sum(p.amount_minor for p in payments[c.id])
         reversed_ids = {p.reverses_id for p in payments[c.id] if p.reverses_id}
         out.append(
@@ -142,7 +153,11 @@ async def payloads(s: AsyncSession, ctx: TenantContext, rows: list[Check]) -> li
                 "opened_at": c.created_at,
                 "closed_at": c.closed_at,
                 "total": money(total, cur),
-                "vat": money(sum(i.vat_minor for i in live), cur),
+                "service": money(extra, cur),
+                "service_bp": c.service_bp,
+                "tip_offer": money(c.tip_offer_minor, cur) if c.tip_offer_minor else None,
+                "bill_requested_at": c.bill_requested_at,
+                "vat": money(sum(i.vat_minor for i in live) + sum(v for _, v in added), cur),
                 "paid": money(paid, cur),
                 "due": money(max(0, total - paid), cur),
                 "tips": money(sum(p.tip_minor for p in payments[c.id]), cur),
@@ -159,6 +174,7 @@ async def payloads(s: AsyncSession, ctx: TenantContext, rows: list[Check]) -> li
                         "seat": i.seat,
                         "course": i.course,
                         "status": i.status,
+                        "by_guest": i.customer_id is not None,
                         "void_reason": i.void_reason,
                     }
                     for i in items[c.id]
@@ -211,6 +227,25 @@ async def list_checks(
     else:
         q = q.where(Check.status == "open").order_by(Check.created_at)
     return await payloads(s, ctx, list((await s.execute(q)).scalars()))
+
+
+async def set_service(
+    uow: UnitOfWork, ctx: TenantContext, check_id: uuid.UUID, include: bool, reason: str
+) -> dict[str, Any]:
+    """A manager takes the included service off a bill, or puts it back, before it is paid."""
+    s = uow.session
+    c = await lock_check(s, ctx, check_id)
+    if (await owed(s, ctx, check_id))[1]:
+        raise AppError("INVALID_TRANSITION", "Part of this bill is paid. Reverse the payment first.")
+    bp = (await gratuity.rule(s, ctx, "restaurant")).percent_bp if include else 0
+    await s.execute(
+        update(Check).where(Check.hotel_id == ctx.hotel_id, Check.id == check_id).values(service_bp=bp)
+    )
+    await write_audit(
+        s, ctx, "check.service", "check", check_id, reason=reason,
+        old_value={"service_bp": c.service_bp}, new_value={"service_bp": bp},
+    )  # fmt: skip
+    return await get_check(uow, ctx, check_id)
 
 
 async def _table(s: AsyncSession, ctx: TenantContext, outlet_id: uuid.UUID, resource_id: uuid.UUID) -> None:
@@ -276,6 +311,7 @@ async def open_check(
                 server_id=ctx.actor_id,
                 opened_by=ctx.actor_id,
                 currency=(await settings_of(s, ctx)).currency,
+                service_bp=(await gratuity.rule(s, ctx, "restaurant")).percent_bp,
             )
             .returning(Check.id)
         )
@@ -350,6 +386,44 @@ async def tell_stations(
     )
 
 
+async def insert_items(
+    s: AsyncSession,
+    ctx: TenantContext,
+    c: Check,
+    cart: PricedCart,
+    lines: list[dict[str, Any]],
+    *,
+    customer_id: uuid.UUID | None = None,
+) -> list[uuid.UUID]:
+    """Priced lines onto the bill, in order; from the waiter, or from a guest's phone."""
+    ids = [uuid.uuid4() for _ in cart.lines]
+    rows = [
+        {
+            "id": item_id,
+            "hotel_id": ctx.hotel_id,
+            "check_id": c.id,
+            "menu_item_id": p.menu_item_id,
+            "station_id": p.station_id,
+            "name": p.name,
+            "charge_category": p.charge_category,
+            "unit_price_minor": p.unit_price_minor,
+            "quantity": p.quantity,
+            "line_total_minor": p.line_total_minor,
+            "vat_rate_bp": p.vat_rate_bp,
+            "vat_minor": p.vat_minor,
+            "modifiers": [{"group": m.group, "name": m.name} for m in p.modifiers],
+            "note": p.note,
+            "seat": ln.get("seat"),
+            "course": ln.get("course") or 1,
+            "added_by": ctx.actor_id,
+            "customer_id": customer_id,
+        }
+        for item_id, p, ln in zip(ids, cart.lines, lines, strict=True)
+    ]
+    await s.execute(insert(CheckItem), rows)
+    return ids
+
+
 async def add_items(
     uow: UnitOfWork, ctx: TenantContext, check_id: uuid.UUID, body: dict[str, Any]
 ) -> dict[str, Any]:
@@ -358,40 +432,21 @@ async def add_items(
     lines = body["lines"]
     cart = await price_cart(s, ctx, await settings_of(s, ctx), lines)
     await _age_check(s, ctx, c, [ln["menu_item_id"] for ln in lines], bool(body.get("age_confirmed")))
-    await s.execute(
-        insert(CheckItem),
-        [
-            {
-                "hotel_id": ctx.hotel_id,
-                "check_id": c.id,
-                "menu_item_id": p.menu_item_id,
-                "station_id": p.station_id,
-                "name": p.name,
-                "charge_category": p.charge_category,
-                "unit_price_minor": p.unit_price_minor,
-                "quantity": p.quantity,
-                "line_total_minor": p.line_total_minor,
-                "vat_rate_bp": p.vat_rate_bp,
-                "vat_minor": p.vat_minor,
-                "modifiers": [{"group": m.group, "name": m.name} for m in p.modifiers],
-                "note": p.note,
-                "seat": ln.get("seat"),
-                "course": ln.get("course") or 1,
-                "added_by": ctx.actor_id,
-            }
-            for p, ln in zip(cart.lines, lines, strict=True)
-        ],
-    )
+    await insert_items(s, ctx, c, cart, lines)
     if body.get("send"):
-        await _send(s, ctx, c, None)
+        # A guest's order may be waiting on this bill; it is sent on purpose, not along with this.
+        waiting = [i for i in await live_items(s, ctx, c.id) if i.status == "new"]
+        await send_items(s, ctx, c, only={i.id for i in waiting if i.customer_id is None})
     return await get_check(uow, ctx, check_id)
 
 
-async def _send(s: AsyncSession, ctx: TenantContext, c: Check, course: int | None) -> None:
+async def send_items(
+    s: AsyncSession, ctx: TenantContext, c: Check, *, course: int | None = None, only: set[Any] | None = None
+) -> None:
     items = [
         i
         for i in await live_items(s, ctx, c.id)
-        if i.status == "new" and (course is None or i.course == course)
+        if i.status == "new" and (course is None or i.course == course) and (only is None or i.id in only)
     ]
     if not items:
         raise AppError("INVALID_TRANSITION", "There is nothing new to send.")
@@ -405,11 +460,18 @@ async def _send(s: AsyncSession, ctx: TenantContext, c: Check, course: int | Non
 
 
 async def send(
-    uow: UnitOfWork, ctx: TenantContext, check_id: uuid.UUID, course: int | None
+    uow: UnitOfWork, ctx: TenantContext, check_id: uuid.UUID, course: int | None, age_confirmed: bool = False
 ) -> dict[str, Any]:
-    """Sends what is waiting to its kitchen or bar station: everything, or one course."""
+    """Sends what is waiting to its kitchen or bar station: everything, or one course. Drinks a
+    guest ordered on their phone get their age check here, by the waiter."""
     c = await lock_check(uow.session, ctx, check_id)
-    await _send(uow.session, ctx, c, course)
+    waiting = [
+        i.menu_item_id
+        for i in await live_items(uow.session, ctx, check_id)
+        if i.status == "new" and (course is None or i.course == course)
+    ]
+    await _age_check(uow.session, ctx, c, waiting, age_confirmed)
+    await send_items(uow.session, ctx, c, course=course)
     return await get_check(uow, ctx, check_id)
 
 

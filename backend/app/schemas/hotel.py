@@ -190,6 +190,7 @@ class SettingsOut(BaseModel):
     accommodation_rates_include_vat: bool
     menu_prices_include_vat: bool
     room_charging_enabled: bool
+    guest_phones_enabled: bool
     room_charge_auto_approve_limit: Money
     room_service_fee: Money
     checkout_override_allowed: bool
@@ -214,6 +215,7 @@ class SettingsPatch(StrictModel):
     accommodation_rates_include_vat: bool | None = None
     menu_prices_include_vat: bool | None = None
     room_charging_enabled: bool | None = None
+    guest_phones_enabled: bool | None = None  # guests may use their own phone (D118)
     room_charge_auto_approve_limit: Money | None = None
     room_service_fee: Money | None = None
     checkout_override_allowed: bool | None = None

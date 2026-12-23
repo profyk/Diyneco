@@ -142,6 +142,7 @@ class HotelSettings(Base):
     accommodation_rates_include_vat: Mapped[bool] = mapped_column(server_default=text("false"))
     menu_prices_include_vat: Mapped[bool] = mapped_column(server_default=text("true"))
     room_charging_enabled: Mapped[bool] = mapped_column(server_default=text("true"))
+    guest_phones_enabled: Mapped[bool] = mapped_column(server_default=text("true"))  # D118
     room_charge_auto_limit_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("50000"))
     room_service_fee_minor: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
     checkout_override_allowed: Mapped[bool] = mapped_column(server_default=text("false"))

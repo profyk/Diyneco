@@ -4,10 +4,10 @@ over any number of payments. A mistake is corrected by a reversal, never by a ch
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
-from sqlalchemy import insert, select, update
+from sqlalchemy import func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit.writer import write_audit
@@ -73,6 +73,8 @@ async def _charge_room(s: AsyncSession, ctx: TenantContext, c: Check, stay: Stay
         raise AppError("AMOUNT_INVALID", "The guest's bill is in another currency.")
     where = await checks.outlet_name(s, ctx, c.outlet_id)
     on = business_date(settings.timezone)
+    items = await checks.live_items(s, ctx, c.id)
+    added = [(i, *checks.service(i, c.service_bp)) for i in items]
     await ledger.post(
         folio,
         [
@@ -85,9 +87,63 @@ async def _charge_room(s: AsyncSession, ctx: TenantContext, c: Check, stay: Stay
                 vat_minor=i.vat_minor,
                 business_date=on,
             )
-            for i in await checks.live_items(s, ctx, c.id)
+            for i in items
+        ]
+        + [
+            Line(
+                category="service_charge",
+                description=f"{where} #{c.number}: {c.service_bp / 100:g}% service, {i.name}",
+                unit_amount_minor=amount,
+                quantity=1,
+                vat_rate_bp=i.vat_rate_bp,
+                vat_minor=vat,
+                business_date=on,
+            )
+            for i, amount, vat in added
+            if amount
         ],
     )
+
+
+async def _service_for_staff(
+    s: AsyncSession, ctx: TenantContext, c: Check, payment_id: uuid.UUID, on: date, *, give: bool
+) -> None:
+    """Once a bill is fully paid, its included service (less the VAT the property owes on it)
+    goes to whoever served; if a payment is then reversed, it is taken back."""
+    held = (
+        await s.execute(
+            select(TipEntry.user_id, func.sum(TipEntry.amount_minor))
+            .join(CheckPayment, CheckPayment.id == TipEntry.payment_id)
+            .where(
+                TipEntry.hotel_id == ctx.hotel_id,
+                CheckPayment.check_id == c.id,
+                TipEntry.source == "service",
+            )
+            .group_by(TipEntry.user_id)
+            .having(func.sum(TipEntry.amount_minor) > 0)
+        )
+    ).all()
+    if give:
+        parts = [checks.service(i, c.service_bp) for i in await checks.live_items(s, ctx, c.id)]
+        moves = [(c.server_id, sum(a - v for a, v in parts))]
+    else:
+        moves = [(user_id, -int(amount)) for user_id, amount in held]
+    for user_id, amount in moves:
+        if amount:
+            await s.execute(
+                insert(TipEntry).values(
+                    hotel_id=ctx.hotel_id,
+                    outlet_id=c.outlet_id,
+                    user_id=user_id,
+                    kind="earned" if give else "reversed",
+                    source="service",
+                    amount_minor=amount,
+                    currency=c.currency,
+                    payment_id=payment_id,
+                    business_date=on,
+                    created_by=ctx.actor_id,
+                )
+            )
 
 
 async def pay(
@@ -158,6 +214,7 @@ async def pay(
             )
         )
     if amount == due:
+        await _service_for_staff(s, ctx, c, payment_id, on, give=True)
         await s.execute(
             update(Check)
             .where(Check.hotel_id == ctx.hotel_id, Check.id == c.id)
@@ -223,7 +280,11 @@ async def reverse(
     if p.tip_minor:
         earned = (
             await s.execute(
-                select(TipEntry).where(TipEntry.hotel_id == ctx.hotel_id, TipEntry.payment_id == p.id)
+                select(TipEntry).where(
+                    TipEntry.hotel_id == ctx.hotel_id,
+                    TipEntry.payment_id == p.id,
+                    TipEntry.source == "tip",
+                )
             )
         ).scalar_one()
         await s.execute(
@@ -239,6 +300,7 @@ async def reverse(
                 created_by=ctx.actor_id,
             )
         )
+    await _service_for_staff(s, ctx, c, back, on, give=False)
     await s.execute(
         update(Check)
         .where(Check.hotel_id == ctx.hotel_id, Check.id == c.id)

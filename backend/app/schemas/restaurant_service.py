@@ -62,6 +62,12 @@ class CheckItemsIn(StrictModel):
 
 class SendIn(StrictModel):
     course: Course | None = None
+    age_confirmed: bool = False
+
+
+class ServiceIn(StrictModel):
+    include: bool
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)]
 
 
 class ServeIn(StrictModel):
@@ -109,6 +115,7 @@ class CheckItemOut(BaseModel):
     seat: int | None
     course: int
     status: ItemStatus
+    by_guest: bool  # ordered on a guest's phone (D120)
     void_reason: str | None
 
 
@@ -140,7 +147,11 @@ class BillOut(BaseModel):
     void_reason: str | None
     opened_at: datetime
     closed_at: datetime | None
-    total: Money
+    total: Money  # with the included service
+    service: Money
+    service_bp: int
+    tip_offer: Money | None  # what the guest offered on their phone
+    bill_requested_at: datetime | None
     vat: Money
     paid: SignedMoney
     due: Money
@@ -273,6 +284,7 @@ class TipPerson(BaseModel):
 class TipEntryOut(BaseModel):
     user: Person
     kind: Literal["earned", "reversed", "share_out", "share_in", "paid_out"]
+    source: Literal["tip", "service"]
     amount: SignedMoney
     paid_by: str | None
     note: str | None
@@ -314,6 +326,7 @@ class SalesOut(BaseModel):
     sales: Money
     vat: Money
     tips: SignedMoney
+    service: Money  # included service, not part of the sales
     average_per_cover: Money
     voided_items: int
     voided: Money

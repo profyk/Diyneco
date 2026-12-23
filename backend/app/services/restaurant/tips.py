@@ -82,6 +82,7 @@ async def balances(
             {
                 "user": {"id": e.user_id, "name": who.get(e.user_id, "")},
                 "kind": e.kind,
+                "source": e.source,
                 "amount": money(e.amount_minor, e.currency),
                 "paid_by": e.paid_by,
                 "note": e.note,

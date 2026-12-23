@@ -152,13 +152,19 @@ class OrderRepository:
                 out[h.order_id].append(h)
         return out
 
-    async def voided_totals(self, order_ids: list[uuid.UUID]) -> dict[uuid.UUID, tuple[int, int]]:
-        """(line totals, VAT) of voided lines per order. Order amounts are never rewritten (they
-        lock when the kitchen accepts), so effective amounts subtract these."""
+    async def voided_totals(self, order_ids: list[uuid.UUID]) -> dict[uuid.UUID, tuple[int, int, int]]:
+        """(line totals with their service, VAT, service) of voided lines per order. Order amounts
+        are never rewritten (they lock when the kitchen accepts), so effective amounts subtract
+        these."""
         if not order_ids:
             return {}
         rows = await self.s.execute(
-            select(OrderItem.order_id, func.sum(OrderItem.line_total_minor), func.sum(OrderItem.vat_minor))
+            select(
+                OrderItem.order_id,
+                func.sum(OrderItem.line_total_minor + OrderItem.service_minor),
+                func.sum(OrderItem.vat_minor + OrderItem.service_vat_minor),
+                func.sum(OrderItem.service_minor),
+            )
             .where(
                 OrderItem.hotel_id == self.h,
                 OrderItem.order_id.in_(order_ids),
@@ -166,4 +172,4 @@ class OrderRepository:
             )
             .group_by(OrderItem.order_id)
         )
-        return {r[0]: (int(r[1]), int(r[2])) for r in rows.all()}
+        return {r[0]: (int(r[1]), int(r[2]), int(r[3])) for r in rows.all()}

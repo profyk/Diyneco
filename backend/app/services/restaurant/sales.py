@@ -76,6 +76,16 @@ async def report(
             args,
         )
     ).one()
+    added = (
+        await s.execute(
+            text(
+                "SELECT coalesce(sum(round(i.line_total_minor * k.service_bp / 10000.0)), 0) "  # noqa: S608
+                "FROM app.check_items i JOIN app.checks k ON k.id = i.check_id WHERE i.hotel_id = :h "
+                f"AND i.status <> 'voided' AND k.id IN (SELECT c.id {PAID})"
+            ),
+            args,
+        )
+    ).scalar_one()
     total = sum(int(i.total) for i in items)
     bills, covers = int(head[0]), int(head[1])
     return {
@@ -86,6 +96,7 @@ async def report(
         "sales": money(total, c),
         "vat": money(sum(int(i.vat) for i in items), c),
         "tips": money(sum(int(m.tips) for m in methods), c),
+        "service": money(int(added), c),
         "average_per_cover": money(total // covers if covers else 0, c),
         "voided_items": int(voids[0]),
         "voided": money(int(voids[1]), c),

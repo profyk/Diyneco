@@ -33,6 +33,8 @@ from app.services import schedules
 
 CERTIFIED_TAGS = {"halaal", "kosher"}
 IMAGE_TYPES = {"image/jpeg": "jpg", "image/webp": "webp"}
+VIDEO_TYPES = {"video/mp4": "mp4", "video/webm": "webm"}  # what every phone and tablet plays
+VIDEO_MAX_BYTES = 30 * 1024 * 1024
 IMAGE_MAX_BYTES = 5 * 1024 * 1024
 
 
@@ -306,7 +308,8 @@ async def item_payloads(
     options = await repo.options(group_ids)
     served = {i.id: images_svc.served_path(i.image_path, i.image_variants) for i in items}
     images = await st.storage.signed_downloads(
-        st.settings.storage_bucket_assets, [p for p in served.values() if p]
+        st.settings.storage_bucket_assets,
+        [p for p in served.values() if p] + [i.video_path for i in items if i.video_path],
     )
     out = []
     for i in items:
@@ -333,6 +336,8 @@ async def item_payloads(
                 "allergens": list(i.allergens),
                 "ingredients": list(i.ingredients),
                 "image_url": images.get(path) if (path := served[i.id]) else None,
+                "video_url": images.get(i.video_path) if i.video_path else None,
+                "is_alcohol": i.is_alcohol,
                 "sort_order": i.sort_order,
                 "modifier_groups": [
                     group_payload(groups[g], options.get(g, []), i.currency)
@@ -514,6 +519,48 @@ def _plain(v: Any) -> Any:
     if isinstance(v, list | tuple):
         return list(v)
     return v
+
+
+async def start_video_upload(
+    st: AppState, uow: UnitOfWork, ctx: TenantContext, item_id: uuid.UUID, content_type: str
+) -> dict[str, Any]:
+    """A short clip of the dish (D120). Shown as it was uploaded: it is never re-encoded here."""
+    repo = MenuRepository(uow.session, ctx)
+    item = await repo.item(item_id, for_update=True)
+    if item is None:
+        raise AppError("NOT_FOUND")
+    key = hotel_key(ctx.hotel_id, "menu", str(item_id), f"{uuid.uuid4()}.{VIDEO_TYPES[content_type]}")
+    upload = await st.storage.signed_upload(
+        st.settings.storage_bucket_assets, key, content_type, VIDEO_MAX_BYTES
+    )
+    await _set_video(uow, ctx, repo, item, key)
+    return {
+        "upload_url": upload.url,
+        "method": upload.method,
+        "headers": upload.headers,
+        "expires_at": upload.expires_at,
+        "max_bytes": VIDEO_MAX_BYTES,
+    }
+
+
+async def remove_video(uow: UnitOfWork, ctx: TenantContext, item_id: uuid.UUID) -> None:
+    repo = MenuRepository(uow.session, ctx)
+    item = await repo.item(item_id, for_update=True)
+    if item is None or item.video_path is None:
+        raise AppError("NOT_FOUND")
+    await _set_video(uow, ctx, repo, item, None)
+
+
+async def _set_video(
+    uow: UnitOfWork, ctx: TenantContext, repo: MenuRepository, item: Any, key: str | None
+) -> None:
+    old = item.video_path
+    await repo.update_item(item.id, None, {"video_path": key})
+    await write_audit(
+        uow.session, ctx, "menu.item_video", "menu_item", item.id,
+        old_value={"video_path": old}, new_value={"video_path": key},
+    )  # fmt: skip
+    await menu_changed(uow, ctx, repo, "video")
 
 
 async def set_availability(

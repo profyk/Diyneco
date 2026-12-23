@@ -24,9 +24,11 @@ from app.schemas.orders import (
     Quote,
     QuoteRequest,
 )
+from app.schemas.phones import PhoneCode, PhoneList
 from app.schemas.requests import GuestRequestCreate, GuestRequestList, GuestRequestOut
 from app.services import feedback as feedback_service
 from app.services import guest as svc
+from app.services import guest_phones as phone_service
 from app.services import orders as order_service
 from app.services import requests as request_service
 
@@ -161,6 +163,31 @@ async def give_feedback(
     stay = await svc.require_stay(uow, ctx, _tablet(request))
     result = await feedback_service.give(uow, ctx, stay, body.model_dump())
     return await idem.complete(uow, 201, FeedbackOut.model_validate(result).model_dump(mode="json"))
+
+
+@router.post("/phone-code", response_model=PhoneCode)
+async def phone_code(request: Request, uow: Uow, principal: DevicePrincipal) -> dict[str, Any]:
+    """A code (and its QR image) that lets a guest use this stay on their own phone (D118)."""
+    ctx = _ctx(request, principal)
+    stay = await svc.require_stay(uow, ctx, _tablet(request))
+    return await phone_service.new_code(state_of(request), uow, ctx, stay)
+
+
+@router.get("/phones", response_model=PhoneList)
+async def phones(request: Request, uow: Uow, principal: DevicePrincipal) -> dict[str, Any]:
+    ctx = _ctx(request, principal)
+    stay = await svc.require_stay(uow, ctx, _tablet(request))
+    return {"data": await phone_service.phones(uow, ctx, stay)}
+
+
+@router.delete("/phones/{phone_id}", status_code=204)
+async def remove_phone(
+    phone_id: uuid.UUID, request: Request, uow: Uow, principal: DevicePrincipal
+) -> Response:
+    ctx = _ctx(request, principal)
+    stay = await svc.require_stay(uow, ctx, _tablet(request))
+    await phone_service.remove_phone(uow, ctx, stay, phone_id)
+    return Response(status_code=204)
 
 
 @router.get("/info", response_model=GuestInfo)

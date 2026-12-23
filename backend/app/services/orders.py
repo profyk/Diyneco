@@ -27,6 +27,7 @@ from app.repositories.hotels import HotelRepository
 from app.repositories.orders import OrderRepository
 from app.repositories.rooms import RoomRepository
 from app.repositories.stays import StayRepository
+from app.services import gratuity
 from app.services.pricing import PricedCart, money, price_cart, quote_payload
 
 # Until it is delivered (user decision, D67); paid orders are corrected with an adjustment.
@@ -79,11 +80,18 @@ async def _ordering_context(
     return settings, room, stay
 
 
+async def _price(
+    uow: UnitOfWork, ctx: TenantContext, settings: Any, lines: list[dict[str, Any]]
+) -> PricedCart:
+    rule = await gratuity.rule(uow.session, ctx, "room_service")
+    return await price_cart(uow.session, ctx, settings, lines, service_bp=rule.percent_bp)
+
+
 async def quote(
     uow: UnitOfWork, ctx: TenantContext, room_id: uuid.UUID, lines: list[dict[str, Any]]
 ) -> dict[str, Any]:
     settings, _, _ = await _ordering_context(uow, ctx, room_id)
-    return quote_payload(await price_cart(uow.session, ctx, settings, lines))
+    return quote_payload(await _price(uow, ctx, settings, lines))
 
 
 def _channels_for_new(ctx: TenantContext, cart_stations: set[uuid.UUID]) -> list[str]:
@@ -113,8 +121,23 @@ async def _post_charges(uow: UnitOfWork, ctx: TenantContext, order: Order, setti
         )
         for i in items
     ]
+    lines += [
+        Line(
+            category="service_charge",
+            description=f"Order #{order.number}: {order.service_bp / 100:g}% service, {i.name}",
+            unit_amount_minor=i.service_minor,
+            quantity=1,
+            vat_rate_bp=i.vat_rate_bp,
+            vat_minor=i.service_vat_minor,
+            business_date=on,
+            order_id=order.id,
+            order_item_id=i.id,
+        )
+        for i in items
+        if i.service_minor
+    ]
     if order.fee_minor:
-        fee_vat = order.vat_minor - sum(i.vat_minor for i in items)
+        fee_vat = order.vat_minor - sum(i.vat_minor + i.service_vat_minor for i in items)
         lines.append(
             Line(
                 category="room_service_fee",
@@ -140,6 +163,8 @@ def placed_payload(order: Order) -> dict[str, Any]:
         "room": order.room_number,
         "subtotal": money(order.subtotal_minor, c),
         "fee": money(order.fee_minor, c),
+        "service": money(order.service_minor, c),
+        "service_bp": order.service_bp,
         "total": money(order.total_minor, c),
         "vat_included": money(order.vat_minor, c),
         "created_at": order.created_at,
@@ -154,10 +179,11 @@ async def place(
     body: dict[str, Any],
     idempotency_key: uuid.UUID,
     placed_by_user: uuid.UUID | None,
+    customer_id: uuid.UUID | None = None,
 ) -> dict[str, Any]:
     settings, room, stay = await _ordering_context(uow, ctx, room_id)
     repo = OrderRepository(uow.session, ctx)
-    cart: PricedCart = await price_cart(uow.session, ctx, settings, body["lines"])
+    cart: PricedCart = await _price(uow, ctx, settings, body["lines"])
     quoted = body["quoted_total"]
     if quoted["currency"] != cart.currency or quoted["amount_minor"] != cart.total_minor:
         raise AppError(
@@ -174,12 +200,15 @@ async def place(
             "room_number": room.number,
             "device_id": ctx.device_id,
             "placed_by_user": placed_by_user,
+            "customer_id": customer_id,
             "late_reason": body.get("late_reason"),
             "status": status,
             "payment_method": body.get("payment_method", "room_charge"),
             "special_instructions": body.get("special_instructions"),
             "subtotal_minor": cart.subtotal_minor,
             "fee_minor": cart.fee_minor,
+            "service_minor": cart.service_minor,
+            "service_bp": cart.service_bp,
             "total_minor": cart.total_minor,
             "vat_minor": cart.vat_minor,
             "currency": cart.currency,
@@ -201,6 +230,8 @@ async def place(
                 "line_total_minor": p.line_total_minor,
                 "vat_rate_bp": p.vat_rate_bp,
                 "vat_minor": p.vat_minor,
+                "service_minor": p.service_minor,
+                "service_vat_minor": p.service_vat_minor,
                 "note": p.note,
             }
             for p in cart.lines
@@ -234,13 +265,24 @@ async def place(
         },
     )
     event = {"order_id": str(order.id), "order_number": order.number, "room": room.number}
+    room_screen = hotel_channel(ctx.hotel_id, f"room:{room.id}")  # an order from a phone shows on the tablet
     if status == "NEW":
         await _post_charges(uow, ctx, order, settings)
         await emit(
-            uow.session, ctx, "NEW_ORDER", _channels_for_new(ctx, {p.station_id for p in cart.lines}), event
+            uow.session,
+            ctx,
+            "NEW_ORDER",
+            [*_channels_for_new(ctx, {p.station_id for p in cart.lines}), room_screen],
+            event,
         )
     else:
-        await emit(uow.session, ctx, "ORDER_PENDING_APPROVAL", [hotel_channel(ctx.hotel_id, "ops")], event)
+        await emit(
+            uow.session,
+            ctx,
+            "ORDER_PENDING_APPROVAL",
+            [hotel_channel(ctx.hotel_id, "ops"), room_screen],
+            event,
+        )
     return placed_payload(order)
 
 
@@ -356,6 +398,7 @@ async def order_payloads(uow: UnitOfWork, ctx: TenantContext, orders: list[Order
     out = []
     for o in orders:
         c = o.currency
+        gone = less.get(o.id, (0, 0, 0))  # voided lines: their total, VAT and service
         out.append(
             {
                 "id": o.id,
@@ -366,13 +409,16 @@ async def order_payloads(uow: UnitOfWork, ctx: TenantContext, orders: list[Order
                 "stay_id": o.stay_id,
                 "payment_method": o.payment_method,
                 "special_instructions": o.special_instructions,
-                "subtotal": money(o.subtotal_minor - less.get(o.id, (0, 0))[0], c),
+                "subtotal": money(o.subtotal_minor - gone[0] + gone[2], c),
                 "fee": money(o.fee_minor, c),
-                "total": money(o.total_minor - less.get(o.id, (0, 0))[0], c),
-                "vat_included": money(o.vat_minor - less.get(o.id, (0, 0))[1], c),
+                "service": money(o.service_minor - gone[2], c),
+                "service_bp": o.service_bp,
+                "total": money(o.total_minor - gone[0], c),
+                "vat_included": money(o.vat_minor - gone[1], c),
                 "needs_approval": o.needs_approval,
                 "decline_reason": o.decline_reason,
                 "placed_by": "staff" if o.placed_by_user else "guest",
+                "placed_on": "staff" if o.placed_by_user else "phone" if o.customer_id else "tablet",
                 "items": [
                     {
                         "id": i.id,

@@ -30,6 +30,7 @@ from app.schemas.restaurant_service import (
     SalesOut,
     SendIn,
     ServeIn,
+    ServiceIn,
     ShiftIn,
     ShiftList,
     ShiftOut,
@@ -109,8 +110,20 @@ async def send_items(
     idem: IdemUser, check_id: uuid.UUID, body: SendIn, request: Request, uow: Uow, principal: Use
 ) -> Response:
     return await _done(
-        idem, uow, BillOut, await checks.send(uow, principal.tenant(request), check_id, body.course)
+        idem,
+        uow,
+        BillOut,
+        await checks.send(uow, principal.tenant(request), check_id, body.course, body.age_confirmed),
     )
+
+
+@router.post("/checks/{check_id}/service", response_model=BillOut)
+async def include_service(
+    idem: IdemUser, check_id: uuid.UUID, body: ServiceIn, request: Request, uow: Uow, principal: Manager
+) -> Response:
+    """A manager takes the included service off this bill, or puts it back, with a reason."""
+    result = await checks.set_service(uow, principal.tenant(request), check_id, body.include, body.reason)
+    return await _done(idem, uow, BillOut, result)
 
 
 @router.post("/checks/{check_id}/serve", response_model=BillOut)

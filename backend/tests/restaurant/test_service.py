@@ -5,12 +5,19 @@ from __future__ import annotations
 
 import asyncio
 import uuid
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import text
 
 from tests.api.test_ordering import idem, zar
 from tests.api.test_reservations import restaurant
 from tests.restaurant.test_floor import ids
+
+
+def hotel_day() -> str:
+    """Today at the hotel; around midnight the UTC date is another day."""
+    return datetime.now(ZoneInfo("Africa/Johannesburg")).date().isoformat()
 
 
 class Place:
@@ -148,14 +155,13 @@ async def test_a_bill_from_order_to_approved_cash_up(client, factory):
     done = await p.post(p.gm, f"/tills/{till['id']}/approve", {"note": "Recount agreed"})
     assert done.json()["status"] == "approved", done.text
     # The figures add up.
-    day = (await p.get(p.gm, "/outlets/" + p.o["id"] + "/tills"))["data"][0]["opened_at"][:10]
+    day = hotel_day()
     report = await p.get(p.gm, f"/outlets/{p.o['id']}/sales?start={day}&end={day}")
-    if report["bills"]:  # the hotel's day can differ from the UTC day around midnight
-        assert report["sales"] == zar(29000) and report["tips"] == zar(5000)
-        assert {m["method"]: m["amount"]["amount_minor"] for m in report["by_method"]} == {
-            "cash": 10000,
-            "card_terminal": 19000,
-        }
+    assert report["sales"] == zar(29000) and report["tips"] == zar(5000)
+    assert {m["method"]: m["amount"]["amount_minor"] for m in report["by_method"]} == {
+        "cash": 10000,
+        "card_terminal": 19000,
+    }
 
 
 async def test_a_manager_cannot_approve_their_own_till(client, factory):

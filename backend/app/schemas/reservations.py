@@ -51,6 +51,8 @@ class OutletIn(StrictModel):
     requires_approval: bool | None = None
     cancel_free_hours: Annotated[int, Field(ge=0, le=720, strict=True)] | None = None
     policy_note: Annotated[str, StringConstraints(max_length=1000)] | None = None
+    # Guests order from the table on their phone: not at all, once the waiter confirms, or directly.
+    guest_orders: Literal["off", "approve", "direct"] | None = None
     hours: Annotated[list[HoursIn], Field(max_length=28)] | None = None
 
 
@@ -101,6 +103,7 @@ class OutletOut(BaseModel):
     requires_approval: bool
     cancel_free_hours: int
     policy_note: str | None
+    guest_orders: str
     hours: list[HoursOut]
     version: int
     resources: list[ResourceOut] | None = None
@@ -271,6 +274,7 @@ class TravellerReservation(BaseModel):
     cancel_reason: str | None
     free_cancellation_until: datetime
     created_at: datetime
+    table_token: str | None = None  # while seated: order at the table (D120)
 
 
 class TravellerReservationList(BaseModel):

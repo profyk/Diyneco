@@ -171,6 +171,11 @@ class ImageUploadRequest(StrictModel):
     size_bytes: Annotated[int, Field(ge=1, le=5 * 1024 * 1024, strict=True)]
 
 
+class VideoUploadRequest(StrictModel):
+    content_type: Literal["video/mp4", "video/webm"]
+    size_bytes: Annotated[int, Field(ge=1, le=30 * 1024 * 1024, strict=True)]
+
+
 class ModifierOptionOut(BaseModel):
     id: uuid.UUID
     name: str
@@ -204,6 +209,8 @@ class ItemOut(BaseModel):
     allergens: list[str]
     ingredients: list[str]
     image_url: str | None
+    video_url: str | None
+    is_alcohol: bool
     sort_order: int
     modifier_groups: list[ModifierGroupOut]
     version: int

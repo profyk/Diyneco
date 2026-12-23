@@ -39,6 +39,9 @@ class Check(Base):
     server_id: Mapped[uuid.UUID]
     status: Mapped[str] = mapped_column(server_default=text("'open'"))
     currency: Mapped[str] = _currency()
+    service_bp: Mapped[int] = mapped_column(server_default=text("0"))  # included service, D119
+    tip_offer_minor: Mapped[int | None] = mapped_column(BigInteger)
+    bill_requested_at: Mapped[datetime | None]
     age_checked_by: Mapped[uuid.UUID | None]
     age_checked_at: Mapped[datetime | None]
     void_reason: Mapped[str | None]
@@ -68,6 +71,7 @@ class CheckItem(Base):
     course: Mapped[int] = mapped_column(SmallInteger, server_default=text("1"))
     status: Mapped[str] = mapped_column(server_default=text("'new'"))
     added_by: Mapped[uuid.UUID | None]
+    customer_id: Mapped[uuid.UUID | None]  # ordered by this guest on their phone, D120
     sent_at: Mapped[datetime | None]
     ready_at: Mapped[datetime | None]
     served_at: Mapped[datetime | None]
@@ -145,6 +149,7 @@ class TipEntry(Base):
     movement_id: Mapped[uuid.UUID | None]
     batch_id: Mapped[uuid.UUID | None]
     paid_by: Mapped[str | None]
+    source: Mapped[str] = mapped_column(server_default=text("'tip'"))  # or service, D119
     note: Mapped[str | None]
     business_date: Mapped[date]
     created_by: Mapped[uuid.UUID | None]

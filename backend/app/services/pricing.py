@@ -18,7 +18,7 @@ from app.billing.vat import gross_and_vat, vat_included
 from app.core.errors import AppError
 from app.db.session import TenantContext
 from app.repositories.menu import MenuRepository
-from app.services import schedules
+from app.services import gratuity, schedules
 
 MAX_LINES = 50
 MAX_QUANTITY = 99
@@ -44,6 +44,8 @@ class PricedLine:
     vat_rate_bp: int
     vat_minor: int
     note: str | None
+    service_minor: int = 0  # included service on this line, and the VAT inside it (D119)
+    service_vat_minor: int = 0
     modifiers: list[PricedModifier] = field(default_factory=list)
 
     @property
@@ -61,10 +63,15 @@ class PricedCart:
     vat_minor: int
     currency: str
     needs_approval: bool
+    service_bp: int = 0
+
+    @property
+    def service_minor(self) -> int:
+        return sum(p.service_minor for p in self.lines)
 
     @property
     def total_minor(self) -> int:
-        return self.subtotal_minor + self.fee_minor
+        return self.subtotal_minor + self.fee_minor + self.service_minor
 
 
 def _unavailable(item_id: uuid.UUID, problem: str) -> AppError:
@@ -72,7 +79,12 @@ def _unavailable(item_id: uuid.UUID, problem: str) -> AppError:
 
 
 async def price_cart(
-    session: Any, ctx: TenantContext, settings: Any, lines: list[dict[str, Any]]
+    session: Any,
+    ctx: TenantContext,
+    settings: Any,
+    lines: list[dict[str, Any]],
+    *,
+    service_bp: int = 0,
 ) -> PricedCart:
     if len(lines) > MAX_LINES or any(ln["quantity"] > MAX_QUANTITY for ln in lines):
         raise AppError(
@@ -134,8 +146,12 @@ async def price_cart(
             includes_vat=settings.menu_prices_include_vat,
             registered=registered,
         )
+        vat_bp = rate if registered else 0
+        service, service_vat = gratuity.on(unit * ln["quantity"], service_bp, vat_bp)
         priced.append(
             PricedLine(
+                service_minor=service,
+                service_vat_minor=service_vat,
                 menu_item_id=item.id,
                 station_id=item.station_id,
                 name=item.name,
@@ -156,14 +172,15 @@ async def price_cart(
         registered=registered,
     )
     subtotal = sum(p.line_total_minor for p in priced)
-    total = subtotal + fee
+    total = subtotal + fee + sum(p.service_minor for p in priced)
     return PricedCart(
         lines=priced,
         subtotal_minor=subtotal,
         fee_minor=fee,
         fee_vat_minor=fee_vat,
         fee_vat_rate_bp=settings.vat_rate_bp if registered else 0,
-        vat_minor=sum(p.vat_minor for p in priced) + fee_vat,
+        vat_minor=sum(p.vat_minor + p.service_vat_minor for p in priced) + fee_vat,
+        service_bp=service_bp,
         currency=settings.currency,
         needs_approval=total > settings.room_charge_auto_limit_minor,
     )
@@ -198,6 +215,8 @@ def quote_payload(cart: PricedCart) -> dict[str, Any]:
         ],
         "subtotal": money(cart.subtotal_minor, c),
         "fee": money(cart.fee_minor, c),
+        "service": money(cart.service_minor, c),
+        "service_bp": cart.service_bp,
         "total": money(cart.total_minor, c),
         "vat_included": money(cart.vat_minor, c),
         "needs_approval": cart.needs_approval,

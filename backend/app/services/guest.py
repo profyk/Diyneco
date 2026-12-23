@@ -20,6 +20,7 @@ from app.repositories.hotels import HotelRepository
 from app.repositories.menu import MenuRepository
 from app.repositories.rooms import RoomRepository
 from app.repositories.stays import StayRepository
+from app.services import gratuity
 from app.services import menu as menu_service
 from app.services.pricing import money
 
@@ -79,7 +80,11 @@ async def session(st: AppState, uow: UnitOfWork, ctx: TenantContext, device: Dev
     }
 
 
-async def menu(st: AppState, uow: UnitOfWork, ctx: TenantContext) -> dict[str, Any]:
+async def menu(
+    st: AppState, uow: UnitOfWork, ctx: TenantContext, area: str = "room_service"
+) -> dict[str, Any]:
+    """One menu for the room tablet, the guest's phone and the restaurant table. `area` picks
+    the service rule that applies there."""
     repo = MenuRepository(uow.session, ctx)
     items = await repo.items()
     payloads = await menu_service.item_payloads(st, uow, ctx, items)
@@ -101,6 +106,8 @@ async def menu(st: AppState, uow: UnitOfWork, ctx: TenantContext) -> dict[str, A
                 "description": p["description"],
                 "price": money(price, p["price"]["currency"]),
                 "image_url": p["image_url"],
+                "video_url": p["video_url"],
+                "is_alcohol": p["is_alcohol"],
                 "dietary_tags": p["dietary_tags"],
                 "allergens": p["allergens"],
                 "ingredients": p["ingredients"],
@@ -114,7 +121,8 @@ async def menu(st: AppState, uow: UnitOfWork, ctx: TenantContext) -> dict[str, A
             {"id": c.id, "name": c.name, "section": c.section, "items": by_category[c.id]}
             for c in await repo.categories()
             if by_category.get(c.id)
-        ]
+        ],
+        "service": (await gratuity.rule(uow.session, ctx, area)).payload(),
     }
 
 

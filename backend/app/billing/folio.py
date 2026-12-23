@@ -189,8 +189,8 @@ class FolioLedger:
     async def reverse_order_item(
         self, folio: Folio, order_id: uuid.UUID, item_id: uuid.UUID, match: str, description: str, on: date
     ) -> int:
-        """Reverses the charge of one order line. Lines posted before order_item_id existed are
-        found by their description, which names the order and the line."""
+        """Reverses the charge of one order line, and the service on it. Lines posted
+        before order_item_id existed are found by their description, which names both."""
         entries = list(
             (
                 await self.s.execute(
@@ -206,4 +206,5 @@ class FolioLedger:
                 )
             ).scalars()
         )
-        return await self.reverse(folio, entries[:1], description, on)
+        own = [e for e in entries if e.order_item_id == item_id]
+        return await self.reverse(folio, own or entries[:1], description, on)

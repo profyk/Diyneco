@@ -78,6 +78,7 @@ async def staff_view(uow: UnitOfWork, rows: list[ServiceRequest]) -> list[dict[s
                 "room": r.room_number,
                 "stay_id": r.stay_id,
                 "source": r.source,
+                "from_phone": r.customer_id is not None,
                 "created_by": {"id": r.created_by, "name": names.get(r.created_by, "")}
                 if r.created_by
                 else None,
@@ -128,6 +129,7 @@ async def _create(
     *,
     source: str,
     device_id: uuid.UUID | None,
+    customer_id: uuid.UUID | None = None,
 ) -> ServiceRequest:
     _check_due(body["kind"], body.get("due_at"))
     if await _open_for_room(uow, ctx, room.id) >= MAX_OPEN_PER_ROOM:
@@ -146,6 +148,7 @@ async def _create(
         source=source,
         created_by=ctx.actor_id if source == "staff" else None,
         device_id=device_id,
+        customer_id=customer_id,
     )
     uow.session.add(r)
     await uow.session.flush()
@@ -167,11 +170,17 @@ async def create_from_room(
     ctx: TenantContext,
     room_id: uuid.UUID,
     stay: Stay,
-    device_id: uuid.UUID,
+    device_id: uuid.UUID | None,
     body: dict[str, Any],
+    customer_id: uuid.UUID | None = None,
 ) -> dict[str, Any]:
+    """From the room tablet (device_id) or the guest's phone (customer_id), never both."""
     room = await _room(uow, ctx, room_id)
-    return guest_view(await _create(uow, ctx, room, stay, body, source="guest", device_id=device_id))
+    return guest_view(
+        await _create(
+            uow, ctx, room, stay, body, source="guest", device_id=device_id, customer_id=customer_id
+        )
+    )
 
 
 async def create_by_staff(uow: UnitOfWork, ctx: TenantContext, body: dict[str, Any]) -> dict[str, Any]:

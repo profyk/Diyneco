@@ -44,6 +44,7 @@ class Outlet(Base):
     requires_approval: Mapped[bool] = mapped_column(server_default=text("false"))
     cancel_free_hours: Mapped[int] = mapped_column(SmallInteger, server_default=text("2"))
     policy_note: Mapped[str | None]
+    guest_orders: Mapped[str] = mapped_column(server_default=text("'approve'"))  # D120
     deleted_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = _updated()
@@ -72,6 +73,9 @@ class BookableResource(Base):
     max_capacity: Mapped[int] = mapped_column(SmallInteger)
     features: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=text("'{}'"))
     online: Mapped[bool] = mapped_column(server_default=text("true"))
+    order_token: Mapped[str] = mapped_column(  # carried by the table's QR code, D120
+        server_default=text("encode(extensions.gen_random_bytes(12), 'hex')")
+    )
     sort_order: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     deleted_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = _created()

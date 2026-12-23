@@ -9,6 +9,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.schemas.common import Money, SignedMoney, StrictModel
+from app.schemas.gratuity import GratuityOut
 from app.schemas.hotel import InfoPage
 
 OrderStatus = Literal[
@@ -82,6 +83,8 @@ class Quote(BaseModel):
     lines: list[QuoteLine]
     subtotal: Money
     fee: Money
+    service: Money  # for staff, included in the total (D119)
+    service_bp: int
     total: Money
     vat_included: Money
     needs_approval: bool
@@ -98,6 +101,8 @@ class OrderPlaced(BaseModel):
     room: str
     subtotal: Money
     fee: Money
+    service: Money
+    service_bp: int
     total: Money
     vat_included: Money
     created_at: datetime
@@ -141,11 +146,14 @@ class OrderOut(BaseModel):
     special_instructions: str | None
     subtotal: Money
     fee: Money
+    service: Money
+    service_bp: int
     total: Money
     vat_included: Money
     needs_approval: bool
     decline_reason: str | None
     placed_by: Literal["guest", "staff"]
+    placed_on: Literal["tablet", "phone", "staff"]  # which screen it came from (D118)
     items: list[OrderItemOut]
     voided_items: list[VoidedItemOut] = []
     history: list[HistoryOut]
@@ -174,6 +182,8 @@ class GuestMenuItem(BaseModel):
     description: str | None
     price: Money
     image_url: str | None
+    video_url: str | None
+    is_alcohol: bool
     dietary_tags: list[str]
     allergens: list[str]
     ingredients: list[str]
@@ -191,6 +201,7 @@ class GuestMenuCategory(BaseModel):
 
 class GuestMenu(BaseModel):
     categories: list[GuestMenuCategory]
+    service: GratuityOut  # what is added for staff, shown before anyone orders (D119)
 
 
 class FolioLineOut(BaseModel):

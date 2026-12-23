@@ -250,6 +250,9 @@ async def stay_payload(uow: UnitOfWork, ctx: TenantContext, stays: list[Stay]) -
                 "is_training": s.is_training,
                 "checked_in_at": s.checked_in_at,
                 "checked_out_at": s.checked_out_at,
+                "check_in_requested_at": s.check_in_requested_at,
+                "check_out_requested_at": s.check_out_requested_at,
+                "tip_offer": money(s.tip_offer_minor, s.currency) if s.tip_offer_minor else None,
                 "folio": summary,
                 "version": s.version,
             }

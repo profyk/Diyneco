@@ -21,6 +21,7 @@ from app.core.state import AppState
 from app.models import domain as d
 from app.models import events as ev
 from app.models import tenancy as t
+from app.models.gratuity import GratuityRule
 from app.services import mfa
 
 ALL_HOTEL_ROLES = (
@@ -160,6 +161,12 @@ class Factory:
             )
             await s.execute(insert(ev.EventSeq).values(hotel_id=hotel_id))
             await s.execute(insert(d.OrderNumberSequence).values(hotel_id=hotel_id))
+            # Diyneco's default adds 10% service (D119). Tests of prices without it stay readable;
+            # tests/api/test_gratuity.py switches it back on.
+            await s.execute(
+                insert(GratuityRule),
+                [{"hotel_id": hotel_id, "area": a, "mode": "off"} for a in ("room_service", "restaurant")],
+            )
             seeded = SeededHotel(id=hotel_id, name=name)
             for role in roles:
                 with_totp = mfa_for_required and role in MFA_ROLES
