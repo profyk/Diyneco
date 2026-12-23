@@ -92,8 +92,8 @@ they are used publicly.
 - **One reservation engine for time-based resources** (R1): `bookable_resources`
   (tables, meeting rooms, desks, treatment rooms, therapists, activity sessions) and
   `reservations` with one row per resource per interval in `reservation_resources`. Postgres
-  enforces "no overlap for an exclusive resource" with an `EXCLUDE USING gist` constraint on
-  `(resource_id, tstzrange(starts, ends + buffer))` for active rows. Overlap is then impossible
+  enforces "no overlap for an exclusive resource" with a trigger that locks the resource row and
+  refuses any active overlap (D115: an EXCLUDE constraint cannot ignore lapsed holds). Overlap is then impossible
   even under concurrency or a code bug. Holds are rows with an expiry that the same constraint
   counts until a worker releases them. Accommodation keeps its night-based engine (D104);
   both share policies, payments, customers and notifications.
@@ -138,7 +138,7 @@ evidence from a deployed environment.
 | Online booking payments | Tested in sandbox; live: Blocked (owner decision 5.1, PSP contract) |
 | Settlement, payouts, FX records | Blocked (owner decision 5.1) |
 | Room service, kitchen display, folios, invoices | Tested |
-| Shared reservation engine (R1) | Not started |
+| Shared reservation engine (R1) | Tested |
 | Restaurant tables and floor plans (R2) | Not started |
 | Kitchen and bar ticket split (R3) | Not started |
 | Meeting and event spaces (R4) | Not started |
