@@ -8,7 +8,8 @@ receptionist (from seed_dev.py) for the Merchant app. For the subscription journ
 fresh owner (with two-step sign-in) to the demo hotel, puts the demo hotel back on a free trial
 (ending any current subscription; nothing is deleted) and publishes a test plan priced in the
 database. For the device and staff-code journey (D82) it unpairs the demo hotel's devices and
-prints its Hotel ID and a room to set a tablet up in. Refuses to run unless
+prints its Hotel ID and a room to set a tablet up in. For the restaurant journey (D116) it lists the
+demo hotel on the marketplace and adds a confirmed traveller. Refuses to run unless
 APP_ENV=development. The output holds credentials for local demo accounts only.
 """
 
@@ -76,6 +77,7 @@ async def main() -> int:
         owner = await _trial_owner(s, keyring)
         plan = await _published_plan(s)
         devices = await _free_devices(s)
+        dining = await _on_the_marketplace(s)
     await db.dispose()
     print(
         json.dumps(
@@ -86,6 +88,7 @@ async def main() -> int:
                 "plan": plan,
                 "pin": DEMO_PIN,
                 **devices,
+                **dining,
             },
             indent=2,
         )
@@ -173,6 +176,50 @@ async def _free_devices(s) -> dict[str, str]:  # type: ignore[no-untyped-def]
         )
     ).scalar_one()
     return {"hotel_code": hotel_code, "room": room, "room_service": "roomservice@grandexample.example"}
+
+
+async def _on_the_marketplace(s) -> dict[str, object]:  # type: ignore[no-untyped-def]
+    """Restaurant journey (D116): the demo hotel's listing as verification would publish it, in a
+    live market, and a traveller whose email is confirmed. Clears its earlier test restaurants."""
+    hotel_id, name, country = (
+        await s.execute(
+            select(t.Hotel.id, t.Hotel.name, t.Hotel.country).where(t.Hotel.slug == HOTELS[0]["slug"])
+        )
+    ).one()
+    await s.execute(
+        text(
+            "INSERT INTO app.markets (country, marketplace_status) VALUES (:c, 'live') "
+            "ON CONFLICT (country) DO UPDATE SET marketplace_status = 'live'"
+        ),
+        {"c": country},
+    )
+    slug = "e2e-grand-example"
+    await s.execute(text("DELETE FROM app.listing_properties WHERE property_id = :h"), {"h": hotel_id})
+    await s.execute(
+        text(
+            "INSERT INTO app.listing_properties (property_id, slug, name, property_type, country, region, "
+            "city, latitude, longitude, description, amenities, currency, from_price_minor, "
+            "children_allowed, pets_allowed, smoking_allowed, verified_at, search_text) "
+            "VALUES (:id, :slug, :name, 'hotel', :c, 'Western Cape', 'Cape Town', -33.92, 18.42, "
+            "'Listed for browser tests.', "
+            "ARRAY['wifi'], 'ZAR', 150000, true, false, false, now(), lower(:name || ' cape town'))"
+        ),
+        {"id": hotel_id, "slug": slug, "name": name, "c": country},
+    )
+    await s.execute(
+        text("UPDATE app.outlets SET published = false, deleted_at = now() WHERE hotel_id = :h"),
+        {"h": hotel_id},
+    )
+    email = f"e2e.traveller.{secrets.token_hex(4)}@diyneco.example"
+    password = f"E2e-Traveller-{secrets.token_hex(6)}"
+    await s.execute(
+        text(
+            "INSERT INTO app.customers (email, name, password_hash, email_verified_at) "
+            "VALUES (:e, 'Lindiwe Traveller', :p, now())"
+        ),
+        {"e": email, "p": crypto.hash_secret(password)},
+    )
+    return {"traveller": {"email": email, "password": password}, "slug": slug}
 
 
 async def _published_plan(s) -> dict[str, str]:  # type: ignore[no-untyped-def]

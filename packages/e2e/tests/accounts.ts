@@ -13,6 +13,8 @@ export const KITCHEN_URL = process.env.KITCHEN_URL ?? "http://localhost:3002";
 export const ROOM_SERVICE_URL = process.env.ROOM_SERVICE_URL ?? "http://localhost:3004";
 export const GUEST_URL = process.env.GUEST_URL ?? "http://localhost:3005";
 
+export const MARKETPLACE_URL = process.env.MARKETPLACE_URL ?? "http://localhost:3007";
+
 export const accounts = JSON.parse(readFileSync(fileURLToPath(new URL("../.accounts.json", import.meta.url)), "utf8")) as {
   admin: { email: string; password: string; totp_secret: string };
   receptionist: { email: string; password: string };
@@ -21,6 +23,8 @@ export const accounts = JSON.parse(readFileSync(fileURLToPath(new URL("../.accou
   pin: string;
   hotel_code: string; // the demo hotel's Hotel ID (D82)
   room: string; // a room with no tablet
+  traveller: { email: string; password: string };
+  slug: string; // the demo hotel on the marketplace (D116)
   room_service: string; // email of the demo room-service staff member
 };
 
