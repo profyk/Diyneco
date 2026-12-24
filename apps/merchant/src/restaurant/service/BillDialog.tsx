@@ -136,7 +136,7 @@ export function BillDialog({ id, outlet, onClose }: { id: string; outlet: Outlet
               {c.payments.map((p) => (
                 <li key={p.id} className="flex flex-wrap items-center gap-2">
                   <span className="flex-1">
-                    {p.reverses_id ? `Reversed: ${p.reason}` : { cash: "Cash", card_terminal: `Card ${p.terminal_reference ?? ""}`, room_charge: "Room charge" }[p.method]}
+                    {p.reverses_id ? `Reversed: ${p.reason}` : { cash: "Cash", card_terminal: `Card ${p.terminal_reference ?? ""}`, room_charge: "Room charge", online: "Online" }[p.method]}
                     {p.tip.amount_minor ? ` + tip ${formatMoney(p.tip)}` : ""}
                     {p.change?.amount_minor ? ` (change ${formatMoney(p.change)})` : ""}
                   </span>
