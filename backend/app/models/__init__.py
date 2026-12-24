@@ -14,6 +14,7 @@ from app.models import (
     restaurant,
     site,
     tenancy,
+    traveller_push,
 )
 from app.models.base import Base
 
@@ -32,4 +33,5 @@ __all__ = [
     "restaurant",
     "site",
     "tenancy",
+    "traveller_push",
 ]

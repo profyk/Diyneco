@@ -12,6 +12,7 @@ from app.schemas.common import Money, StrictModel
 
 Phone = Annotated[str, StringConstraints(pattern=r"^\+[0-9]{6,15}$")]
 Country = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")]
+Language = Literal["en", "pt", "fr"]
 Code = Annotated[str, StringConstraints(pattern=r"^[0-9]{6}$")]
 Password = Annotated[str, StringConstraints(min_length=1, max_length=256)]
 
@@ -60,10 +61,45 @@ class CustomerOut(BaseModel):
     marketing_opt_in: bool
     notify_reminders: bool = True
     notify_review_requests: bool = True
+    notify_push: bool = True
+    language: str | None = None
+    profile_complete: bool = True
     created_at: datetime
 
 
+class ProfileIn(StrictModel):
+    """The form a new traveller fills in once, whichever way they signed up."""
+
+    name: Annotated[str, StringConstraints(min_length=1, max_length=120, strip_whitespace=True)]
+    phone: Phone
+    country: Country
+    language: Language
+    marketing_opt_in: bool = False
+    marketing_consent_text: Annotated[str, StringConstraints(max_length=500)] | None = None
+
+
+class SupabaseSignIn(StrictModel):
+    access_token: Annotated[str, StringConstraints(min_length=20, max_length=8192)]
+    # After choosing a new password: every other phone and browser is signed out.
+    end_other_sessions: bool = False
+
+
+class SupabaseOptions(BaseModel):
+    url: str
+    publishable_key: str
+    google: bool
+    apple: bool
+
+
+class SignInOptions(BaseModel):
+    """How travellers sign in here. `supabase` is null where the API's own sign-in is used."""
+
+    supabase: SupabaseOptions | None
+
+
 class CustomerPatch(StrictModel):
+    notify_push: bool | None = None
+    language: Language | None = None
     notify_reminders: bool | None = None
     notify_review_requests: bool | None = None
     name: Annotated[str, StringConstraints(min_length=1, max_length=120)] | None = None

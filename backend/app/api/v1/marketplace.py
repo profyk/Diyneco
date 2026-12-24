@@ -45,10 +45,13 @@ from app.schemas.marketplace import (
     EmailOnly,
     FavouriteList,
     MarketplaceBookingIn,
+    ProfileIn,
     PropertyPage,
     SandboxOutcome,
     SearchOut,
+    SignInOptions,
     SuggestOut,
+    SupabaseSignIn,
     TravellerBooking,
     TravellerBookingList,
 )
@@ -110,6 +113,15 @@ async def get_traveller(request: Request, uow: Uow) -> Traveller:
 Me = Annotated[Traveller, Depends(get_traveller)]
 Public = [Depends(limit_public)]
 AuthLimited = [Depends(limit_customer_auth)]
+
+
+async def _built_in(request: Request) -> None:
+    """The API's own email-and-password sign-in is off wherever Supabase Auth is used (D122)."""
+    if state_of(request).settings.traveller_supabase:
+        raise AppError("NOT_FOUND")
+
+
+BuiltIn = [Depends(_built_in), Depends(limit_customer_auth)]
 
 
 def _client(request: Request) -> svc.Client:
@@ -232,25 +244,53 @@ async def image(image_id: uuid.UUID, width: int, request: Request, uow: Uow) -> 
 # --- Traveller sign-in ---------------------------------------------------------------------
 
 
-@auth_router.post("/register", status_code=202, response_model=Accepted, dependencies=AuthLimited)
+@auth_router.get("/options", response_model=SignInOptions, dependencies=Public)
+async def sign_in_options(request: Request) -> dict[str, Any]:
+    """What the sign-in screens offer. The key here is Supabase's publishable one."""
+    c = state_of(request).settings
+    if not c.traveller_supabase:
+        return {"supabase": None}
+    return {
+        "supabase": {
+            "url": c.supabase_url,
+            "publishable_key": c.supabase_publishable_key,
+            "google": c.traveller_google_enabled,
+            "apple": c.traveller_apple_enabled,
+        }
+    }
+
+
+@auth_router.post("/supabase", response_model=CustomerTokens, dependencies=AuthLimited)
+async def supabase_sign_in(body: SupabaseSignIn, request: Request, uow: Uow) -> JSONResponse:
+    """Exchanges a Supabase Auth token for a Diyneco traveller session."""
+    st = state_of(request)
+    if not st.settings.traveller_supabase:
+        raise AppError("NOT_FOUND")
+    t = await svc.sign_in_with_supabase(
+        st, uow, body.access_token, _client(request), end_other_sessions=body.end_other_sessions
+    )
+    return _tokens(request, t)
+
+
+@auth_router.post("/register", status_code=202, response_model=Accepted, dependencies=BuiltIn)
 async def register(body: CustomerRegister, request: Request, uow: Uow) -> dict[str, Any]:
     """Always 202, whether or not the address has an account; a code is emailed."""
     await svc.register(state_of(request), uow, body.model_dump())
     return {"status": "accepted"}
 
 
-@auth_router.post("/resend", status_code=202, response_model=Accepted, dependencies=AuthLimited)
+@auth_router.post("/resend", status_code=202, response_model=Accepted, dependencies=BuiltIn)
 async def resend(body: EmailOnly, request: Request, uow: Uow) -> dict[str, Any]:
     await svc.resend(state_of(request), uow, body.email)
     return {"status": "accepted"}
 
 
-@auth_router.post("/verify", response_model=CustomerTokens, dependencies=AuthLimited)
+@auth_router.post("/verify", response_model=CustomerTokens, dependencies=BuiltIn)
 async def verify(body: EmailCode, request: Request, uow: Uow) -> JSONResponse:
     return _tokens(request, await svc.verify(state_of(request), uow, body.email, body.code, _client(request)))
 
 
-@auth_router.post("/login", response_model=CustomerTokens, dependencies=AuthLimited)
+@auth_router.post("/login", response_model=CustomerTokens, dependencies=BuiltIn)
 async def login(body: CustomerLogin, request: Request, uow: Uow) -> JSONResponse:
     return _tokens(
         request, await svc.login(state_of(request), uow, body.email, body.password, _client(request))
@@ -273,13 +313,13 @@ async def logout(uow: Uow, me: Me) -> Response:
     return response
 
 
-@auth_router.post("/forgot", status_code=202, response_model=Accepted, dependencies=AuthLimited)
+@auth_router.post("/forgot", status_code=202, response_model=Accepted, dependencies=BuiltIn)
 async def forgot(body: EmailOnly, request: Request, uow: Uow) -> dict[str, Any]:
     await svc.forgot(state_of(request), uow, body.email)
     return {"status": "accepted"}
 
 
-@auth_router.post("/reset", status_code=204, dependencies=AuthLimited)
+@auth_router.post("/reset", status_code=204, dependencies=BuiltIn)
 async def reset(body: CustomerReset, request: Request, uow: Uow) -> Response:
     await svc.reset(state_of(request), uow, body.email, body.code, body.password)
     return Response(status_code=204)
@@ -298,10 +338,16 @@ async def patch_me(body: CustomerPatch, uow: Uow, me: Me) -> dict[str, Any]:
     return await svc.update_profile(uow, me.id, body.model_dump(exclude_unset=True))
 
 
+@customer_router.put("/me/profile", response_model=CustomerOut)
+async def complete_profile(body: ProfileIn, uow: Uow, me: Me) -> dict[str, Any]:
+    """The form after signing up: who I am, how to reach me and what I agree to."""
+    return await svc.complete_profile(uow, me.id, body.model_dump())
+
+
 @customer_router.delete("/me", status_code=204)
-async def delete_me(uow: Uow, me: Me) -> Response:
+async def delete_me(request: Request, uow: Uow, me: Me) -> Response:
     """Deletes the account's personal details (POPIA); bookings keep what the property must."""
-    await svc.delete_account(uow, me.id)
+    await svc.delete_account(state_of(request), uow, me.id)
     return Response(status_code=204)
 
 

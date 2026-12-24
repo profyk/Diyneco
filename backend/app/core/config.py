@@ -48,6 +48,12 @@ class Settings(BaseSettings):
     # Supabase (storage arrives in Phase 2; required outside development)
     supabase_url: str | None = None
     supabase_service_role_key: str | None = None
+    # Travellers sign in through Supabase Auth when this is set (D122); it is public by design.
+    # Without it (development, tests) the API's own email-and-password sign-in is used.
+    supabase_publishable_key: str | None = None
+    # Which buttons the apps show; each is also switched on in the Supabase dashboard.
+    traveller_google_enabled: bool = False
+    traveller_apple_enabled: bool = False
     storage_bucket_assets: str = "hotel-assets"
     storage_bucket_invoices: str = "invoices"
     storage_bucket_documents: str = "documents"  # private: verification documents (D99)
@@ -88,6 +94,10 @@ class Settings(BaseSettings):
     stitch_token_url: str = "https://secure.stitch.money/connect/token"
     stitch_api_url: str = "https://api.stitch.money/graphql"
 
+    # Push notifications go through Expo's push service (D123). The access token is optional and
+    # only needed when enhanced push security is switched on in the Expo account.
+    expo_access_token: str | None = None
+
     # Monitoring
     sentry_dsn: str | None = None
     sentry_traces_sample_rate: float = 0.0
@@ -97,6 +107,10 @@ class Settings(BaseSettings):
         """The start of an email sentence: a link that fills in `token` when the app URL is set,
         followed by "Or use" (the code still follows), else just "Use"."""
         return _link(self.merchant_app_url, path, token)
+
+    @property
+    def traveller_supabase(self) -> bool:
+        return bool(self.supabase_url and self.supabase_publishable_key and self.supabase_service_role_key)
 
     @property
     def stitch_configured(self) -> bool:

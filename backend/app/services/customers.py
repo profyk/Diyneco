@@ -26,8 +26,10 @@ from app.core.errors import AppError
 from app.core.passwords import check_password
 from app.core.state import AppState
 from app.db.session import UnitOfWork
+from app.integrations import supabase_auth
 from app.models.customers import Customer, CustomerCode, CustomerFavourite, CustomerSession
 from app.models.listings import ListingProperty
+from app.models.traveller_push import CustomerNotification, CustomerPushDevice
 
 ACCESS_TTL_S = 15 * 60
 REFRESH_TTL = timedelta(days=60)
@@ -60,6 +62,9 @@ def payload(c: Customer) -> dict[str, Any]:
         "marketing_opt_in": c.marketing_opt_in,
         "notify_reminders": c.notify_reminders,
         "notify_review_requests": c.notify_review_requests,
+        "notify_push": c.notify_push,
+        "language": c.language,
+        "profile_complete": c.auth_user_id is None or c.profile_completed_at is not None,
         "created_at": c.created_at,
     }
 
@@ -285,6 +290,52 @@ async def verify(st: AppState, uow: UnitOfWork, email: str, code: str, client: C
     return await _issue(st, uow.session, c, client)
 
 
+async def sign_in_with_supabase(
+    st: AppState, uow: UnitOfWork, access_token: str, client: Client, *, end_other_sessions: bool = False
+) -> Tokens:
+    """Opens a Diyneco session for the person Supabase Auth says this is (D122). The first time,
+    the account with the same confirmed address is taken over, or a new one is made."""
+    s = uow.session
+    who = await supabase_auth.user_of(st.settings, access_token)
+    c = (
+        await s.execute(select(Customer).where(Customer.auth_user_id == who.id).with_for_update())
+    ).scalar_one_or_none()
+    if c is None:
+        await s.execute(
+            pg_insert(Customer)
+            .values(email=who.email, name=who.suggested_name or who.email.split("@")[0][:120])
+            .on_conflict_do_nothing(index_elements=[Customer.email])
+        )
+        c = (
+            await s.execute(select(Customer).where(Customer.email == who.email).with_for_update())
+        ).scalar_one()
+        if c.email_verified_at is None:
+            # Whoever typed this address before never proved it was theirs: nothing of theirs stays.
+            c.password_hash = None
+            end_other_sessions = True
+        # A sign-in that Supabase deleted and the same person made again replaces the old one.
+        c.auth_user_id = who.id
+        c.email_verified_at = c.email_verified_at or _now()
+    if c.status != "active":
+        raise AppError("UNAUTHENTICATED")
+    if c.email != who.email:
+        taken = select(Customer.id).where(Customer.email == who.email, Customer.id != c.id)
+        if (await s.execute(taken)).first() is None:
+            c.email = who.email
+    if end_other_sessions:
+        await _end_sessions(s, c.id, "password_reset")
+    await s.flush()
+    return await _issue(st, s, c, client)
+
+
+async def _end_sessions(s: AsyncSession, customer_id: uuid.UUID, reason: str) -> None:
+    await s.execute(
+        update(CustomerSession)
+        .where(CustomerSession.customer_id == customer_id, CustomerSession.revoked_at.is_(None))
+        .values(revoked_at=_now(), revoked_reason=reason)
+    )
+
+
 def _bad_login() -> AppError:
     return AppError("UNAUTHENTICATED", "The email or password is not right.")
 
@@ -379,11 +430,7 @@ async def reset(st: AppState, uow: UnitOfWork, email: str, code: str, password: 
     c.email_verified_at = c.email_verified_at or _now()  # the code proved the address
     c.failed_logins = 0
     c.locked_until = None
-    await uow.session.execute(
-        update(CustomerSession)
-        .where(CustomerSession.customer_id == c.id, CustomerSession.revoked_at.is_(None))
-        .values(revoked_at=_now(), revoked_reason="password_reset")
-    )
+    await _end_sessions(uow.session, c.id, "password_reset")
 
 
 # --- Profile -------------------------------------------------------------------------------
@@ -398,7 +445,7 @@ async def get(uow: UnitOfWork, customer_id: uuid.UUID) -> Customer:
 
 async def update_profile(uow: UnitOfWork, customer_id: uuid.UUID, body: dict[str, Any]) -> dict[str, Any]:
     c = await get(uow, customer_id)
-    for key in ("notify_reminders", "notify_review_requests"):
+    for key in ("notify_reminders", "notify_review_requests", "notify_push", "language"):
         if body.get(key) is not None:
             setattr(c, key, body[key])
     for key in ("name", "phone", "country"):
@@ -416,7 +463,15 @@ async def update_profile(uow: UnitOfWork, customer_id: uuid.UUID, body: dict[str
     return payload(c)
 
 
-async def delete_account(uow: UnitOfWork, customer_id: uuid.UUID) -> None:
+async def complete_profile(uow: UnitOfWork, customer_id: uuid.UUID, body: dict[str, Any]) -> dict[str, Any]:
+    await update_profile(uow, customer_id, body)
+    c = await get(uow, customer_id)
+    c.profile_completed_at = c.profile_completed_at or _now()
+    await uow.session.flush()
+    return payload(c)
+
+
+async def delete_account(st: AppState, uow: UnitOfWork, customer_id: uuid.UUID) -> None:
     """POPIA deletion: the account's personal details go; bookings keep only what the property
     must keep by law (they hold their own copy of the guest's details, under its retention)."""
     c = await get(uow, customer_id)
@@ -428,12 +483,16 @@ async def delete_account(uow: UnitOfWork, customer_id: uuid.UUID) -> None:
     c.marketing_opt_in, c.marketing_consent_text, c.marketing_consent_at = False, None, None
     c.status = "deleted"
     c.deleted_at = _now()
+    c.language = None
     s = uow.session
-    await s.execute(
-        update(CustomerSession)
-        .where(CustomerSession.customer_id == c.id, CustomerSession.revoked_at.is_(None))
-        .values(revoked_at=_now(), revoked_reason="account_deleted")
-    )
+    await _end_sessions(s, c.id, "account_deleted")
+    await s.execute(delete(CustomerNotification).where(CustomerNotification.customer_id == c.id))
+    await s.execute(delete(CustomerPushDevice).where(CustomerPushDevice.customer_id == c.id))
+    if c.auth_user_id is not None and st.settings.traveller_supabase:
+        # Last: if Supabase does not answer, nothing here is deleted either and they can try again.
+        await s.flush()
+        await supabase_auth.delete_user(st.settings, c.auth_user_id)
+    c.auth_user_id = None
     await s.execute(delete(CustomerFavourite).where(CustomerFavourite.customer_id == c.id))
 
 

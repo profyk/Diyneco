@@ -51,6 +51,8 @@ from app.services import (
 from app.services.admin import OWNER_EMAILS_SQL
 from app.services.health_monitor import HealthMonitor
 from app.services.online_payments import jobs as online_payment_jobs
+from app.services.traveller_push import events as push_events
+from app.services.traveller_push import sender as push_sender
 
 log = logging.getLogger("diyneco.worker")
 
@@ -84,6 +86,7 @@ async def drain_once(
                 )
             )
         await webhook_delivery.enqueue(s, ordered)
+        await push_events.enqueue(s, ordered)
         await s.execute(text("SELECT app.outbox_mark_published(:ids)"), {"ids": [r["id"] for r in ordered]})
         return len(ordered)
 
@@ -168,6 +171,7 @@ class Worker:
             try:
                 if time.monotonic() - last_maintenance > MAINTENANCE_EVERY_S:
                     await maintenance(self.db.sessionmaker)
+                    await push_sender.purge(self.db.sessionmaker)
                     last_maintenance = time.monotonic()
                 if self.mailer is not None and time.monotonic() - last_jobs > JOBS_EVERY_S:
                     await daily_close_job.send_daily_closes(self.db.sessionmaker, self.mailer)
@@ -199,6 +203,8 @@ class Worker:
                         PaymentDeps(self.settings, self.keyring, self.mailer), self.db.sessionmaker
                     )
                 drained = await drain_once(self.db.sessionmaker, self.bus)
+                if self.http is not None and self.settings is not None:
+                    await push_sender.run(self.db.sessionmaker, self.http, self.settings.expo_access_token)
                 if self.http is not None and self.keyring is not None:
                     await webhook_delivery.deliver_due(
                         self.db.sessionmaker, self.http, self._decrypt, notify_disabled=self._webhook_disabled
