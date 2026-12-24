@@ -18,3 +18,7 @@ updates:
     directory: /backend
     schedule:
       interval: weekly
+    ignore:
+      # The backend is pinned to Python 3.12 (pyproject.toml, CLAUDE.md): only patch updates.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
