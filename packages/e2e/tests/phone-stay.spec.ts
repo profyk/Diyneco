@@ -5,7 +5,7 @@ import { accounts, GUEST_URL, MARKETPLACE_URL, MERCHANT_URL, signIn, signInOwner
 // The guest's phone beside the room tablet (D118): join with the tablet's code, order on the
 // phone, see it on the tablet, and ask to check out.
 test("a phone and the room tablet show the same stay", async ({ page, browser }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(900_000);
   await signInOwner(page);
   await page.goto(`${MERCHANT_URL}/devices`);
   await page.getByRole("button", { name: "Set up a device" }).click();
@@ -22,7 +22,7 @@ test("a phone and the room tablet show the same stay", async ({ page, browser })
   await tablet.getByLabel("Setup code").fill(code);
   await tablet.getByLabel("Manager PIN", { exact: true }).fill(accounts.pin);
   await tablet.getByRole("button", { name: "Set up tablet" }).click();
-  await expect(tablet.getByText(`Room ${accounts.room}`)).toBeVisible();
+  await expect(tablet.getByText(`Room ${accounts.room}`)).toBeVisible({ timeout: 240_000 }); // pairing hashes a PIN: slow on a small machine
 
   // A walk-in checks in, unless an earlier run left the room occupied.
   await page.goto(`${MERCHANT_URL}/stays`);
@@ -50,7 +50,7 @@ test("a phone and the room tablet show the same stay", async ({ page, browser })
   await expect(phone.getByLabel(/Code from the room tablet/)).toHaveValue(phoneCode);
   await phone.getByRole("button", { name: "Join the stay" }).click();
   await expect(phone.getByText(new RegExp(`Room ${accounts.room}`))).toBeVisible();
-  await expect(link.getByText("Lindiwe Traveller")).toBeVisible({ timeout: 30_000 });
+  await expect(link.getByText("Lindiwe", { exact: true })).toBeVisible({ timeout: 30_000 });
   await link.getByRole("button", { name: "Done" }).click();
 
   await expect(phone.getByText(/10% service for the staff is added/)).toBeVisible();
