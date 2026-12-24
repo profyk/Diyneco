@@ -3,6 +3,7 @@ answers like its published schema, so these tests cover our side of the conversa
 
 from __future__ import annotations
 
+import base64
 import json
 import time
 import uuid
@@ -27,7 +28,7 @@ from tests.api.test_ordering import cart, idem, setup, zar
 from tests.restaurant.test_service import place
 from tests.restaurant.test_table_orders import token
 
-HOOK = "whsec_dGVzdC1zZWNyZXQtZm9yLXRlc3Rz"
+HOOK = "whsec_" + base64.b64encode(b"made up for these tests").decode()
 KEYS = {
     "client_id": "test-abc",
     "client_secret": "s3cret-value",

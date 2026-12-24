@@ -129,7 +129,7 @@ export function OnlinePayments() {
       >
         <div className="grid gap-4">
           <Field label="Message for the properties (optional)">
-            <Input maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+            {(f) => <Input {...f} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />}
           </Field>
           <ErrorNotice error={change.error} />
         </div>

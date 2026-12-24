@@ -252,8 +252,9 @@ function ConnectDialog({ provider, setup, onClose }: { provider: Provider; setup
                 const props = { value: values[f.key] ?? "", onChange: (e: { target: { value: string } }) => setValues((v) => ({ ...v, [f.key]: e.target.value })) };
                 return (
                   <Field key={f.key} label={f.required ? f.label : `${f.label} (optional)`} hint={f.help || undefined}>
-                    {f.options.length ? (
-                      <Select {...props}>
+                    {(ids) =>
+                      f.options.length ? (
+                      <Select {...ids} {...props}>
                         <option value="">Choose…</option>
                         {f.options.map((o) => (
                           <option key={o.value} value={o.value}>
@@ -262,10 +263,11 @@ function ConnectDialog({ provider, setup, onClose }: { provider: Provider; setup
                         ))}
                       </Select>
                     ) : f.secret ? (
-                      <PasswordInput autoComplete="off" placeholder={set ? "Saved. Leave empty to keep it." : undefined} {...props} />
+                      <PasswordInput {...ids} autoComplete="off" placeholder={set ? "Saved. Leave empty to keep it." : undefined} {...props} />
                     ) : (
-                      <Input autoComplete="off" spellCheck={false} {...props} />
-                    )}
+                      <Input {...ids} autoComplete="off" spellCheck={false} {...props} />
+                      )
+                    }
                   </Field>
                 );
               })}

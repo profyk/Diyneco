@@ -129,7 +129,8 @@ function RefundDialog({ payment: p, onClose }: { payment: Payment; onClose: () =
   const whole = p.purpose === "restaurant";
   const [amount, setAmount] = useState(toAmountInput(p.refundable));
   const [reason, setReason] = useState("");
-  const value = whole ? p.refundable : parseAmount(amount, p.refundable.currency);
+  const typed = parseAmount(amount, p.refundable.currency);
+  const value = whole ? p.refundable : typed === null ? null : { amount_minor: typed, currency: p.refundable.currency };
   const good = value !== null && value.amount_minor > 0 && value.amount_minor <= p.refundable.amount_minor;
   const ask = useAction(
     () => ok(api.POST("/api/v1/online-payments/{payment_id}/refunds", { params: { path: { payment_id: p.id } }, body: { amount: value, reason: reason.trim() } })),
@@ -159,11 +160,11 @@ function RefundDialog({ payment: p, onClose }: { payment: Payment; onClose: () =
           </p>
         ) : (
           <Field label={`Amount (up to ${formatMoney(p.refundable)})`} hint="It goes back on the room's bill as still to pay. If it should not be paid at all, correct the charge too.">
-            <Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+            {(f) => <Input {...f} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />}
           </Field>
         )}
         <Field label="Reason">
-          <Textarea rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
+          {(f) => <Textarea {...f} rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />}
         </Field>
         <ErrorNotice error={ask.error} />
       </div>
