@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { formatMoney, type Money } from "../api";
 import { call, problemText } from "../client";
+import { codeFromAddress } from "../ordering/fragment";
 import { type Menu, MenuView } from "../ordering/Menu";
 import { card, primary, Problem, Row, ServiceNote, TipChoice } from "../ordering/parts";
 import { orderText } from "../ordering/text";
@@ -17,18 +18,18 @@ type View = components["schemas"]["TableView"];
 /** Ordering from a restaurant table (D120). The QR code's token stays after the #, so it never
  * reaches a server log or another site. */
 export function TableOrder() {
-  const { customer, ready, locale } = useSession();
+  const { customer, ready, locale, t: words } = useSession();
   const t = orderText(locale);
   const router = useRouter();
   const [token, setToken] = useState<string | null | undefined>(undefined);
   useEffect(() => {
-    const read = () => setToken(new URLSearchParams(window.location.hash.slice(1)).get("t"));
+    const read = () => setToken(codeFromAddress("t"));
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
   }, []);
   useEffect(() => {
-    if (ready && !customer && token) router.replace(`/account/sign-in?next=${encodeURIComponent(`/table#t=${token}`)}`);
+    if (ready && !customer && token) router.replace("/account/sign-in?next=/table");
   }, [ready, customer, token, router]);
   const base = customer && token ? `/customer/tables/${encodeURIComponent(token)}` : null;
   const view = usePolling<View>(base, 8_000);
@@ -53,7 +54,7 @@ export function TableOrder() {
     <div className="mx-auto grid max-w-3xl gap-5 px-4 py-8">
       <header>
         <h1 className="font-display text-2xl font-semibold">{v.outlet}</h1>
-        <p className="text-muted">{v.property} · {v.table}</p>
+        <p className="text-muted">{v.property} · {words.table} {v.table}</p>
       </header>
       {v.ordering === "ask_waiter" ? <p role="status" className="rounded-lg bg-warn-bg px-4 py-3 text-warn">{t.ask_waiter}</p> : null}
       <nav aria-label={t.order_here} className="flex gap-1 rounded-full bg-surface-2 p-1">

@@ -53,7 +53,8 @@ export async function freshTotp(secret: string): Promise<string> {
 
 export async function signIn(page: Page, email: string, password: string): Promise<void> {
   // Typing before the page has hydrated would be wiped by React; wait for the app to settle.
-  await page.waitForLoadState("networkidle");
+  // Playwright can miss the end of requests a client-side redirect cancelled, so this is capped.
+  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => undefined);
   for (let attempt = 0; attempt < 2; attempt++) {
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password", { exact: true }).fill(password);

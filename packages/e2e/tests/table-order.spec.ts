@@ -38,6 +38,7 @@ test("a guest orders from the table and the waiter confirms it", async ({ page, 
   const guest = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await guest.goto(`${MARKETPLACE_URL}${link.pathname}${link.hash}`);
   await guest.waitForURL(/sign-in/);
+  expect(guest.url()).not.toContain(link.hash.slice(3)); // the table's code stays out of the address
   await signIn(guest, accounts.traveller.email, accounts.traveller.password);
   await expect(guest.getByRole("heading", { name })).toBeVisible();
   await expect(guest.getByText(/10% service for the staff is added/)).toBeVisible();

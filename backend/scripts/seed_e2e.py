@@ -227,8 +227,8 @@ async def _on_the_marketplace(s) -> dict[str, object]:  # type: ignore[no-untype
 async def _menu(s) -> None:  # type: ignore[no-untyped-def]
     hotel_id = (await s.execute(select(t.Hotel.id).where(t.Hotel.slug == HOTELS[0]["slug"]))).scalar_one()
     for name, section, station, item, price, ingredients in (
-        ("E2E Mains", "food", "Main Kitchen", "Garden Burger", 14500, "{beef,lettuce,brioche bun}"),
-        ("E2E Drinks", "drinks", "Bar", "Rooibos Iced Tea", 4500, "{rooibos,lemon}"),
+        ("E2E Mains", "food", "Main Kitchen", "Garden Burger", 14500, ["beef", "lettuce", "brioche bun"]),
+        ("E2E Drinks", "drinks", "Bar", "Rooibos Iced Tea", 4500, ["rooibos", "lemon"]),
     ):
         params = {"h": hotel_id, "c": name, "sec": section, "st": station, "i": item, "p": price}
         await s.execute(

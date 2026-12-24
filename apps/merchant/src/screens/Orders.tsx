@@ -227,7 +227,7 @@ function OrderDialog({ id, onClose }: { id: string; onClose: () => void }) {
                   <td className="py-2 text-right tabular-nums line-through">{formatMoney(v.line_total)}</td>
                 </tr>
               ))}
-              {o.service.amount_minor ? (
+              {o.service?.amount_minor ? (
                 <tr className="border-b border-line">
                   <td />
                   <td className="py-2 text-muted">Service for the staff ({o.service_bp / 100}%)</td>
@@ -418,7 +418,7 @@ function PhoneOrder({ onClose }: { onClose: () => void }) {
               </li>
             ))}
           </ul>
-          {quote.service.amount_minor ? (
+          {quote.service?.amount_minor ? (
             <p className="flex justify-between py-2 text-muted">
               <span>Service for the staff ({quote.service_bp / 100}%)</span>
               <span>{formatMoney(quote.service)}</span>

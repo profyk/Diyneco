@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
 import { call, problemText } from "../client";
+import { codeFromAddress, forgetCode } from "../ordering/fragment";
 import { card, primary, Problem, secondary } from "../ordering/parts";
 import { orderText } from "../ordering/text";
 import { usePolling } from "../ordering/usePolling";
@@ -27,11 +28,11 @@ export function MyStay() {
   const [chosen, setChosen] = useState<string | null>(null);
 
   useEffect(() => {
-    const found = new URLSearchParams(window.location.hash.slice(1)).get("code");
+    const found = codeFromAddress("code");
     if (found) setCode(found);
   }, []);
   useEffect(() => {
-    if (ready && !customer) router.replace(`/account/sign-in?next=${encodeURIComponent(`/my-stay${window.location.hash}`)}`);
+    if (ready && !customer) router.replace("/account/sign-in?next=/my-stay");
   }, [ready, customer, router]);
 
   const join = async (e: FormEvent) => {
@@ -41,6 +42,7 @@ export function MyStay() {
     try {
       setData(await call<MyStays>("POST", "/customer/stays/join", { code }));
       setCode("");
+      forgetCode("code");
       window.history.replaceState(null, "", "/my-stay");
     } catch (err) {
       setJoinProblem(problemText(err));

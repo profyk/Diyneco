@@ -286,7 +286,7 @@ function MenuTab({ cart, setCart, enabled, onOrdered }: { cart: CartLine[]; setC
         ))}
       </nav>
       <section className="grid flex-1 grid-cols-1 gap-4 p-4 pb-32 sm:grid-cols-2 xl:grid-cols-3">
-        {menu.data ? <ServiceNote rule={menu.data.service} className="col-span-full" /> : null}
+        {menu.data?.service ? <ServiceNote rule={menu.data.service} className="col-span-full" /> : null}
         {menu.isLoading ? <Spinner className="m-10 size-8 text-muted" /> : null}
         {current?.items.map((item) => (
           <button
@@ -488,7 +488,7 @@ function ReviewDialog({ cart, setCart, onClose, onOrdered }: { cart: CartLine[];
           </li>
         ))}
       </ul>
-      {quote.data?.service.amount_minor ? (
+      {quote.data?.service?.amount_minor ? (
         <p className="flex justify-between py-2 text-muted">
           <span>Service for the staff ({quote.data.service_bp / 100}%), included in the total</span>
           <span>{formatMoney(quote.data.service)}</span>
@@ -662,7 +662,7 @@ function OrdersTab() {
             ) : null}
             {o.decline_reason ? <p className="mt-2 text-sm text-muted">{o.decline_reason}</p> : null}
             <p className="mt-2 text-sm text-muted">{o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}</p>
-            {o.placed_on !== "tablet" ? <p className="mt-1 text-sm text-muted">{o.placed_on === "phone" ? "Ordered from a phone" : "Ordered by the staff"}</p> : null}
+            {o.placed_on && o.placed_on !== "tablet" ? <p className="mt-1 text-sm text-muted">{o.placed_on === "phone" ? "Ordered from a phone" : "Ordered by the staff"}</p> : null}
             {o.status === "DELIVERED" || o.status === "CLOSED" ? <RateIt subject="order" id={o.id} prompt="How was it?" /> : null}
           </article>
         );

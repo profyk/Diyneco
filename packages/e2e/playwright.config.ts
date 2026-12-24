@@ -13,6 +13,7 @@ export default defineConfig({
   use: {
     channel: process.env.E2E_BROWSER === "chromium" ? undefined : "chrome",
     headless: true,
+    actionTimeout: 45_000, // a missing button fails here, not at the end of the test
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

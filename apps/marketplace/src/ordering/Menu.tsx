@@ -28,17 +28,19 @@ export type Ordering = {
 /** The menu with photos, videos, ingredients and allergens, and a cart when ordering is open. */
 export function MenuView({ menu, locale, ordering }: { menu: Menu; locale: Locale; ordering?: Ordering }) {
   const t = orderText(locale);
-  const [category, setCategory] = useState(menu.categories[0]?.id ?? "");
+  // Food first, then drinks; within each, the order the property chose.
+  const categories = [...menu.categories].sort((a, b) => Number(a.section === "drinks") - Number(b.section === "drinks"));
+  const [category, setCategory] = useState(categories[0]?.id ?? "");
   const [open, setOpen] = useState<Item | null>(null);
   const [cart, setCart] = useState<Line[]>([]);
   const [review, setReview] = useState(false);
-  const current = menu.categories.find((c) => c.id === category) ?? menu.categories[0];
+  const current = categories.find((c) => c.id === category) ?? categories[0];
   const count = cart.reduce((n, l) => n + l.quantity, 0);
   return (
     <div className="grid gap-4 pb-24">
       <ServiceNote rule={menu.service} t={t} />
       <nav aria-label={t.menu} className="flex gap-2 overflow-x-auto pb-1">
-        {menu.categories.map((c) => (
+        {categories.map((c) => (
           <button key={c.id} type="button" aria-current={c.id === current?.id} onClick={() => setCategory(c.id)} className={`min-h-11 shrink-0 rounded-full px-4 font-medium ${c.id === current?.id ? "bg-blue text-white" : "bg-surface-2 text-ink"}`}>
             {c.name}
           </button>
