@@ -1,5 +1,6 @@
-"""Taking money for a bill (D117): cash, card terminal, or the guest's room. Bills can be split
-over any number of payments. A mistake is corrected by a reversal, never by a change."""
+"""Taking money for a bill (D117): cash, card terminal, the guest's room, or their phone
+(D121). Bills can be split over any number of payments. A mistake is corrected by a
+reversal, never by a change."""
 
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ from app.billing.folio import FolioLedger, Line, business_date
 from app.core.errors import AppError
 from app.db.session import TenantContext, UnitOfWork
 from app.models.domain import Guest, Room, Stay
+from app.models.online_payments import GuestPayment
 from app.models.restaurant import Check, CheckPayment, TipEntry
 from app.repositories.stays import StayRepository
 from app.services.restaurant import checks
@@ -250,11 +252,18 @@ async def reverse(
         raise AppError("NOT_FOUND")
     if p.reverses_id is not None or any(x.reverses_id == p.id for x in rows):
         raise AppError("INVALID_TRANSITION", "This payment was already reversed.")
+    if p.method == "online":
+        raise AppError("INVALID_TRANSITION", "Refund an online payment under Online payments.")
     if p.method == "room_charge" or p.shift_id is None:
         raise AppError("INVALID_TRANSITION", "Correct a room charge with an adjustment on the guest's bill.")
     shift = await lock_shift(s, ctx, p.shift_id)
     if shift.status != "open":
         raise AppError("INVALID_TRANSITION", "That till is already cashed up, so its payments are final.")
+    await _undo(s, ctx, c, p, reason)
+    return await checks.get_check(uow, ctx, check_id)
+
+
+async def _undo(s: AsyncSession, ctx: TenantContext, c: Check, p: CheckPayment, reason: str) -> None:
     settings = await checks.settings_of(s, ctx)
     on = business_date(settings.timezone)
     back = (
@@ -269,6 +278,7 @@ async def reverse(
                 tip_minor=-p.tip_minor,
                 currency=p.currency,
                 terminal_reference=p.terminal_reference,
+                guest_payment_id=p.guest_payment_id,
                 reverses_id=p.id,
                 reason=reason,
                 business_date=on,
@@ -310,4 +320,89 @@ async def reverse(
         s, ctx, "check.payment_reversed", "check", c.id, reason=reason,
         old_value={"method": p.method, "amount_minor": p.amount_minor, "tip_minor": p.tip_minor},
     )  # fmt: skip
-    return await checks.get_check(uow, ctx, check_id)
+
+
+# --- Paid on the guest's phone (D121) -------------------------------------------------------
+
+
+async def record_online(
+    uow: UnitOfWork, ctx: TenantContext, p: GuestPayment, amount: int, tip: int
+) -> tuple[int, int]:
+    """Puts a payment the provider confirmed on the bill, up to what is still owed. It belongs
+    to no till, so it never changes a waiter's cash-up. Returns (on the bill, tip) used."""
+    s = uow.session
+    if p.check_id is None:
+        return 0, 0
+    c = await checks.lock_check(s, ctx, p.check_id, is_open=False)
+    total, paid = await checks.owed(s, ctx, c.id)
+    due = total - paid if c.status == "open" else 0
+    applied = min(amount, max(0, due))
+    if applied == 0:
+        return 0, 0
+    settings = await checks.settings_of(s, ctx)
+    on = business_date(settings.timezone)
+    payment_id = (
+        await s.execute(
+            insert(CheckPayment)
+            .values(
+                hotel_id=ctx.hotel_id,
+                check_id=c.id,
+                method="online",
+                amount_minor=applied,
+                tip_minor=tip,
+                currency=c.currency,
+                guest_payment_id=p.id,
+                business_date=on,
+            )
+            .returning(CheckPayment.id)
+        )
+    ).scalar_one()
+    if tip:
+        await s.execute(
+            insert(TipEntry).values(
+                hotel_id=ctx.hotel_id,
+                outlet_id=c.outlet_id,
+                user_id=c.server_id,
+                kind="earned",
+                amount_minor=tip,
+                currency=c.currency,
+                payment_id=payment_id,
+                business_date=on,
+            )
+        )
+        # The tip they told the waiter about is paid now, so nobody adds it again.
+        await s.execute(
+            update(Check).where(Check.hotel_id == ctx.hotel_id, Check.id == c.id).values(tip_offer_minor=None)
+        )
+    if applied == due:
+        await _service_for_staff(s, ctx, c, payment_id, on, give=True)
+        await s.execute(
+            update(Check)
+            .where(Check.hotel_id == ctx.hotel_id, Check.id == c.id)
+            .values(status="paid", closed_at=datetime.now(UTC))
+        )
+    await write_audit(
+        s, ctx, "check.payment", "check", c.id,
+        new_value={"method": "online", "amount_minor": applied, "tip_minor": tip, "closed": applied == due},
+    )  # fmt: skip
+    return applied, tip
+
+
+async def undo_online(uow: UnitOfWork, ctx: TenantContext, p: GuestPayment, reason: str) -> None:
+    """A refund was approved: the payment comes off the bill, which opens again."""
+    s = uow.session
+    if p.check_id is None:
+        raise AppError("NOT_FOUND")
+    c = await checks.lock_check(s, ctx, p.check_id, is_open=False)
+    if c.status == "voided":
+        raise AppError("INVALID_TRANSITION", "This bill was voided.")
+    taken = (
+        await s.execute(
+            select(CheckPayment).where(
+                CheckPayment.hotel_id == ctx.hotel_id,
+                CheckPayment.guest_payment_id == p.id,
+                CheckPayment.reverses_id.is_(None),
+            )
+        )
+    ).scalar_one()
+    await _undo(s, ctx, c, taken, reason)

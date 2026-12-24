@@ -29,6 +29,7 @@ LIMITS: dict[str, tuple[int, int]] = {
     "customer_code_fail": (10, 900),  # wrong verification or reset codes per address
     "marketplace_ip": (240, 60),  # public search and property pages per address
     "customer": (600, 60),
+    "online_payment": (20, 900),  # checkouts a traveller may open (D121)
     "phone_code": (10, 900),  # codes from room tablets a traveller may try (D118)
 }
 

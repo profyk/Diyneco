@@ -120,6 +120,7 @@ function useLiveUpdates(): RealtimeStatus {
   const toast = useToast();
   const { can } = useSession();
   const canReports = can("reports.read");
+  const canPayments = can("payments.read");
   useEffect(() => {
     const rt = connectRealtime({
       baseUrl: API_URL,
@@ -131,6 +132,8 @@ function useLiveUpdates(): RealtimeStatus {
         }
         if (e.type === "GUEST_TABLE_ORDER") toast("good", `Table ${String(e.data.table)} ordered from a phone.`);
         if (e.type === "BILL_REQUESTED") toast("good", `Table ${String(e.data.table)} asked for the bill.`);
+        if (e.type === "ONLINE_PAYMENT_RECEIVED" && canPayments) toast("good", `${String(e.data.reference)} was paid online.`);
+        if (e.type === "ONLINE_REFUND_FAILED" && canPayments) toast("crit", "A refund to a guest failed. See Payments > Paid online.");
         // Events are notifications; refetch what is on screen, at most every 1.5 s.
         if (timer.current) return;
         timer.current = setTimeout(() => {
@@ -141,7 +144,7 @@ function useLiveUpdates(): RealtimeStatus {
       onStatus: setStatus,
     });
     return () => rt.close();
-  }, [accessToken, qc, toast, canReports]);
+  }, [accessToken, qc, toast, canReports, canPayments]);
   return status;
 }
 

@@ -50,6 +50,7 @@ from app.models.tenancy import Hotel, HotelSettings
 from app.notifications.branding import Brand
 from app.realtime.outbox import emit, hotel_channel
 from app.services import booking_payments, inventory
+from app.services.online_payments.connections import Deps
 from app.services.rooms import money
 from app.services.stays import create_guest
 
@@ -504,7 +505,7 @@ async def _event(
 
 
 async def _confirmation_email(
-    st: AppState, uow: UnitOfWork, ctx: TenantContext, hotel: Hotel, b: Booking, *, changed: bool = False
+    st: Deps, uow: UnitOfWork, ctx: TenantContext, hotel: Hotel, b: Booking, *, changed: bool = False
 ) -> None:
     if not b.guest_email:
         return
@@ -662,7 +663,7 @@ async def _cancel_stay(s: AsyncSession, ctx: TenantContext, b: Booking) -> None:
 
 
 async def confirm(
-    st: AppState, uow: UnitOfWork, ctx: TenantContext, booking_id: uuid.UUID, actor_kind: str = "staff"
+    st: Deps, uow: UnitOfWork, ctx: TenantContext, booking_id: uuid.UUID, actor_kind: str = "staff"
 ) -> dict[str, Any]:
     s = uow.session
     b = await _get(s, ctx, booking_id, for_update=True)

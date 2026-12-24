@@ -20,6 +20,7 @@ const ORDER_TONES: Record<string, "neutral" | "info" | "good" | "warn" | "crit" 
 const LABELS: Record<string, string> = {
   PENDING_APPROVAL: "Needs approval",
   PICKED_UP: "On the way",
+  gateway: "Online",
   checkout_pending: "Checking out",
   checked_out: "Checked out",
   out_of_service: "Out of service",

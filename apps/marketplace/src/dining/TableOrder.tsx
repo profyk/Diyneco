@@ -8,8 +8,10 @@ import { formatMoney, type Money } from "../api";
 import { call, problemText } from "../client";
 import { codeFromAddress } from "../ordering/fragment";
 import { type Menu, MenuView } from "../ordering/Menu";
-import { card, primary, Problem, Row, ServiceNote, TipChoice } from "../ordering/parts";
+import { card, primary, Problem, Row, secondary, ServiceNote, TipChoice } from "../ordering/parts";
 import { orderText } from "../ordering/text";
+import { PayPanel, usePayOptions } from "../pay/PayPanel";
+import { payText } from "../pay/text";
 import { usePolling } from "../ordering/usePolling";
 import { useSession } from "../Session";
 
@@ -35,6 +37,7 @@ export function TableOrder() {
   const view = usePolling<View>(base, 8_000);
   const menu = usePolling<Menu>(base ? `${base}/menu` : null, 60_000);
   const [tab, setTab] = useState<"menu" | "bill">("menu");
+  const pay = usePayOptions(base && view.data?.bill ? base : null).data;
   const [tip, setTip] = useState<Money | null>(null); // sent when they ask for the bill
   const [problem, setProblem] = useState<string | null>(null);
   if (token === null) return <p className="mx-auto max-w-md p-10 text-center text-muted">{t.table_help}</p>;
@@ -97,11 +100,12 @@ export function TableOrder() {
               <Row label={t.balance} value={formatMoney(bill.due, locale)} strong />
             </dl>
           </section>
-          <TipChoice base={bill.due} offered={bill.bill_requested_at ? bill.tip_offer : tip} suggested={bill.service_bp ? [] : v.service.suggested_bp} text={bill.service_bp ? t.tip_text_table : t.tip_text_table_none} t={t} locale={locale} onChoose={async (x) => (bill.bill_requested_at ? ask(x) : setTip(x))} />
+          <TipChoice base={bill.due} offered={bill.bill_requested_at ? bill.tip_offer : tip} suggested={bill.service_bp ? [] : v.service.suggested_bp} text={pay?.available ? payText(locale).tip_with : bill.service_bp ? t.tip_text_table : t.tip_text_table_none} t={t} locale={locale} onChoose={async (x) => (bill.bill_requested_at ? ask(x) : setTip(x))} />
+          {pay?.available && base ? <PayPanel base={base} options={pay} tip={bill.bill_requested_at ? bill.tip_offer : tip} back="/table" locale={locale} /> : null}
           {bill.bill_requested_at ? (
             <p role="status" className="rounded-lg bg-good-bg px-4 py-3 text-good">{t.bill_asked}</p>
           ) : (
-            <button type="button" className={primary} onClick={() => ask(tip)}>{t.ask_bill}</button>
+            <button type="button" className={pay?.available ? secondary : primary} onClick={() => ask(tip)}>{t.ask_bill}</button>
           )}
         </>
       ) : null}

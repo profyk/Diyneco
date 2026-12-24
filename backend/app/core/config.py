@@ -82,6 +82,7 @@ class Settings(BaseSettings):
     # STITCH_TEST_MODE stays true for a test client; payments through it are marked test.
     stitch_client_id: str | None = None
     stitch_client_secret: str | None = None
+    stitch_merchant_id: str | None = None  # Diyneco's own Stitch merchant, who receives the money
     stitch_webhook_secret: str | None = None  # Svix signing secret ("whsec_...")
     stitch_test_mode: bool = True
     stitch_token_url: str = "https://secure.stitch.money/connect/token"

@@ -37,6 +37,7 @@ const NAV: { title?: string; items: Entry[] }[] = [
       { href: "/plans", label: "Plans & Pricing", icon: "tag", perm: "platform.billing.manage" },
       { href: "/billing", label: "Billing & Invoices", icon: "receipt", perm: "platform.billing.manage" },
       { href: "/tips", label: "Service & tips", icon: "tag", perm: "platform.billing.manage" },
+      { href: "/online-payments", label: "Online payments", icon: "receipt", perm: "platform.metrics" },
     ],
   },
   {

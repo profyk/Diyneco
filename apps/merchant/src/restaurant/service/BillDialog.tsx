@@ -141,7 +141,7 @@ export function BillDialog({ id, outlet, onClose }: { id: string; outlet: Outlet
                     {p.change?.amount_minor ? ` (change ${formatMoney(p.change)})` : ""}
                   </span>
                   <span className="tabular-nums">{formatMoney(p.amount)}</span>
-                  {can("service.manage") && !p.reverses_id && !p.reversed && p.method !== "room_charge" ? (
+                  {can("service.manage") && !p.reverses_id && !p.reversed && p.method !== "room_charge" && p.method !== "online" ? (
                     <Button variant="ghost" onClick={() => setReversing(p.id)}>Reverse</Button>
                   ) : null}
                 </li>
