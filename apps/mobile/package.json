@@ -1,0 +1,13 @@
+{
+  "name": "diyneco-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Diyneco app for travellers (iPhone and Android): find, book, stay, order and pay.",
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types tests/*.test.ts",
+    "bundle": "expo export --platform android --output-dir dist"
+  }
+}

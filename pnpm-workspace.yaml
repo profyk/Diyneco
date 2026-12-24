@@ -1,3 +1,5 @@
 packages:
   - "apps/*"
   - "packages/*"
+  # The phone app brings its own React from Expo, so it has its own lockfile (npm).
+  - "!apps/mobile"

@@ -1,0 +1,10 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "allowImportingTsExtensions": true,
+    "paths": { "@/*": ["./src/*"], "@words/*": ["../marketplace/src/*"], "@diyneco/shared-types": ["../../packages/shared-types/src/api.d.ts"] }
+  },
+  "include": ["app", "src", "tests", "app.config.ts", ".expo/types/**/*.ts", "expo-env.d.ts"]
+}
