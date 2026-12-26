@@ -55,7 +55,12 @@ from app.core.config import Settings, get_settings
 from app.core.errors import install_error_handlers
 from app.core.jwt import JwtKeys
 from app.core.logging import configure_logging
-from app.core.middleware import BodyLimitMiddleware, CompressMiddleware, RequestContextMiddleware
+from app.core.middleware import (
+    BodyLimitMiddleware,
+    CompressMiddleware,
+    RequestContextMiddleware,
+    UnexpectedErrorMiddleware,
+)
 from app.core.monitoring import init_monitoring
 from app.core.ratelimit import build_rate_limiter
 from app.core.state import AppState, keyring_for
@@ -201,6 +206,7 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
     app.state.realtime_hub = hub
 
     # The last one added runs first.
+    app.add_middleware(UnexpectedErrorMiddleware)
     app.add_middleware(BodyLimitMiddleware, skip=(f"{API_PREFIX}/dev-storage/",))
     app.add_middleware(
         CompressMiddleware,

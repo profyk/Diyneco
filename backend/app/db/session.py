@@ -44,10 +44,11 @@ def make_engine(url: str, application_name: str, *, pool_size: int = 5, max_over
         pool_pre_ping=True,
         pool_recycle=1800,
         connect_args={
+            "timeout": 10,  # seconds to open a connection; the driver's default is 60
             "server_settings": {
                 "search_path": "app, extensions",
                 "application_name": application_name,
-            }
+            },
         },
     )
 
