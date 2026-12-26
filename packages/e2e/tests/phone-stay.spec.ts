@@ -50,7 +50,8 @@ test("a phone and the room tablet show the same stay", async ({ page, browser })
   await expect(phone.getByLabel(/Code from the room tablet/)).toHaveValue(phoneCode);
   await phone.getByRole("button", { name: "Join the stay" }).click();
   await expect(phone.getByText(new RegExp(`Room ${accounts.room}`))).toBeVisible();
-  await expect(link.getByText("Lindiwe", { exact: true })).toBeVisible({ timeout: 30_000 });
+  // The first name only; the list item also holds the Remove button.
+  await expect(link.getByRole("listitem").filter({ hasText: /^\s*Lindiwe\s*Remove\s*$/ })).toBeVisible();
   await link.getByRole("button", { name: "Done" }).click();
 
   await expect(phone.getByText(/10% service for the staff is added/)).toBeVisible();

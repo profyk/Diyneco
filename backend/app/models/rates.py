@@ -226,6 +226,8 @@ class BookingPaymentAttempt(Base):
     currency: Mapped[str] = mapped_column(CHAR(3))
     status: Mapped[str] = mapped_column(server_default=text("'pending'"))
     test_mode: Mapped[bool]
+    connection_id: Mapped[uuid.UUID | None]  # the property's own account (D121); empty: old test page
+    next_check_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
     created_at: Mapped[datetime] = _created()
     settled_at: Mapped[datetime | None]
 

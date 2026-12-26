@@ -26,11 +26,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { label, useAction } from "../common";
+import { OnlinePaymentSetup } from "../payments/OnlinePaymentSetup";
 import { useMe, useSession } from "../session";
 import { TipSettings } from "./TipSettings";
 import { Plan } from "./Subscription";
 
-type Tab = "hotel" | "billing" | "tablet" | "tips" | "integrations" | "plan" | "support" | "audit";
+type Tab = "hotel" | "billing" | "tablet" | "tips" | "online" | "integrations" | "plan" | "support" | "audit";
 
 export function Settings() {
   const { can } = useSession();
@@ -39,6 +40,7 @@ export function Settings() {
     { key: "billing", title: "Billing & tax", show: can("settings.read") },
     { key: "tips", title: "Service & tips", show: can("settings.read") },
     { key: "tablet", title: "Guest tablet", show: can("settings.read") },
+    { key: "online", title: "Online payments", show: can("integrations.manage") },
     { key: "integrations", title: "Integrations", show: can("integrations.manage") },
     { key: "plan", title: "Plan", show: can("subscription.read") },
     { key: "support", title: "Diyneco support", show: can("audit.read") },
@@ -74,6 +76,7 @@ export function Settings() {
       {tab === "billing" ? <BillingSettings /> : null}
       {tab === "tips" ? <TipSettings /> : null}
       {tab === "tablet" ? <InfoPages /> : null}
+      {tab === "online" ? <OnlinePaymentSetup /> : null}
       {tab === "integrations" ? <Integrations /> : null}
       {tab === "plan" ? <Plan /> : null}
       {tab === "support" ? <Support /> : null}

@@ -156,6 +156,13 @@ def _validation_details(exc: RequestValidationError) -> dict[str, Any]:
     return {"fields": fields}
 
 
+def too_large_response() -> JSONResponse:
+    """The catalogue has no code of its own for size: VALIDATION_FAILED with HTTP 413."""
+    response = error_response(AppError("VALIDATION_FAILED", "The request is too large."))
+    response.status_code = 413
+    return response
+
+
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(_: Request, exc: AppError) -> JSONResponse:
@@ -171,6 +178,8 @@ def install_error_handlers(app: FastAPI) -> None:
             return error_response(AppError("NOT_FOUND"))
         if exc.status_code == 405:
             return error_response(AppError("NOT_FOUND"))
+        if exc.status_code == 413:
+            return too_large_response()
         log.warning("unexpected http exception", extra={"status": exc.status_code})
         return error_response(AppError("INTERNAL_ERROR"))
 

@@ -27,6 +27,7 @@ from app.core.state import AppState
 from app.db.session import TenantContext, UnitOfWork, set_tenant
 from app.models.listings import ListingProperty, Market
 from app.models.rates import Booking
+from app.payments import registry
 from app.services import booking_payments, bookings, commission, inventory
 from app.services.rooms import money
 
@@ -448,14 +449,14 @@ async def book(
     s = uow.session
     p = await _live_property(s, body["slug"])
     online = body.get("payment") == "online"
-    if online and not booking_payments.available(st):
-        raise AppError(
-            "INVALID_TRANSITION", "Online payment is not available yet. Choose to pay at the property."
-        )
     ctx = TenantContext(
         hotel_id=p.property_id, actor_type="system", actor_id=None, actor_label=f"traveller:{customer_id}"
     )
     await set_tenant(s, p.property_id)
+    if online and not (await _payment_options(st, s, ctx, p.currency))["available"]:
+        raise AppError(
+            "INVALID_TRANSITION", "This property takes payment on arrival. Choose to pay at the property."
+        )
     result = await bookings.create(
         st,
         uow,
@@ -490,6 +491,47 @@ async def book(
         view["checkout_url"] = pay["checkout_url"]
         view["test_mode"] = pay["test_mode"]
     return view
+
+
+async def _payment_options(
+    st: AppState, s: AsyncSession, ctx: TenantContext, currency: str
+) -> dict[str, Any]:
+    c = await booking_payments.account(st, s, ctx, currency)
+    if c is not None:
+        plugin = registry.get(c.provider)
+        return {
+            "available": True,
+            "provider": plugin.label,
+            "methods": [m.label for m in plugin.methods if m.key in c.methods],
+            "test_mode": c.test_mode,
+        }
+    test = booking_payments.sandbox_allowed(st)
+    return {
+        "available": test,
+        "provider": "Test payments" if test else None,
+        "methods": [],
+        "test_mode": test,
+    }
+
+
+async def payment_options(st: AppState, uow: UnitOfWork, slug: str) -> dict[str, Any]:
+    p = await _live_property(uow.session, slug)
+    ctx = TenantContext(hotel_id=p.property_id, actor_type="system", actor_id=None, actor_label="marketplace")
+    await set_tenant(uow.session, p.property_id)
+    out = await _payment_options(st, uow.session, ctx, p.currency)
+    await set_tenant(uow.session, None)
+    return out
+
+
+async def check_payment(
+    st: AppState, uow: UnitOfWork, customer_id: uuid.UUID, reference: str
+) -> dict[str, Any]:
+    """The traveller is back from the provider's page: ask the provider, then show the booking."""
+    ctx, booking_id = await _in_my_booking(uow.session, customer_id, reference)
+    attempt = await booking_payments.open_attempt(uow.session, ctx, booking_id)
+    result = await booking_payments.refresh(st, uow, ctx, attempt) if attempt else None
+    await set_tenant(uow.session, None)
+    return {**await my_booking(uow, customer_id, reference), "payment_result": result}
 
 
 def _traveller_view(b: dict[str, Any], p: ListingProperty | None) -> dict[str, Any]:

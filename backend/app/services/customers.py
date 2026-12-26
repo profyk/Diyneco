@@ -209,7 +209,7 @@ async def register(st: AppState, uow: UnitOfWork, body: dict[str, Any]) -> None:
                 name=body["name"].strip(),
                 phone=body.get("phone"),
                 country=body.get("country"),
-                password_hash=crypto.hash_secret(body["password"]),
+                password_hash=await crypto.hash_secret_async(body["password"]),
                 marketing_opt_in=opt_in,
                 marketing_consent_text=consent_text if opt_in else None,
                 marketing_consent_at=_now() if opt_in else None,
@@ -293,13 +293,13 @@ async def login(st: AppState, uow: UnitOfWork, email: str, password: str, client
     s = uow.session
     c = await _by_email(s, email)
     if c is None:
-        crypto.verify_secret(None, password)  # same time whether or not the account exists
+        await crypto.verify_secret_async(None, password)  # same time whether or not the account exists
         raise _bad_login()
     if c.locked_until is not None and c.locked_until > _now():
         raise AppError(
             "RATE_LIMITED", "Too many attempts. Try again in a few minutes or reset your password."
         )
-    if not crypto.verify_secret(c.password_hash, password):
+    if not await crypto.verify_secret_async(c.password_hash, password):
         async with st.db.sessionmaker() as s2, s2.begin():
             fails = (
                 await s2.execute(
@@ -375,7 +375,7 @@ async def reset(st: AppState, uow: UnitOfWork, email: str, code: str, password: 
     await _spend_code(st, uow, c, "reset_password", code)
     assert c is not None  # noqa: S101
     check_password(password, email=c.email)
-    c.password_hash = crypto.hash_secret(password)
+    c.password_hash = await crypto.hash_secret_async(password)
     c.email_verified_at = c.email_verified_at or _now()  # the code proved the address
     c.failed_logins = 0
     c.locked_until = None

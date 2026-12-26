@@ -45,6 +45,7 @@ AUTH_TIMEOUT_S = 5
 PING_EVERY_S = 25
 REVALIDATE_EVERY_S = 30
 POLL_EVERY_S = 0.5
+POLL_AT_ONCE = 4  # hotels read at the same time; each takes a database connection
 MAX_CONNECTIONS = 5
 PLATFORM = uuid.UUID(int=0)  # hub key for the platform channel
 PLATFORM_LOOKBACK = timedelta(seconds=10)  # rows can commit slightly out of time order
@@ -352,32 +353,40 @@ class Hub:
         self.platform_seen = {k: v for k, v in self.platform_seen.items() if v >= horizon}
 
     async def poll_once(self) -> None:
-        for hotel in list(self.subscribers):
-            if hotel == PLATFORM:
-                await self.poll_platform()
-                continue
-            since = self.last_seq.get(hotel, 0)
-            async with self.st.db.sessionmaker() as s, s.begin():
-                await set_tenant(s, hotel)
-                rows = (
-                    await s.execute(
-                        text(
-                            "SELECT id, seq, type, channels, payload, created_at FROM app.event_outbox "
-                            "WHERE hotel_id = :h AND seq > :since ORDER BY seq LIMIT 500"
-                        ),
-                        {"h": hotel, "since": since},
-                    )
-                ).all()
-            for row in rows:
-                for sub in list(self.subscribers.get(hotel, ())):
-                    channel = next((c for c in row.channels if c in sub.channels), None)
-                    if channel is not None:
-                        try:
-                            sub.queue.put_nowait(envelope(row, channel))
-                        except asyncio.QueueFull:
-                            log.warning("realtime subscriber queue full; client will resync")
-                if hotel in self.last_seq:
-                    self.last_seq[hotel] = int(row.seq)
+        gate = asyncio.Semaphore(POLL_AT_ONCE)
+
+        async def one(hotel: uuid.UUID) -> None:
+            async with gate:
+                try:
+                    await (self.poll_platform() if hotel == PLATFORM else self.poll_hotel(hotel))
+                except Exception:  # one hotel's trouble never holds up the others
+                    log.exception("realtime poll failed")
+
+        await asyncio.gather(*(one(h) for h in list(self.subscribers)))
+
+    async def poll_hotel(self, hotel: uuid.UUID) -> None:
+        since = self.last_seq.get(hotel, 0)
+        async with self.st.db.sessionmaker() as s, s.begin():
+            await set_tenant(s, hotel)
+            rows = (
+                await s.execute(
+                    text(
+                        "SELECT id, seq, type, channels, payload, created_at FROM app.event_outbox "
+                        "WHERE hotel_id = :h AND seq > :since ORDER BY seq LIMIT 500"
+                    ),
+                    {"h": hotel, "since": since},
+                )
+            ).all()
+        for row in rows:
+            for sub in list(self.subscribers.get(hotel, ())):
+                channel = next((c for c in row.channels if c in sub.channels), None)
+                if channel is not None:
+                    try:
+                        sub.queue.put_nowait(envelope(row, channel))
+                    except asyncio.QueueFull:
+                        log.warning("realtime subscriber queue full; client will resync")
+            if hotel in self.last_seq:
+                self.last_seq[hotel] = int(row.seq)
 
     async def _run(self) -> None:
         while self.subscribers:
@@ -415,7 +424,9 @@ async def serve(ws: WebSocket, st: AppState, hub: Hub) -> None:
         sub = await _session(ws, hub, principal)
     except Close as c:
         if ws.application_state != WebSocketState.DISCONNECTED:
-            await ws.close(code=c.code, reason=c.reason)
+            # The page may have closed while we were checking who it is.
+            with contextlib.suppress(WebSocketDisconnect, RuntimeError):
+                await ws.close(code=c.code, reason=c.reason)
     except WebSocketDisconnect:
         pass
     finally:

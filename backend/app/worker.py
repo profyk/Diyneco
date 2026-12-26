@@ -50,6 +50,7 @@ from app.services import (
 )
 from app.services.admin import OWNER_EMAILS_SQL
 from app.services.health_monitor import HealthMonitor
+from app.services.online_payments import jobs as online_payment_jobs
 
 log = logging.getLogger("diyneco.worker")
 
@@ -106,6 +107,13 @@ async def maintenance(sessionmaker: async_sessionmaker[AsyncSession]) -> dict[st
 class BillingDeps:
     settings: Settings
     storage: Storage
+    mailer: Mailer
+
+
+@dataclass(frozen=True)
+class PaymentDeps:
+    settings: Settings
+    keyring: Keyring
     mailer: Mailer
 
 
@@ -186,6 +194,10 @@ class Worker:
                     last_images = time.monotonic()
                 await bookings.expire_holds(self.db.sessionmaker)
                 await reservations.expire_holds(self.db.sessionmaker)
+                if self.settings and self.keyring and self.mailer:
+                    await online_payment_jobs.run(
+                        PaymentDeps(self.settings, self.keyring, self.mailer), self.db.sessionmaker
+                    )
                 drained = await drain_once(self.db.sessionmaker, self.bus)
                 if self.http is not None and self.keyring is not None:
                     await webhook_delivery.deliver_due(

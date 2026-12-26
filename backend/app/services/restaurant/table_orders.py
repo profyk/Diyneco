@@ -94,6 +94,12 @@ async def _mine(s: AsyncSession, t: Table, c: Check, customer_id: uuid.UUID) -> 
     return booked == customer_id
 
 
+async def my_bill(s: AsyncSession, t: Table, customer_id: uuid.UUID) -> Check | None:
+    """The table's open bill, locked, if this guest is one of the party."""
+    c = await _bill(s, t, lock=True)
+    return c if c is not None and await _mine(s, t, c, customer_id) else None
+
+
 async def view(uow: UnitOfWork, t: Table, customer_id: uuid.UUID) -> dict[str, Any]:
     s = uow.session
     c = await _bill(s, t)

@@ -51,7 +51,7 @@ async def accept_invitation(
                 .values(
                     email=inv.email,
                     name=name.strip(),
-                    password_hash=crypto.hash_secret(password),
+                    password_hash=await crypto.hash_secret_async(password),
                     email_verified_at=now,
                 )
                 .returning(User)
@@ -62,7 +62,7 @@ async def accept_invitation(
         raise AppError("INVALID_TRANSITION", "A Diyneco staff account cannot join a hotel.")
     else:
         # Existing account (member of another hotel): prove it is theirs with the current password.
-        if user.status != "active" or not crypto.verify_secret(user.password_hash, password):
+        if user.status != "active" or not await crypto.verify_secret_async(user.password_hash, password):
             raise AppError("UNAUTHENTICATED", "Sign in with your existing Diyneco password to accept.")
         if user.email_verified_at is None:
             user.email_verified_at = now
@@ -78,7 +78,7 @@ async def accept_invitation(
                 hotel_id=inv.hotel_id,
                 user_id=user.id,
                 department=inv.department,
-                pin_hash=crypto.hash_secret(pin),
+                pin_hash=await crypto.hash_secret_async(pin),
             )
             .returning(HotelUser.id)
         )

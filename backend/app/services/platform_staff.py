@@ -269,7 +269,7 @@ async def accept_invite(uow: UnitOfWork, token: str, password: str, client: Clie
             details={"fields": [{"field": "token", "problem": "Invalid or expired.", "type": "token"}]},
         )
     check_password(password, email=user.email)
-    user.password_hash = crypto.hash_secret(password)
+    user.password_hash = await crypto.hash_secret_async(password)
     user.status = "active"
     user.email_verified_at = datetime.now(UTC)
     await write_platform_audit(

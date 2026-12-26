@@ -70,6 +70,7 @@ Variables on both services (Railway's sealed variables, never the repository):
 | `MERCHANT_APP_URL`, `ADMIN_APP_URL` | the Merchant app's and Admin panel's addresses |
 | `DATABASE_URL`, `WORKER_DATABASE_URL` | session pooler, `postgresql+asyncpg://diyneco_api.<ref>:...` and `diyneco_worker.<ref>` |
 | `REDIS_URL` | `${{Redis.REDIS_URL}}` |
+| `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` | optional, 5 and 5; see Scaling |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | from the Supabase project |
 | `JWT_SIGNING_KEYS_JSON`, `JWT_ACTIVE_KID`, `PAIRING_CODE_PEPPER` | new per environment (`uv run python scripts/gen_dev_keys.py` prints a fresh set; use only these three lines) |
 | `KMS_PROVIDER`, `KMS_MASTER_KEY_ID`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | AWS KMS, above |
@@ -141,6 +142,22 @@ docker run --rm --env-file prod.env ghcr.io/<owner>/<repo>/backend:production \
 ```
 
 where `prod.env` holds the API's variables, kept out of the repository and deleted afterwards.
+
+## Scaling and load balancing
+
+Railway balances requests over the `api` replicas; the web apps run on Vercel's network. Any
+replica can answer any request: access tokens are checked without a lookup, live events are read
+from the database by every replica, idempotency keys are in the database, and rate limits are
+shared through Redis. If Redis is down, each replica counts for itself until it is back.
+
+- Start with 2 `api` replicas. Add one when CPU stays above 60% or p95 goes above 300 ms.
+- Keep 1 `worker`.
+- **Connections come first.** Each process opens up to `DB_POOL_SIZE + DB_MAX_OVERFLOW` (5 + 5).
+  Two API replicas and the worker need 30, so the Supabase pooler's pool size (Database >
+  Settings) must be at least that, plus a few for migrations. Raise it, or lower these two,
+  before adding a replica.
+- Keep the API, Redis and the database in the same region: distance costs more than CPU.
+- Run `infra/loadtest/locustfile.py` against staging before raising the numbers for real hotels.
 
 ## Environments
 

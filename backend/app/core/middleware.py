@@ -1,4 +1,4 @@
-"""ASGI middleware: request id, security headers, rate-limit headers.
+"""ASGI middleware: request id, security headers, rate-limit headers, body size, compression.
 
 Pure ASGI (not BaseHTTPMiddleware) so context variables set here are visible to handlers.
 """
@@ -9,9 +9,12 @@ import re
 import uuid
 
 from starlette.datastructures import MutableHeaders
+from starlette.exceptions import HTTPException
+from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from app.core.logging import request_id_var
+from app.core.errors import too_large_response
+from app.core.logging import request_id_var, security_event
 
 _VALID_REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
 
@@ -57,3 +60,50 @@ class RequestContextMiddleware:
             await self.app(scope, receive, send_wrapper)
         finally:
             request_id_var.reset(token)
+
+
+MAX_BODY_BYTES = 5 * 1024 * 1024  # JSON and CSV imports; files go straight to storage
+
+
+class BodyLimitMiddleware:
+    """Refuses a body over the limit before it fills memory, whether or not its length is given."""
+
+    def __init__(self, app: ASGIApp, *, max_bytes: int = MAX_BODY_BYTES, skip: tuple[str, ...] = ()) -> None:
+        self.app = app
+        self.max_bytes = max_bytes
+        self.skip = skip
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or (self.skip and scope["path"].startswith(self.skip)):
+            await self.app(scope, receive, send)
+            return
+        length = dict(scope.get("headers") or []).get(b"content-length", b"")
+        if length.isdigit() and int(length) > self.max_bytes:
+            security_event("request.too_large", path=scope["path"])
+            await too_large_response()(scope, receive, send)
+            return
+        seen = 0
+
+        async def limited() -> Message:
+            nonlocal seen
+            message = await receive()
+            seen += len(message.get("body") or b"")
+            if seen > self.max_bytes:
+                security_event("request.too_large", path=scope["path"])
+                raise HTTPException(413)  # FastAPI passes this one through while reading a body
+            return message
+
+        await self.app(scope, limited, send)
+
+
+class CompressMiddleware:
+    """Gzip for larger answers. Never for sign-in: secrets and typed input do not mix there."""
+
+    def __init__(self, app: ASGIApp, *, skip: tuple[str, ...] = ()) -> None:
+        self.app = app
+        self.gzip = GZipMiddleware(app, minimum_size=1000, compresslevel=5)
+        self.skip = skip
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        plain = scope["type"] != "http" or scope["path"].startswith(self.skip)
+        await (self.app if plain else self.gzip)(scope, receive, send)
