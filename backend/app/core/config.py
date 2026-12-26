@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     database_url: str
     worker_database_url: str | None = None
     migrations_database_url: str | None = None
+    # Connections per API process: replicas x (size + overflow) must stay under the database's
+    # or pooler's limit (infra/deployment/README.md).
+    db_pool_size: int = Field(default=5, ge=1, le=50)
+    db_max_overflow: int = Field(default=5, ge=0, le=50)
 
     # Supabase (storage arrives in Phase 2; required outside development)
     supabase_url: str | None = None
