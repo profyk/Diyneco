@@ -32,11 +32,19 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 20
+      # Accepted by the owner on 2026-12-26 (DECISIONS D125): CVE-2026-137940 is in Pillow's
+      # ImageMath, which Diyneco must not use, and has no fixed release. Remove both steps' mention
+      # of it once Pillow publishes a fix.
+      - name: ImageMath stays unused
+        run: |
+          if grep -rn "ImageMath" backend/app backend/scripts --include=*.py; then
+            echo "::error::ImageMath has an unfixed flaw (CVE-2026-137940)"; exit 1
+          fi
       - name: Python (pip-audit)
         working-directory: backend
         run: |
           uv export --frozen --no-hashes --no-emit-project > "$RUNNER_TEMP/requirements.txt"
-          uvx pip-audit --strict -r "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit --strict --ignore-vuln CVE-2026-137940 -r "$RUNNER_TEMP/requirements.txt"
       - name: JavaScript (pnpm audit, high and critical)
         run: pnpm audit --audit-level high
 
