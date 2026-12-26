@@ -1,5 +1,29 @@
 # Progress
 
+## 2026-12-26: Online payments into the property's own account (D121)
+
+### Done
+
+- Migration 0055 and payment plug-ins: Stitch, and a labelled test provider outside production.
+- Merchant app: connect an account (Settings, Online payments), payments received, refunds asked
+  for by one person and approved by another. Diyneco Admin: connections, and pausing a provider.
+- Guests pay a stay, a restaurant bill (whole or in part, with a tip) or a booking from their
+  phone, on the provider's page. The worker settles payments when a guest does not come back.
+
+- Speed, load balancing and security under load (D124): sign-in off the event loop, body limit,
+  compression, rate limits that survive a Redis outage, pool settings, a scaling guide in
+  `infra/deployment/README.md`.
+
+### Known gaps
+
+- The load test has not been run: it needs a staging deployment.
+- Stitch has not been tried with a real test account. The return address on its payment link and
+  its webhook signature format still need confirming there.
+- Migrations 0049 to 0055 are not applied to Supabase.
+- If the database cannot be reached, a request can wait 60 seconds (the driver default) before it
+  fails. An unexpected server error reaches the browser without CORS headers, so the apps say
+  "Failed to fetch" instead of a readable message.
+
 ## 2026-12-24: Restaurants, guest phones, tips and table ordering (D116 to D120)
 
 ### Done
@@ -14,8 +38,7 @@
 
 ### Known gaps
 
-- Guests cannot pay online yet: bills are settled at reception or with the waiter. It needs the
-  owner's choice of payment provider.
+- Paying online was added after this entry (D121).
 - Included service on room-service orders is on the folio as `service_charge`; sharing it among
   the room-service team is done outside Diyneco for now.
 - Menu videos are not re-encoded, so a large file uses the guest's data. The Supabase bucket must
