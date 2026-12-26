@@ -554,7 +554,7 @@ class Tip(Base):
     folio_entry_id: Mapped[uuid.UUID]
     amount_minor: Mapped[int] = mapped_column(BigInteger)
     staff_user_id: Mapped[uuid.UUID | None]
-    confirmed_by: Mapped[uuid.UUID]
+    confirmed_by: Mapped[uuid.UUID | None]
     confirmed_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
 
 

@@ -95,4 +95,11 @@ test("a room tablet is set up the same way and opens on its room", async ({ page
   await fillSetup(tablet, hotelCode, code, accounts.pin);
   await tablet.getByRole("button", { name: "Set up tablet" }).click();
   await expect(tablet.getByText(`Room ${accounts.room}`)).toBeVisible();
+
+  // Frees the room: the phone test sets up its own tablet there.
+  await page.goto(`${MERCHANT_URL}/devices`);
+  const row = page.getByRole("row").filter({ hasText: `Room ${accounts.room}` });
+  await row.getByRole("button", { name: "Unpair" }).click();
+  await confirmIfAsked(page, accounts.pin);
+  await expect(row.getByRole("button", { name: "Unpair" })).toHaveCount(0);
 });

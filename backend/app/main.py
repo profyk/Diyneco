@@ -31,6 +31,7 @@ from app.api.v1 import (
     listing,
     marketplace,
     menu,
+    online_payments,
     orders,
     plans,
     platform_staff,
@@ -54,7 +55,7 @@ from app.core.config import Settings, get_settings
 from app.core.errors import install_error_handlers
 from app.core.jwt import JwtKeys
 from app.core.logging import configure_logging
-from app.core.middleware import RequestContextMiddleware
+from app.core.middleware import BodyLimitMiddleware, CompressMiddleware, RequestContextMiddleware
 from app.core.monitoring import init_monitoring
 from app.core.ratelimit import build_rate_limiter
 from app.core.state import AppState, keyring_for
@@ -68,7 +69,12 @@ API_PREFIX = "/api/v1"
 
 
 def build_state(settings: Settings, email_provider: EmailProvider | None = None) -> AppState:
-    db = Database(settings.database_url, "diyneco-api")
+    db = Database(
+        settings.database_url,
+        "diyneco-api",
+        pool_size=settings.db_pool_size,
+        max_overflow=settings.db_max_overflow,
+    )
     if email_provider is None:
         email_provider = build_email_provider(
             settings.email_provider,
@@ -167,6 +173,10 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
         table_orders.router,
         table_orders.public_router,
         table_orders.customer_router,
+        online_payments.router,
+        online_payments.customer_router,
+        online_payments.public_router,
+        online_payments.admin_router,
         care.router,
         care.admin_router,
         commission.router,
@@ -190,6 +200,12 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
     app.add_api_websocket_route(f"{API_PREFIX}/ws", websocket)
     app.state.realtime_hub = hub
 
+    # The last one added runs first.
+    app.add_middleware(BodyLimitMiddleware, skip=(f"{API_PREFIX}/dev-storage/",))
+    app.add_middleware(
+        CompressMiddleware,
+        skip=(f"{API_PREFIX}/auth/", f"{API_PREFIX}/customer/auth/", f"{API_PREFIX}/dev-storage/"),
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_allowed_origins,

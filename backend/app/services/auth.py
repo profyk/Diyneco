@@ -289,7 +289,7 @@ async def login(
     wrong password, so it reveals nothing."""
     s = uow.session
     user = (await s.execute(select(User).where(User.email == email.strip()))).scalar_one_or_none()
-    ok = crypto.verify_secret(user.password_hash if user else None, password)
+    ok = await crypto.verify_secret_async(user.password_hash if user else None, password)
     if user is None:
         security_event("auth.login_failed", reason="unknown_email", ip=client.ip)
         raise AppError("UNAUTHENTICATED", INVALID_LOGIN)
@@ -310,7 +310,7 @@ async def login(
         raise AppError("UNAUTHENTICATED", INVALID_LOGIN)
 
     if user.password_hash and crypto.needs_rehash(user.password_hash):
-        user.password_hash = crypto.hash_secret(password)
+        user.password_hash = await crypto.hash_secret_async(password)
     await _reset_login_failures(s, user)
 
     ms = [] if user.is_platform else await memberships(s, user.id)
@@ -625,7 +625,7 @@ async def check_member_pin(st: AppState, hotel_id: uuid.UUID, hu: HotelUser, pin
         )
     if hu.pin_hash is None:
         raise AppError("PIN_INVALID", "Set a PIN first.", details={"reason": "pin_not_set"})
-    if not crypto.verify_secret(hu.pin_hash, pin):
+    if not await crypto.verify_secret_async(hu.pin_hash, pin):
         left = await _record_pin_failure(st, hotel_id, hu.id, hu.user_id)
         raise AppError("PIN_INVALID", "That PIN is not correct.", details={"attempts_left": left})
     hu.pin_failed, hu.pin_failed_window_start, hu.pin_locked_until = 0, None, None
@@ -656,7 +656,7 @@ async def step_up(
             raise AppError(
                 "PIN_INVALID", "Your account is locked for 15 minutes.", details={"attempts_left": 0}
             )
-        if not crypto.verify_secret(user.password_hash, password):
+        if not await crypto.verify_secret_async(user.password_hash, password):
             await _record_login_failure(st, user_id, client, "bad_step_up_password")
             raise AppError("PIN_INVALID", "That password is not correct.", details={"credential": "password"})
     else:
@@ -670,7 +670,7 @@ async def step_up(
 async def set_pin(uow: UnitOfWork, ctx: TenantContext, hotel_user_id: uuid.UUID, pin: str) -> None:
     check_pin(pin)
     hu = (await uow.session.execute(select(HotelUser).where(HotelUser.id == hotel_user_id))).scalar_one()
-    hu.pin_hash = crypto.hash_secret(pin)
+    hu.pin_hash = await crypto.hash_secret_async(pin)
     hu.pin_failed, hu.pin_failed_window_start, hu.pin_locked_until = 0, None, None
     await write_audit(uow.session, ctx, "staff.pin_set", "hotel_user", hotel_user_id)
 
@@ -732,7 +732,7 @@ async def reset_password(
     row = await _consume_token(s, token, "password_reset")
     user = (await s.execute(select(User).where(User.id == row.user_id).with_for_update())).scalar_one()
     check_password(new_password, email=user.email, field="new_password")
-    user.password_hash = crypto.hash_secret(new_password)
+    user.password_hash = await crypto.hash_secret_async(new_password)
     await _reset_login_failures(s, user)
     await revoke_all_sessions(s, user.id, "password_reset")
     await write_platform_audit(

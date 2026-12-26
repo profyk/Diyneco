@@ -100,6 +100,7 @@ class CheckPayment(Base):
     tendered_minor: Mapped[int | None] = mapped_column(BigInteger)
     currency: Mapped[str] = _currency()
     terminal_reference: Mapped[str | None]
+    guest_payment_id: Mapped[uuid.UUID | None]  # paid on the guest's phone (D121)
     stay_id: Mapped[uuid.UUID | None]
     reverses_id: Mapped[uuid.UUID | None]
     reason: Mapped[str | None]

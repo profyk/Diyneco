@@ -65,7 +65,7 @@ test("draw a floor plan, reserve a table on it as a traveller, and run the floor
   await visitor.getByRole("button", { name: "19:00" }).click();
   await expect(visitor.getByRole("button", { name: /Loft · Upstairs/ })).toBeVisible();
   await visitor.getByRole("button", { name: /^12, / }).click();
-  await expect(visitor.getByLabel("Table", { exact: true })).not.toHaveValue("");
+  await expect(visitor.getByRole("combobox", { name: "Table", exact: true })).not.toHaveValue("");
   await visitor.getByRole("button", { name: /Reserve a table · 19:00/ }).click();
   await expect(visitor.getByRole("heading", { name: /Your table is reserved/ })).toBeVisible();
   const reference = (await visitor.locator("strong.font-mono").innerText()).trim();

@@ -5,7 +5,7 @@ import { defineConfig } from "@playwright/test";
 // installed Chrome; CI installs Playwright's Chromium (E2E_BROWSER=chromium).
 export default defineConfig({
   testDir: "tests",
-  timeout: 120_000,
+  timeout: 300_000, // a small laptop needs minutes for what CI does in seconds
   expect: { timeout: 90_000 },
   workers: 1,
   retries: process.env.CI ? 1 : 0,

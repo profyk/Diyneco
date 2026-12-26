@@ -237,7 +237,7 @@ async def signup(
             id=user_id,
             email=email,
             name=owner_name.strip(),
-            password_hash=crypto.hash_secret(password),
+            password_hash=await crypto.hash_secret_async(password),
             phone=owner_phone,
         )
     )

@@ -7,11 +7,18 @@ development (settings refuse to start elsewhere without Redis).
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 from dataclasses import dataclass
 from typing import Protocol
 
 from redis.asyncio import Redis
+from redis.exceptions import RedisError
+
+log = logging.getLogger("diyneco.ratelimit")
+
+REDIS_TIMEOUT_S = 0.5
+REDIS_REST_S = 5.0  # after a failure, leave Redis alone this long
 
 LIMITS: dict[str, tuple[int, int]] = {
     # bucket: (requests, window seconds)
@@ -29,6 +36,7 @@ LIMITS: dict[str, tuple[int, int]] = {
     "customer_code_fail": (10, 900),  # wrong verification or reset codes per address
     "marketplace_ip": (240, 60),  # public search and property pages per address
     "customer": (600, 60),
+    "online_payment": (20, 900),  # checkouts a traveller may open (D121)
     "phone_code": (10, 900),  # codes from room tablets a traveller may try (D118)
 }
 
@@ -77,10 +85,44 @@ class MemoryRateLimiter:
 
 
 class RedisRateLimiter:
+    """Shared by every API process. If Redis cannot be reached, each process counts for itself
+    until it is back: limits stay in force and requests do not fail with it."""
+
     def __init__(self, url: str) -> None:
-        self._redis = Redis.from_url(url)
+        self._redis = Redis.from_url(
+            url, socket_timeout=REDIS_TIMEOUT_S, socket_connect_timeout=REDIS_TIMEOUT_S
+        )
+        self._local = MemoryRateLimiter()
+        self._rest_until = 0.0
+
+    def _resting(self) -> bool:
+        return time.monotonic() < self._rest_until
+
+    def _failed(self) -> None:
+        self._rest_until = time.monotonic() + REDIS_REST_S
+        log.warning("Redis is not answering; rate limits are counted per process", exc_info=True)
 
     async def hit(self, bucket: str, key: str) -> RateDecision:
+        if not self._resting():
+            try:
+                async with asyncio.timeout(2 * REDIS_TIMEOUT_S):
+                    return await self._hit(bucket, key)
+            except (RedisError, OSError, TimeoutError):
+                self._failed()
+        return await self._local.hit(bucket, key)
+
+    async def peek(self, bucket: str, key: str) -> int:
+        """The higher of the two counts, so failures counted during an outage still lock."""
+        local = await self._local.peek(bucket, key)
+        if not self._resting():
+            try:
+                async with asyncio.timeout(2 * REDIS_TIMEOUT_S):
+                    return max(local, await self._peek(bucket, key))
+            except (RedisError, OSError, TimeoutError):
+                self._failed()
+        return local
+
+    async def _hit(self, bucket: str, key: str) -> RateDecision:
         limit, window = LIMITS[bucket]
         now = time.time()
         slot = int(now // window)
@@ -92,12 +134,13 @@ class RedisRateLimiter:
         reset = int((slot + 1) * window - now) + 1
         return RateDecision(int(count) <= limit, limit, max(0, limit - int(count)), reset)
 
-    async def peek(self, bucket: str, key: str) -> int:
+    async def _peek(self, bucket: str, key: str) -> int:
         _, window = LIMITS[bucket]
         value = await self._redis.get(f"rl:{bucket}:{key}:{int(time.time() // window)}")
         return int(value or 0)
 
     async def reset(self) -> None:  # used by tests only
+        await self._local.reset()
         await self._redis.flushdb()
 
 

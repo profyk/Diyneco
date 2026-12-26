@@ -3,13 +3,16 @@
 import type { components } from "@diyneco/api-client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { type Property, formatMoney } from "./api";
 import { ApiProblem, call, problemText } from "./client";
+import { leaveToPay } from "./pay/pending";
+import { payText } from "./pay/text";
 import { useSession } from "./Session";
 
 type Booking = components["schemas"]["TravellerBooking"];
+type Online = components["schemas"]["BookingPayOptions"];
 
 export function BookingForm({ property, query }: { property: Property; query: Record<string, string> }) {
   const { customer, ready, t, locale } = useSession();
@@ -20,6 +23,10 @@ export function BookingForm({ property, query }: { property: Property; query: Re
   const [requests, setRequests] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [payment, setPayment] = useState<"at_property" | "online">("at_property");
+  const [online, setOnline] = useState<Online | null>(null); // offered only where the property takes it
+  useEffect(() => {
+    call<Online>("GET", `/marketplace/properties/${encodeURIComponent(property.slug)}/payment-options`).then(setOnline).catch(() => setOnline(null));
+  }, [property.slug]);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [done, setDone] = useState<Booking | null>(null);
@@ -73,7 +80,9 @@ export function BookingForm({ property, query }: { property: Property; query: Re
                 { idem: true },
               );
             if (made.checkout_url) {
-              router.push(`/book/pay?ref=${made.reference}`);
+              // The provider's own page; the test provider's page is ours.
+              if (new URL(made.checkout_url, window.location.href).origin === window.location.origin) router.push(`/book/pay?ref=${made.reference}`);
+              else leaveToPay({ booking: made.reference }, made.checkout_url);
               return;
             }
             setDone(made);
@@ -124,10 +133,15 @@ export function BookingForm({ property, query }: { property: Property; query: Re
                 <input type="radio" name="payment" checked={payment === "at_property"} onChange={() => setPayment("at_property")} />
                 {t.pay_at_property}
               </label>
-              <label className="flex items-center gap-2">
-                <input type="radio" name="payment" checked={payment === "online"} onChange={() => setPayment("online")} />
-                Pay online now (the room is held for 15 minutes while you pay)
-              </label>
+              {online?.available ? (
+                <>
+                  <label className="flex items-center gap-2">
+                    <input type="radio" name="payment" checked={payment === "online"} onChange={() => setPayment("online")} />
+                    {payText(locale).online_now.replace("{p}", online.provider ?? "")}
+                  </label>
+                  {online.test_mode ? <p className="text-warn">{payText(locale).test}</p> : <p className="text-muted">{payText(locale).secure.replace("{p}", online.provider ?? "")}</p>}
+                </>
+              ) : null}
             </fieldset>
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" className="mt-1" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} required />

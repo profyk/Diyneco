@@ -868,6 +868,90 @@
         "title": "AdminCheck",
         "type": "object"
       },
+      "AdminConnection": {
+        "properties": {
+          "checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          },
+          "connected_at": {
+            "format": "date-time",
+            "title": "Connected At",
+            "type": "string"
+          },
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "last_problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Problem"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "paid_count": {
+            "title": "Paid Count",
+            "type": "integer"
+          },
+          "property": {
+            "title": "Property",
+            "type": "string"
+          },
+          "property_id": {
+            "format": "uuid",
+            "title": "Property Id",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "refunds_failed": {
+            "title": "Refunds Failed",
+            "type": "integer"
+          },
+          "test_mode": {
+            "title": "Test Mode",
+            "type": "boolean"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "property_id",
+          "property",
+          "country",
+          "provider",
+          "test_mode",
+          "connected_at",
+          "checked_at",
+          "last_problem",
+          "paid_count",
+          "paid",
+          "waiting",
+          "refunds_failed"
+        ],
+        "title": "AdminConnection",
+        "type": "object"
+      },
       "AdminCountryList": {
         "properties": {
           "data": {
@@ -1710,6 +1794,30 @@
         "title": "AdminInvoiceRow",
         "type": "object"
       },
+      "AdminOnlinePayments": {
+        "properties": {
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/AdminConnection"
+            },
+            "title": "Connections",
+            "type": "array"
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/AdminProvider"
+            },
+            "title": "Providers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "providers",
+          "connections"
+        ],
+        "title": "AdminOnlinePayments",
+        "type": "object"
+      },
       "AdminPaymentList": {
         "properties": {
           "data": {
@@ -1861,6 +1969,72 @@
           "created_at"
         ],
         "title": "AdminPaymentRow",
+        "type": "object"
+      },
+      "AdminProvider": {
+        "properties": {
+          "connections": {
+            "title": "Connections",
+            "type": "integer"
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "currencies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Currencies",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "sandbox": {
+            "title": "Sandbox",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "description",
+          "sandbox",
+          "countries",
+          "currencies",
+          "enabled",
+          "note",
+          "connections"
+        ],
+        "title": "AdminProvider",
         "type": "object"
       },
       "AdminRoomType": {
@@ -4351,6 +4525,44 @@
           "version"
         ],
         "title": "BookingOut",
+        "type": "object"
+      },
+      "BookingPayOptions": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "methods": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Methods",
+            "type": "array"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "test_mode": {
+            "title": "Test Mode",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available",
+          "provider",
+          "methods",
+          "test_mode"
+        ],
+        "title": "BookingPayOptions",
         "type": "object"
       },
       "BookingRoomType": {
@@ -7422,6 +7634,223 @@
           "trading_name"
         ],
         "title": "CompanySettingsPut",
+        "type": "object"
+      },
+      "ConnectionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "credentials": {
+            "maxProperties": 20,
+            "patternProperties": {
+              "^[a-zA-Z_]{2,40}$": {
+                "anyOf": [
+                  {
+                    "maxLength": 500,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "title": "Credentials",
+            "type": "object"
+          },
+          "for_bookings": {
+            "default": true,
+            "title": "For Bookings",
+            "type": "boolean"
+          },
+          "for_restaurant": {
+            "default": true,
+            "title": "For Restaurant",
+            "type": "boolean"
+          },
+          "for_stays": {
+            "default": true,
+            "title": "For Stays",
+            "type": "boolean"
+          },
+          "methods": {
+            "items": {
+              "pattern": "^[a-zA-Z_]{2,40}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Methods",
+            "type": "array"
+          },
+          "provider": {
+            "pattern": "^[a-zA-Z_]{2,40}$",
+            "title": "Provider",
+            "type": "string"
+          },
+          "test_mode": {
+            "default": false,
+            "title": "Test Mode",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "methods",
+          "provider"
+        ],
+        "title": "ConnectionIn",
+        "type": "object"
+      },
+      "ConnectionOut": {
+        "properties": {
+          "checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          },
+          "connected_at": {
+            "format": "date-time",
+            "title": "Connected At",
+            "type": "string"
+          },
+          "credentials": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Credentials",
+            "type": "object"
+          },
+          "for_bookings": {
+            "title": "For Bookings",
+            "type": "boolean"
+          },
+          "for_restaurant": {
+            "title": "For Restaurant",
+            "type": "boolean"
+          },
+          "for_stays": {
+            "title": "For Stays",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Problem"
+          },
+          "methods": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Methods",
+            "type": "array"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "taking_payments": {
+            "title": "Taking Payments",
+            "type": "boolean"
+          },
+          "test_mode": {
+            "title": "Test Mode",
+            "type": "boolean"
+          },
+          "webhook_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Webhook Url"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "label",
+          "test_mode",
+          "taking_payments",
+          "credentials",
+          "methods",
+          "for_stays",
+          "for_restaurant",
+          "for_bookings",
+          "webhook_url",
+          "checked_at",
+          "last_problem",
+          "connected_at"
+        ],
+        "title": "ConnectionOut",
+        "type": "object"
+      },
+      "ConnectionUses": {
+        "additionalProperties": false,
+        "properties": {
+          "for_bookings": {
+            "default": true,
+            "title": "For Bookings",
+            "type": "boolean"
+          },
+          "for_restaurant": {
+            "default": true,
+            "title": "For Restaurant",
+            "type": "boolean"
+          },
+          "for_stays": {
+            "default": true,
+            "title": "For Stays",
+            "type": "boolean"
+          },
+          "methods": {
+            "items": {
+              "pattern": "^[a-zA-Z_]{2,40}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Methods",
+            "type": "array"
+          }
+        },
+        "required": [
+          "methods"
+        ],
+        "title": "ConnectionUses",
         "type": "object"
       },
       "Contact": {
@@ -12275,6 +12704,117 @@
           }
         },
         "title": "GuestPatch",
+        "type": "object"
+      },
+      "GuestPaymentOut": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "applied": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "checkout_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkout Url"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "property": {
+            "title": "Property",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "stay",
+              "restaurant"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "refunded": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "sandbox": {
+            "title": "Sandbox",
+            "type": "boolean"
+          },
+          "settled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settled At"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "succeeded",
+              "failed",
+              "cancelled",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "test_mode": {
+            "title": "Test Mode",
+            "type": "boolean"
+          },
+          "tip": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "property",
+          "reference",
+          "status",
+          "amount",
+          "tip",
+          "total",
+          "applied",
+          "refunded",
+          "test_mode",
+          "sandbox",
+          "provider",
+          "checkout_url",
+          "created_at",
+          "settled_at"
+        ],
+        "title": "GuestPaymentOut",
         "type": "object"
       },
       "GuestRecordCreate": {
@@ -18976,6 +19516,353 @@
         "title": "OnboardingStep",
         "type": "object"
       },
+      "OnlinePaymentList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/OnlinePaymentOut"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "title": "OnlinePaymentList",
+        "type": "object"
+      },
+      "OnlinePaymentOut": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "applied": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "check_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "guest": {
+            "title": "Guest",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "provider_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Ref"
+          },
+          "purpose": {
+            "enum": [
+              "stay",
+              "restaurant"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "refundable": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "settled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settled At"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "succeeded",
+              "failed",
+              "cancelled",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stay_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stay Id"
+          },
+          "test_mode": {
+            "title": "Test Mode",
+            "type": "boolean"
+          },
+          "tip": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "tip_applied": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "stay_id",
+          "check_id",
+          "reference",
+          "guest",
+          "provider",
+          "provider_ref",
+          "status",
+          "amount",
+          "tip",
+          "applied",
+          "tip_applied",
+          "refundable",
+          "test_mode",
+          "created_at",
+          "settled_at"
+        ],
+        "title": "OnlinePaymentOut",
+        "type": "object"
+      },
+      "OnlinePaymentSetup": {
+        "properties": {
+          "connection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConnectionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderOut"
+            },
+            "title": "Providers",
+            "type": "array"
+          },
+          "return_url": {
+            "title": "Return Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "return_url",
+          "providers",
+          "connection"
+        ],
+        "title": "OnlinePaymentSetup",
+        "type": "object"
+      },
+      "OnlineRefundList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/OnlineRefundOut"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "OnlineRefundList",
+        "type": "object"
+      },
+      "OnlineRefundOut": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "asked_by_me": {
+            "title": "Asked By Me",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "not_needed",
+              "booking",
+              "staff"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "payment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Id"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "purpose": {
+            "enum": [
+              "stay",
+              "restaurant",
+              "booking"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By"
+          },
+          "settled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settled At"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "declined",
+              "queued",
+              "sent",
+              "succeeded",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "test_mode": {
+            "title": "Test Mode",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "payment_id",
+          "purpose",
+          "reference",
+          "kind",
+          "amount",
+          "reason",
+          "status",
+          "problem",
+          "test_mode",
+          "requested_by",
+          "asked_by_me",
+          "decided_by",
+          "created_at",
+          "settled_at"
+        ],
+        "title": "OnlineRefundOut",
+        "type": "object"
+      },
       "OpenBalance": {
         "properties": {
           "balance": {
@@ -20445,6 +21332,87 @@
           "expires_at"
         ],
         "title": "PairingOut",
+        "type": "object"
+      },
+      "PayIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tip": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "PayIn",
+        "type": "object"
+      },
+      "PayOptions": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "due": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "methods": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Methods",
+            "type": "array"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "test_mode": {
+            "title": "Test Mode",
+            "type": "boolean"
+          },
+          "wait": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait"
+          }
+        },
+        "required": [
+          "available",
+          "provider",
+          "methods",
+          "test_mode",
+          "due",
+          "wait"
+        ],
+        "title": "PayOptions",
         "type": "object"
       },
       "PaymentByMethod": {
@@ -23934,6 +24902,157 @@
         "title": "PropertyPage",
         "type": "object"
       },
+      "ProviderField": {
+        "properties": {
+          "help": {
+            "title": "Help",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "secret": {
+            "title": "Secret",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "help",
+          "secret",
+          "required",
+          "options"
+        ],
+        "title": "ProviderField",
+        "type": "object"
+      },
+      "ProviderMethod": {
+        "properties": {
+          "help": {
+            "title": "Help",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "help"
+        ],
+        "title": "ProviderMethod",
+        "type": "object"
+      },
+      "ProviderOption": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "ProviderOption",
+        "type": "object"
+      },
+      "ProviderOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderField"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "methods": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderMethod"
+            },
+            "title": "Methods",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "sandbox": {
+            "title": "Sandbox",
+            "type": "boolean"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "description",
+          "sandbox",
+          "available",
+          "note",
+          "methods",
+          "fields",
+          "steps"
+        ],
+        "title": "ProviderOut",
+        "type": "object"
+      },
       "ProviderStatusOut": {
         "properties": {
           "bank_details_set": {
@@ -23976,6 +25095,32 @@
           "bank_details_set"
         ],
         "title": "ProviderStatusOut",
+        "type": "object"
+      },
+      "ProviderSwitch": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "ProviderSwitch",
         "type": "object"
       },
       "PublicEntry": {
@@ -25468,6 +26613,46 @@
           }
         },
         "title": "RefreshRequest",
+        "type": "object"
+      },
+      "RefundDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "approve": {
+            "title": "Approve",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "approve"
+        ],
+        "title": "RefundDecision",
+        "type": "object"
+      },
+      "RefundIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "RefundIn",
         "type": "object"
       },
       "RefundOut": {
@@ -30029,6 +31214,24 @@
           "message"
         ],
         "title": "SignupResponse",
+        "type": "object"
+      },
+      "SimulatedOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "enum": [
+              "succeeded",
+              "failed"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "title": "SimulatedOutcome",
         "type": "object"
       },
       "SiteSeo": {
@@ -35722,6 +36925,19 @@
         "title": "WebhookOut",
         "type": "object"
       },
+      "WebhookReceived": {
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "WebhookReceived",
+        "type": "object"
+      },
       "WebhookStatusChange": {
         "additionalProperties": false,
         "properties": {
@@ -40771,6 +41987,81 @@
           }
         },
         "summary": "Metrics",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/online-payments": {
+      "get": {
+        "description": "Which properties are connected and whether their payments work. No guest data.",
+        "operationId": "admin_overview_api_v1_admin_online_payments_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOnlinePayments"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Admin Overview",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/online-payments/providers/{name}": {
+      "put": {
+        "description": "Pauses a provider for every property, or switches it back on.",
+        "operationId": "switch_api_v1_admin_online_payments_providers__name__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderSwitch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOnlinePayments"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Switch",
         "tags": [
           "admin"
         ]
@@ -46816,6 +48107,49 @@
         ]
       }
     },
+    "/api/v1/customer/bookings/{reference}/payment-check": {
+      "post": {
+        "description": "Asks the provider about my booking's payment; a paid booking is then confirmed.",
+        "operationId": "check_booking_api_v1_customer_bookings__reference__payment_check_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference",
+            "required": true,
+            "schema": {
+              "title": "Reference",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TravellerBooking"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Booking",
+        "tags": [
+          "customer payments"
+        ]
+      }
+    },
     "/api/v1/customer/bookings/{reference}/review": {
       "post": {
         "description": "Only after the stay was checked out, once per booking, within 90 days.",
@@ -47117,6 +48451,104 @@
         "summary": "Patch Me",
         "tags": [
           "customer"
+        ]
+      }
+    },
+    "/api/v1/customer/payments/{payment_id}": {
+      "get": {
+        "description": "One of my payments, as the provider sees it now.",
+        "operationId": "my_payment_api_v1_customer_payments__payment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestPaymentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "My Payment",
+        "tags": [
+          "customer payments"
+        ]
+      }
+    },
+    "/api/v1/customer/payments/{payment_id}/test-outcome": {
+      "post": {
+        "description": "The test provider's page only (refused in production). No money moves.",
+        "operationId": "simulate_api_v1_customer_payments__payment_id__test_outcome_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulatedOutcome"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestPaymentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate",
+        "tags": [
+          "customer payments"
         ]
       }
     },
@@ -47802,6 +49234,101 @@
         ]
       }
     },
+    "/api/v1/customer/stays/{stay_id}/pay": {
+      "get": {
+        "operationId": "stay_options_api_v1_customer_stays__stay_id__pay_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stay_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Stay Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stay Options",
+        "tags": [
+          "customer payments"
+        ]
+      },
+      "post": {
+        "description": "Opens the provider's page for my hotel bill, or part of it.",
+        "operationId": "pay_stay_api_v1_customer_stays__stay_id__pay_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stay_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Stay Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestPaymentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pay Stay",
+        "tags": [
+          "customer payments"
+        ]
+      }
+    },
     "/api/v1/customer/stays/{stay_id}/requests": {
       "get": {
         "operationId": "my_requests_api_v1_customer_stays__stay_id__requests_get",
@@ -48189,6 +49716,99 @@
         "summary": "Order",
         "tags": [
           "customer tables"
+        ]
+      }
+    },
+    "/api/v1/customer/tables/{token}/pay": {
+      "get": {
+        "operationId": "table_options_api_v1_customer_tables__token__pay_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Table Options",
+        "tags": [
+          "customer payments"
+        ]
+      },
+      "post": {
+        "description": "Opens the provider's page for our table's bill, or my share of it.",
+        "operationId": "pay_table_api_v1_customer_tables__token__pay_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestPaymentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pay Table",
+        "tags": [
+          "customer payments"
         ]
       }
     },
@@ -52661,6 +54281,49 @@
         ]
       }
     },
+    "/api/v1/marketplace/properties/{slug}/payment-options": {
+      "get": {
+        "description": "Whether a booking here can be paid online.",
+        "operationId": "booking_options_api_v1_marketplace_properties__slug__payment_options_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingPayOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Booking Options",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
     "/api/v1/marketplace/properties/{slug}/reviews": {
       "get": {
         "operationId": "property_reviews_api_v1_marketplace_properties__slug__reviews_get",
@@ -54369,6 +56032,470 @@
         "summary": "Standard Layout",
         "tags": [
           "menu"
+        ]
+      }
+    },
+    "/api/v1/online-payments": {
+      "get": {
+        "operationId": "payments_api_v1_online_payments_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "succeeded",
+                    "failed",
+                    "cancelled",
+                    "expired"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "stay",
+                    "restaurant"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Purpose"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnlinePaymentList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Payments",
+        "tags": [
+          "online payments"
+        ]
+      }
+    },
+    "/api/v1/online-payments/refunds": {
+      "get": {
+        "operationId": "refund_list_api_v1_online_payments_refunds_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnlineRefundList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Refund List",
+        "tags": [
+          "online payments"
+        ]
+      }
+    },
+    "/api/v1/online-payments/refunds/{refund_id}/decision": {
+      "post": {
+        "description": "Approving takes the money off the bill and sends it back through the provider.",
+        "operationId": "decide_refund_api_v1_online_payments_refunds__refund_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "refund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Refund Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnlineRefundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Refund",
+        "tags": [
+          "online payments"
+        ]
+      }
+    },
+    "/api/v1/online-payments/refunds/{refund_id}/retry": {
+      "post": {
+        "operationId": "retry_refund_api_v1_online_payments_refunds__refund_id__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "refund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Refund Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnlineRefundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retry Refund",
+        "tags": [
+          "online payments"
+        ]
+      }
+    },
+    "/api/v1/online-payments/setup": {
+      "delete": {
+        "description": "Erases the keys. Refused while a payment or refund is under way.",
+        "operationId": "disconnect_api_v1_online_payments_setup_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnlinePaymentSetup"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Disconnect",
+        "tags": [
+          "online payments"
+        ]
+      },
+      "get": {
+        "description": "The providers this property can use, what each needs, and the connected account. A secret\nis only ever shown as set or not set.",
+        "operationId": "setup_api_v1_online_payments_setup_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnlinePaymentSetup"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Setup",
+        "tags": [
+          "online payments"
+        ]
+      },
+      "patch": {
+        "description": "Which bills guests may pay online, and with which methods.",
+        "operationId": "change_api_v1_online_payments_setup_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionUses"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnlinePaymentSetup"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change",
+        "tags": [
+          "online payments"
+        ]
+      },
+      "put": {
+        "description": "Checks the keys with the provider and stores them encrypted. An empty secret keeps the\nstored one.",
+        "operationId": "connect_api_v1_online_payments_setup_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnlinePaymentSetup"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Connect",
+        "tags": [
+          "online payments"
+        ]
+      }
+    },
+    "/api/v1/online-payments/setup/check": {
+      "post": {
+        "operationId": "check_api_v1_online_payments_setup_check_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnlinePaymentSetup"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Check",
+        "tags": [
+          "online payments"
+        ]
+      }
+    },
+    "/api/v1/online-payments/webhooks/{connection_id}": {
+      "post": {
+        "description": "A provider's signed notice (no session; the signature is the check). It only makes\nDiyneco ask the provider again.",
+        "operationId": "notice_api_v1_online_payments_webhooks__connection_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookReceived"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Notice",
+        "tags": [
+          "online payments"
+        ]
+      }
+    },
+    "/api/v1/online-payments/{payment_id}/refunds": {
+      "post": {
+        "description": "Asks for a refund; someone else has to approve it before any money moves.",
+        "operationId": "ask_refund_api_v1_online_payments__payment_id__refunds_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnlineRefundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ask Refund",
+        "tags": [
+          "online payments"
         ]
       }
     },

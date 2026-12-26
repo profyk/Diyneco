@@ -989,6 +989,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/online-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Admin Overview
+         * @description Which properties are connected and whether their payments work. No guest data.
+         */
+        get: operations["admin_overview_api_v1_admin_online_payments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/online-payments/providers/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Switch
+         * @description Pauses a provider for every property, or switches it back on.
+         */
+        put: operations["switch_api_v1_admin_online_payments_providers__name__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/owners": {
         parameters: {
             query?: never;
@@ -3082,6 +3122,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/customer/bookings/{reference}/payment-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Booking
+         * @description Asks the provider about my booking's payment; a paid booking is then confirmed.
+         */
+        post: operations["check_booking_api_v1_customer_bookings__reference__payment_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customer/bookings/{reference}/review": {
         parameters: {
             query?: never;
@@ -3194,6 +3254,46 @@ export interface paths {
         head?: never;
         /** Patch Me */
         patch: operations["patch_me_api_v1_customer_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/customer/payments/{payment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Payment
+         * @description One of my payments, as the provider sees it now.
+         */
+        get: operations["my_payment_api_v1_customer_payments__payment_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/payments/{payment_id}/test-outcome": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Simulate
+         * @description The test provider's page only (refused in production). No money moves.
+         */
+        post: operations["simulate_api_v1_customer_payments__payment_id__test_outcome_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/customer/reservations": {
@@ -3438,6 +3538,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/customer/stays/{stay_id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stay Options */
+        get: operations["stay_options_api_v1_customer_stays__stay_id__pay_get"];
+        put?: never;
+        /**
+         * Pay Stay
+         * @description Opens the provider's page for my hotel bill, or part of it.
+         */
+        post: operations["pay_stay_api_v1_customer_stays__stay_id__pay_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customer/stays/{stay_id}/requests": {
         parameters: {
             query?: never;
@@ -3558,6 +3679,27 @@ export interface paths {
          * @description Adds to the table's open bill, at the total the guest was shown.
          */
         post: operations["order_api_v1_customer_tables__token__orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/tables/{token}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Table Options */
+        get: operations["table_options_api_v1_customer_tables__token__pay_get"];
+        put?: never;
+        /**
+         * Pay Table
+         * @description Opens the provider's page for our table's bill, or my share of it.
+         */
+        post: operations["pay_table_api_v1_customer_tables__token__pay_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5263,6 +5405,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/marketplace/properties/{slug}/payment-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Booking Options
+         * @description Whether a booking here can be paid online.
+         */
+        get: operations["booking_options_api_v1_marketplace_properties__slug__payment_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/marketplace/properties/{slug}/reviews": {
         parameters: {
             query?: never;
@@ -5631,6 +5793,169 @@ export interface paths {
          * @description Adds the usual sections, categories and kitchen stations that are missing (D68).
          */
         post: operations["standard_layout_api_v1_menu_standard_layout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/online-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payments */
+        get: operations["payments_api_v1_online_payments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/online-payments/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Refund List */
+        get: operations["refund_list_api_v1_online_payments_refunds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/online-payments/refunds/{refund_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Refund
+         * @description Approving takes the money off the bill and sends it back through the provider.
+         */
+        post: operations["decide_refund_api_v1_online_payments_refunds__refund_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/online-payments/refunds/{refund_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Refund */
+        post: operations["retry_refund_api_v1_online_payments_refunds__refund_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/online-payments/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Setup
+         * @description The providers this property can use, what each needs, and the connected account. A secret
+         *     is only ever shown as set or not set.
+         */
+        get: operations["setup_api_v1_online_payments_setup_get"];
+        /**
+         * Connect
+         * @description Checks the keys with the provider and stores them encrypted. An empty secret keeps the
+         *     stored one.
+         */
+        put: operations["connect_api_v1_online_payments_setup_put"];
+        post?: never;
+        /**
+         * Disconnect
+         * @description Erases the keys. Refused while a payment or refund is under way.
+         */
+        delete: operations["disconnect_api_v1_online_payments_setup_delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Change
+         * @description Which bills guests may pay online, and with which methods.
+         */
+        patch: operations["change_api_v1_online_payments_setup_patch"];
+        trace?: never;
+    };
+    "/api/v1/online-payments/setup/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check */
+        post: operations["check_api_v1_online_payments_setup_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/online-payments/webhooks/{connection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Notice
+         * @description A provider's signed notice (no session; the signature is the check). It only makes
+         *     Diyneco ask the provider again.
+         */
+        post: operations["notice_api_v1_online_payments_webhooks__connection_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/online-payments/{payment_id}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Refund
+         * @description Asks for a refund; someone else has to approve it before any money moves.
+         */
+        post: operations["ask_refund_api_v1_online_payments__payment_id__refunds_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8549,6 +8874,38 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** AdminConnection */
+        AdminConnection: {
+            /** Checked At */
+            checked_at: string | null;
+            /**
+             * Connected At
+             * Format: date-time
+             */
+            connected_at: string;
+            /** Country */
+            country: string;
+            /** Last Problem */
+            last_problem: string | null;
+            paid: components["schemas"]["Money"];
+            /** Paid Count */
+            paid_count: number;
+            /** Property */
+            property: string;
+            /**
+             * Property Id
+             * Format: uuid
+             */
+            property_id: string;
+            /** Provider */
+            provider: string;
+            /** Refunds Failed */
+            refunds_failed: number;
+            /** Test Mode */
+            test_mode: boolean;
+            /** Waiting */
+            waiting: number;
+        };
         /** AdminCountryList */
         AdminCountryList: {
             /** Data */
@@ -8794,6 +9151,13 @@ export interface components {
             tax: components["schemas"]["SignedMoney"];
             total: components["schemas"]["SignedMoney"];
         };
+        /** AdminOnlinePayments */
+        AdminOnlinePayments: {
+            /** Connections */
+            connections: components["schemas"]["AdminConnection"][];
+            /** Providers */
+            providers: components["schemas"]["AdminProvider"][];
+        };
         /** AdminPaymentList */
         AdminPaymentList: {
             /** Data */
@@ -8850,6 +9214,27 @@ export interface components {
             refunded: components["schemas"]["SignedMoney"];
             /** Test Mode */
             test_mode: boolean;
+        };
+        /** AdminProvider */
+        AdminProvider: {
+            /** Connections */
+            connections: number;
+            /** Countries */
+            countries: string[];
+            /** Currencies */
+            currencies: string[];
+            /** Description */
+            description: string;
+            /** Enabled */
+            enabled: boolean;
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Sandbox */
+            sandbox: boolean;
         };
         /** AdminRoomType */
         AdminRoomType: {
@@ -9633,6 +10018,17 @@ export interface components {
             total: components["schemas"]["Money"];
             /** Version */
             version: number;
+        };
+        /** BookingPayOptions */
+        BookingPayOptions: {
+            /** Available */
+            available: boolean;
+            /** Methods */
+            methods: string[];
+            /** Provider */
+            provider: string | null;
+            /** Test Mode */
+            test_mode: boolean;
         };
         /** BookingRoomType */
         BookingRoomType: {
@@ -10603,6 +10999,96 @@ export interface components {
             vat_registered: boolean;
             /** Version */
             version: number;
+        };
+        /** ConnectionIn */
+        ConnectionIn: {
+            /** Credentials */
+            credentials?: {
+                [key: string]: string | null;
+            };
+            /**
+             * For Bookings
+             * @default true
+             */
+            for_bookings: boolean;
+            /**
+             * For Restaurant
+             * @default true
+             */
+            for_restaurant: boolean;
+            /**
+             * For Stays
+             * @default true
+             */
+            for_stays: boolean;
+            /** Methods */
+            methods: string[];
+            /** Provider */
+            provider: string;
+            /**
+             * Test Mode
+             * @default false
+             */
+            test_mode: boolean;
+        };
+        /** ConnectionOut */
+        ConnectionOut: {
+            /** Checked At */
+            checked_at: string | null;
+            /**
+             * Connected At
+             * Format: date-time
+             */
+            connected_at: string;
+            /** Credentials */
+            credentials: {
+                [key: string]: boolean | string | null;
+            };
+            /** For Bookings */
+            for_bookings: boolean;
+            /** For Restaurant */
+            for_restaurant: boolean;
+            /** For Stays */
+            for_stays: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Last Problem */
+            last_problem: string | null;
+            /** Methods */
+            methods: string[];
+            /** Provider */
+            provider: string;
+            /** Taking Payments */
+            taking_payments: boolean;
+            /** Test Mode */
+            test_mode: boolean;
+            /** Webhook Url */
+            webhook_url: string | null;
+        };
+        /** ConnectionUses */
+        ConnectionUses: {
+            /**
+             * For Bookings
+             * @default true
+             */
+            for_bookings: boolean;
+            /**
+             * For Restaurant
+             * @default true
+             */
+            for_restaurant: boolean;
+            /**
+             * For Stays
+             * @default true
+             */
+            for_stays: boolean;
+            /** Methods */
+            methods: string[];
         };
         /** Contact */
         Contact: {
@@ -12146,6 +12632,48 @@ export interface components {
             nationality?: string | null;
             /** Phone */
             phone?: string | null;
+        };
+        /** GuestPaymentOut */
+        GuestPaymentOut: {
+            amount: components["schemas"]["Money"];
+            applied: components["schemas"]["Money"];
+            /** Checkout Url */
+            checkout_url: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Property */
+            property: string;
+            /** Provider */
+            provider: string;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "stay" | "restaurant";
+            /** Reference */
+            reference: string;
+            refunded: components["schemas"]["Money"];
+            /** Sandbox */
+            sandbox: boolean;
+            /** Settled At */
+            settled_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "succeeded" | "failed" | "cancelled" | "expired";
+            /** Test Mode */
+            test_mode: boolean;
+            tip: components["schemas"]["Money"];
+            total: components["schemas"]["Money"];
         };
         /**
          * GuestRecordCreate
@@ -14330,6 +14858,117 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** OnlinePaymentList */
+        OnlinePaymentList: {
+            /** Data */
+            data: components["schemas"]["OnlinePaymentOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** OnlinePaymentOut */
+        OnlinePaymentOut: {
+            amount: components["schemas"]["Money"];
+            applied: components["schemas"]["Money"];
+            /** Check Id */
+            check_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Guest */
+            guest: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Provider */
+            provider: string;
+            /** Provider Ref */
+            provider_ref: string | null;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "stay" | "restaurant";
+            /** Reference */
+            reference: string;
+            refundable: components["schemas"]["Money"];
+            /** Settled At */
+            settled_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "succeeded" | "failed" | "cancelled" | "expired";
+            /** Stay Id */
+            stay_id: string | null;
+            /** Test Mode */
+            test_mode: boolean;
+            tip: components["schemas"]["Money"];
+            tip_applied: components["schemas"]["Money"];
+        };
+        /** OnlinePaymentSetup */
+        OnlinePaymentSetup: {
+            connection: components["schemas"]["ConnectionOut"] | null;
+            /** Providers */
+            providers: components["schemas"]["ProviderOut"][];
+            /** Return Url */
+            return_url: string;
+        };
+        /** OnlineRefundList */
+        OnlineRefundList: {
+            /** Data */
+            data: components["schemas"]["OnlineRefundOut"][];
+        };
+        /** OnlineRefundOut */
+        OnlineRefundOut: {
+            amount: components["schemas"]["Money"];
+            /** Asked By Me */
+            asked_by_me: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decided By */
+            decided_by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "not_needed" | "booking" | "staff";
+            /** Payment Id */
+            payment_id: string | null;
+            /** Problem */
+            problem: string | null;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "stay" | "restaurant" | "booking";
+            /** Reason */
+            reason: string;
+            /** Reference */
+            reference: string;
+            /** Requested By */
+            requested_by: string | null;
+            /** Settled At */
+            settled_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "declined" | "queued" | "sent" | "succeeded" | "failed";
+            /** Test Mode */
+            test_mode: boolean;
+        };
         /** OpenBalance */
         OpenBalance: {
             balance: components["schemas"]["SignedMoney"];
@@ -14832,6 +15471,25 @@ export interface components {
             hotel_code: string;
             /** Qr Payload */
             qr_payload: string;
+        };
+        /** PayIn */
+        PayIn: {
+            amount?: components["schemas"]["Money"] | null;
+            tip?: components["schemas"]["Money"] | null;
+        };
+        /** PayOptions */
+        PayOptions: {
+            /** Available */
+            available: boolean;
+            due: components["schemas"]["Money"];
+            /** Methods */
+            methods: string[];
+            /** Provider */
+            provider: string | null;
+            /** Test Mode */
+            test_mode: boolean;
+            /** Wait */
+            wait: string | null;
         };
         /** PaymentByMethod */
         PaymentByMethod: {
@@ -15889,6 +16547,58 @@ export interface components {
              */
             verified_at: string;
         };
+        /** ProviderField */
+        ProviderField: {
+            /** Help */
+            help: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Options */
+            options: components["schemas"]["ProviderOption"][];
+            /** Required */
+            required: boolean;
+            /** Secret */
+            secret: boolean;
+        };
+        /** ProviderMethod */
+        ProviderMethod: {
+            /** Help */
+            help: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
+        /** ProviderOption */
+        ProviderOption: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
+        /** ProviderOut */
+        ProviderOut: {
+            /** Available */
+            available: boolean;
+            /** Description */
+            description: string;
+            /** Fields */
+            fields: components["schemas"]["ProviderField"][];
+            /** Label */
+            label: string;
+            /** Methods */
+            methods: components["schemas"]["ProviderMethod"][];
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Sandbox */
+            sandbox: boolean;
+            /** Steps */
+            steps: string[];
+        };
         /** ProviderStatusOut */
         ProviderStatusOut: {
             /** Bank Details Set */
@@ -15908,6 +16618,13 @@ export interface components {
             stitch: {
                 [key: string]: unknown;
             };
+        };
+        /** ProviderSwitch */
+        ProviderSwitch: {
+            /** Enabled */
+            enabled: boolean;
+            /** Note */
+            note?: string | null;
         };
         /** PublicEntry */
         PublicEntry: {
@@ -16458,6 +17175,17 @@ export interface components {
             hotel_id?: string | null;
             /** Refresh Token */
             refresh_token?: string | null;
+        };
+        /** RefundDecision */
+        RefundDecision: {
+            /** Approve */
+            approve: boolean;
+        };
+        /** RefundIn */
+        RefundIn: {
+            amount?: components["schemas"]["Money"] | null;
+            /** Reason */
+            reason: string;
         };
         /** RefundOut */
         RefundOut: {
@@ -17783,6 +18511,14 @@ export interface components {
             message: string;
             /** Status */
             status: string;
+        };
+        /** SimulatedOutcome */
+        SimulatedOutcome: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "succeeded" | "failed";
         };
         /** SiteSeo */
         SiteSeo: {
@@ -19675,6 +20411,11 @@ export interface components {
             status: string;
             /** Url */
             url: string;
+        };
+        /** WebhookReceived */
+        WebhookReceived: {
+            /** Status */
+            status: string;
         };
         /** WebhookStatusChange */
         WebhookStatusChange: {
@@ -22340,6 +23081,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Metrics"];
+                };
+            };
+        };
+    };
+    admin_overview_api_v1_admin_online_payments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOnlinePayments"];
+                };
+            };
+        };
+    };
+    switch_api_v1_admin_online_payments_providers__name__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderSwitch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOnlinePayments"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -26503,6 +27299,37 @@ export interface operations {
             };
         };
     };
+    check_booking_api_v1_customer_bookings__reference__payment_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TravellerBooking"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     review_api_v1_customer_bookings__reference__review_post: {
         parameters: {
             query?: never;
@@ -26740,6 +27567,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_payment_api_v1_customer_payments__payment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestPaymentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    simulate_api_v1_customer_payments__payment_id__test_outcome_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulatedOutcome"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestPaymentOut"];
                 };
             };
             /** @description Validation Error */
@@ -27249,6 +28142,72 @@ export interface operations {
             };
         };
     };
+    stay_options_api_v1_customer_stays__stay_id__pay_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayOptions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pay_stay_api_v1_customer_stays__stay_id__pay_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestPaymentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_requests_api_v1_customer_stays__stay_id__requests_get: {
         parameters: {
             query?: never;
@@ -27501,6 +28460,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TableView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    table_options_api_v1_customer_tables__token__pay_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayOptions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pay_table_api_v1_customer_tables__token__pay_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestPaymentOut"];
                 };
             };
             /** @description Validation Error */
@@ -30724,6 +31749,37 @@ export interface operations {
             };
         };
     };
+    booking_options_api_v1_marketplace_properties__slug__payment_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPayOptions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     property_reviews_api_v1_marketplace_properties__slug__reviews_get: {
         parameters: {
             query?: {
@@ -31681,6 +32737,318 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StandardLayout"];
+                };
+            };
+        };
+    };
+    payments_api_v1_online_payments_get: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "succeeded" | "failed" | "cancelled" | "expired") | null;
+                purpose?: ("stay" | "restaurant") | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlinePaymentList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refund_list_api_v1_online_payments_refunds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlineRefundList"];
+                };
+            };
+        };
+    };
+    decide_refund_api_v1_online_payments_refunds__refund_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refund_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlineRefundOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_refund_api_v1_online_payments_refunds__refund_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refund_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlineRefundOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setup_api_v1_online_payments_setup_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlinePaymentSetup"];
+                };
+            };
+        };
+    };
+    connect_api_v1_online_payments_setup_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlinePaymentSetup"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    disconnect_api_v1_online_payments_setup_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlinePaymentSetup"];
+                };
+            };
+        };
+    };
+    change_api_v1_online_payments_setup_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionUses"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlinePaymentSetup"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_api_v1_online_payments_setup_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlinePaymentSetup"];
+                };
+            };
+        };
+    };
+    notice_api_v1_online_payments_webhooks__connection_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookReceived"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_refund_api_v1_online_payments__payment_id__refunds_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlineRefundOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

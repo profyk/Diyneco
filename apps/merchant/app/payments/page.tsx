@@ -1,4 +1,4 @@
-import { Payments } from "@/screens/Lists";
+import { Payments } from "@/screens/Payments";
 
 export const metadata = { title: "Payments" };
 

@@ -21,6 +21,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { useAction } from "../common";
+import { RefundQueue } from "../payments/OnlinePayments";
 import { useMe, useSession } from "../session";
 
 export function Approvals() {
@@ -52,7 +53,7 @@ export function Approvals() {
     <>
       <PageHeader
         title="Approvals"
-        description="Orders over the room-charge limit and bill adjustments wait here. Approving asks for your PIN."
+        description="Orders over the room-charge limit, bill adjustments and online refunds wait here. Approving asks for your PIN."
       />
       {approveOrder.error || approveAdjustment.error ? (
         <ErrorNotice error={approveOrder.error ?? approveAdjustment.error} className="mb-4" />
@@ -97,6 +98,11 @@ export function Approvals() {
             <EmptyState title="No orders waiting" />
           )}
         </Card>
+      ) : null}
+      {can("folio.adjust.approve") ? (
+        <div className="mb-6">
+          <RefundQueue waiting />
+        </div>
       ) : null}
       {can("folio.adjust.approve") ? (
         <Card>

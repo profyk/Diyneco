@@ -170,7 +170,7 @@ function AnonymiseDialog({ guest, onClose }: { guest: { id: string; name: string
   );
 }
 
-export function Payments() {
+export function RecordedPayments() {
   const { api } = useSession();
   const [method, setMethod] = useState<"" | "card_terminal" | "cash" | "eft">("");
   const [day, setDay] = useState(isoDay());
@@ -183,7 +183,6 @@ export function Payments() {
   });
   return (
     <>
-      <PageHeader title="Payments" description="Payments and tips recorded by staff. Tips are never hotel revenue." />
       <div className="mb-4 flex flex-wrap gap-3">
         <Input type="date" aria-label="Day" className="w-44" value={day} onChange={(e) => setDay(e.target.value)} />
         <Select aria-label="Method" className="w-48" value={method} onChange={(e) => setMethod(e.target.value as typeof method)}>

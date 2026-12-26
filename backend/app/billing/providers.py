@@ -94,9 +94,10 @@ class SandboxProvider:
 
 _CREATE = """
 mutation CreatePaymentRequest($amount: MoneyInput!, $payerReference: String!,
-    $beneficiaryReference: String!, $externalReference: String) {
+    $beneficiaryReference: String!, $externalReference: String, $merchantId: String) {
   clientPaymentInitiationRequestCreate(input: {amount: $amount, payerReference: $payerReference,
-      beneficiaryReference: $beneficiaryReference, externalReference: $externalReference}) {
+      beneficiaryReference: $beneficiaryReference, externalReference: $externalReference,
+      merchantId: $merchantId}) {
     paymentInitiationRequest { id url }
   }
 }
@@ -111,6 +112,7 @@ query GetPaymentRequestStatus($id: ID!) {
       state {
         __typename
         ... on PaymentInitiationRequestCompleted { date }
+        ... on PaymentInitiationRequestManuallyCompleted { date }
         ... on PaymentInitiationRequestCancelled { date reason }
         ... on PaymentInitiationRequestExpired { date }
       }
@@ -121,6 +123,7 @@ query GetPaymentRequestStatus($id: ID!) {
 
 _STATES: dict[str, Status] = {
     "PaymentInitiationRequestCompleted": "succeeded",
+    "PaymentInitiationRequestManuallyCompleted": "succeeded",
     "PaymentInitiationRequestCancelled": "cancelled",
     "PaymentInitiationRequestExpired": "expired",
     "PaymentInitiationRequestPending": "pending",
@@ -148,6 +151,7 @@ class StitchProvider:
     http: httpx.AsyncClient | None = None
     name: str = "stitch"
     method: str = "pay_by_bank"
+    merchant_id: str | None = None  # who receives the money; Stitch requires it or a bank account
 
     async def _post(self, url: str, **kwargs: Any) -> httpx.Response:
         if self.http is not None:
@@ -155,8 +159,10 @@ class StitchProvider:
         async with httpx.AsyncClient(timeout=15.0) as client:
             return await client.post(url, **kwargs)
 
-    async def _token(self) -> str:
-        cached = _token_cache.get(self.client_id)
+    async def _token(self, scope: str = "client_paymentrequest", *, fresh: bool = False) -> str:
+        # The secret is part of the key: a replaced or wrong one never rides on an old token.
+        cache_key = hashlib.sha256(f"{self.client_id}:{self.client_secret}:{scope}".encode()).hexdigest()
+        cached = None if fresh else _token_cache.get(cache_key)
         if cached and cached[1] > time.monotonic():
             return cached[0]
         try:
@@ -166,7 +172,7 @@ class StitchProvider:
                     "grant_type": "client_credentials",
                     "client_id": self.client_id,
                     "client_secret": self.client_secret,
-                    "scope": "client_paymentrequest",
+                    "scope": scope,
                     "audience": self.token_url,
                 },
             )
@@ -176,18 +182,20 @@ class StitchProvider:
             raise _unavailable(f"token request answered {r.status_code}")
         body = r.json()
         token = str(body["access_token"])
-        _token_cache[self.client_id] = (
+        _token_cache[cache_key] = (
             token,
             time.monotonic() + max(60, int(body.get("expires_in", 300)) - 60),
         )
         return token
 
-    async def _graphql(self, query: str, variables: dict[str, Any]) -> dict[str, Any]:
+    async def _graphql(
+        self, query: str, variables: dict[str, Any], scope: str = "client_paymentrequest"
+    ) -> dict[str, Any]:
         try:
             r = await self._post(
                 self.api_url,
                 json={"query": query, "variables": variables},
-                headers={"Authorization": f"Bearer {await self._token()}"},
+                headers={"Authorization": f"Bearer {await self._token(scope)}"},
             )
         except httpx.HTTPError as exc:
             raise _unavailable("API request failed") from exc
@@ -207,6 +215,7 @@ class StitchProvider:
                 "payerReference": "Diyneco"[:12],
                 "beneficiaryReference": reference[:20],
                 "externalReference": attempt_id,
+                "merchantId": self.merchant_id,
             },
         )
         req = data["clientPaymentInitiationRequestCreate"]["paymentInitiationRequest"]
@@ -250,6 +259,7 @@ def build(settings: Settings, card_provider: str, http: httpx.AsyncClient | None
             token_url=settings.stitch_token_url,
             api_url=settings.stitch_api_url,
             test_mode=settings.stitch_test_mode,
+            merchant_id=settings.stitch_merchant_id,
             http=http,
         )
     if card_provider == "sandbox":
@@ -271,6 +281,7 @@ def status_report(settings: Settings, card_provider: str) -> dict[str, Any]:
             "client_id_set": bool(settings.stitch_client_id),
             "client_secret_set": bool(settings.stitch_client_secret),
             "webhook_secret_set": bool(settings.stitch_webhook_secret),
+            "merchant_id_set": bool(settings.stitch_merchant_id),
             "test_mode": settings.stitch_test_mode,
             "ready": settings.stitch_configured,
         },

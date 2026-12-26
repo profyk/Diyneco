@@ -46,9 +46,12 @@ async def _online(client, me, slug: str, arrival: int, departure: int):
 
 def test_online_payment_is_off_in_production():
     assert (
-        booking_payments.available(SimpleNamespace(settings=SimpleNamespace(app_env="production"))) is False
+        booking_payments.sandbox_allowed(SimpleNamespace(settings=SimpleNamespace(app_env="production")))
+        is False
     )
-    assert booking_payments.available(SimpleNamespace(settings=SimpleNamespace(app_env="staging"))) is True
+    assert (
+        booking_payments.sandbox_allowed(SimpleNamespace(settings=SimpleNamespace(app_env="staging"))) is True
+    )
 
 
 async def test_pay_online_confirm_and_refund_on_cancel(

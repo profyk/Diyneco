@@ -1,12 +1,25 @@
 import { expect, test } from "@playwright/test";
 
-import { accounts, MARKETPLACE_URL, MERCHANT_URL, signIn, signInOwner } from "./accounts";
+import { accounts, confirmIfAsked, MARKETPLACE_URL, MERCHANT_URL, signIn, signInOwner } from "./accounts";
 
 // Ordering from the table (D119, D120): a guest scans the table's code, is told about the 10%
-// before ordering, orders onto the waiter's bill and asks for the bill with a tip.
-test("a guest orders from the table and the waiter confirms it", async ({ page, browser }) => {
-  test.setTimeout(240_000);
+// before ordering, orders onto the waiter's bill, asks for the bill with a tip and pays it on
+// their phone through the test provider (D121).
+test("a guest orders from the table, the waiter confirms it and the guest pays on their phone", async ({ page, browser }) => {
+  test.setTimeout(600_000);
   await signInOwner(page);
+  await page.goto(`${MERCHANT_URL}/settings`);
+  await page.getByRole("tab", { name: "Online payments" }).click();
+  const testProvider = page.getByRole("heading", { name: /Test/ }).locator("xpath=ancestor::*[.//button][1]");
+  const connected = page.getByRole("button", { name: "Disconnect" });
+  await expect(testProvider.getByRole("button", { name: "Connect" }).or(connected).first()).toBeVisible();
+  if (!(await connected.isVisible())) {
+    await testProvider.getByRole("button", { name: "Connect" }).click();
+    await page.getByRole("dialog", { name: /^Connect/ }).getByRole("button", { name: "Check and connect" }).click();
+    await confirmIfAsked(page, accounts.pin); // the Merchant app confirms with the PIN
+    await expect(connected).toBeVisible();
+  }
+  await page.screenshot({ path: "test-results/pay-setup.png", fullPage: true });
   await page.goto(`${MERCHANT_URL}/reservations`);
   await page.getByRole("button", { name: "Set-up" }).click();
   await page.getByRole("button", { name: "Add a restaurant or venue" }).click();
@@ -67,4 +80,21 @@ test("a guest orders from the table and the waiter confirms it", async ({ page, 
   await expect(guest.getByText("Your waiter is bringing the bill.")).toBeVisible();
   await guest.screenshot({ path: "test-results/table-bill.png", fullPage: true });
   await expect(bill.getByText(/asked for the bill and offered a tip of/)).toBeVisible({ timeout: 30_000 });
+
+  // They pay it on their phone: no card field anywhere in Diyneco, only the provider's page.
+  await expect(guest.locator("input[autocomplete^='cc-'], input[name*='card' i]")).toHaveCount(0);
+  await guest.getByRole("button", { name: /^Pay .*179[.,]50/ }).click();
+  await guest.waitForURL(/\/pay\/test/);
+  await guest.screenshot({ path: "test-results/pay-test-provider.png" });
+  await guest.getByRole("button", { name: "Simulate a successful payment" }).click();
+  await expect(guest.getByRole("heading", { name: "Payment received" })).toBeVisible({ timeout: 60_000 });
+  await guest.screenshot({ path: "test-results/pay-received.png" });
+  await guest.emulateMedia({ colorScheme: "dark" });
+  await guest.screenshot({ path: "test-results/pay-received-dark.png" });
+
+  // Staff see it as paid, without a card number in sight.
+  await page.goto(`${MERCHANT_URL}/payments`);
+  await page.getByRole("tab", { name: "Paid online" }).click();
+  await expect(page.getByRole("cell", { name: /159[.,]50|179[.,]50/ }).first()).toBeVisible();
+  await page.screenshot({ path: "test-results/pay-staff.png", fullPage: true });
 });

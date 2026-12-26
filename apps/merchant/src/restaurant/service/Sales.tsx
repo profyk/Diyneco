@@ -9,7 +9,7 @@ import { isoDay } from "../../common";
 import { useSession } from "../../session";
 import type { Outlet } from "../shared";
 
-const METHOD: Record<string, string> = { cash: "Cash", card_terminal: "Card", room_charge: "Charged to rooms" };
+const METHOD: Record<string, string> = { cash: "Cash", card_terminal: "Card", room_charge: "Charged to rooms", online: "Online" };
 
 /** What was sold on paid bills, for a day or a range. */
 export function Sales({ outlet }: { outlet: Outlet }) {

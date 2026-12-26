@@ -8,6 +8,8 @@ import { call, problemText } from "../client";
 import { type Menu, MenuView } from "../ordering/Menu";
 import { card, primary, Problem, Row, secondary, TipChoice } from "../ordering/parts";
 import { orderText } from "../ordering/text";
+import { PayPanel, usePayOptions } from "../pay/PayPanel";
+import { payText } from "../pay/text";
 import { usePolling } from "../ordering/usePolling";
 import { useSession } from "../Session";
 import { Requests } from "./Requests";
@@ -144,6 +146,8 @@ function Bill({ base, stay, busy, onTip, onLeave }: { base: string; stay: Summar
   const { locale } = useSession();
   const t = orderText(locale);
   const { data, problem } = usePolling<Folio>(`${base}/folio`);
+  const pay = usePayOptions(base).data;
+  const online = Boolean(pay?.available);
   if (!data) return <Problem text={problem} />;
   const totals = data.totals as Record<string, Money | undefined>;
   const groups = [
@@ -177,11 +181,12 @@ function Bill({ base, stay, busy, onTip, onLeave }: { base: string; stay: Summar
           )}
           <Row label={t.balance} value={formatMoney(balance, locale)} strong />
         </dl>
-        <p className="mt-3 text-sm text-muted">{t.settle}</p>
+        {online ? null : <p className="mt-3 text-sm text-muted">{t.settle}</p>}
       </section>
       {stay.tips.mode !== "off" && balance ? (
-        <TipChoice base={balance} offered={stay.tip_offer} suggested={stay.tips.suggested_bp} text={t.tip_text} t={t} locale={locale} onChoose={onTip} />
+        <TipChoice base={balance} offered={stay.tip_offer} suggested={stay.tips.suggested_bp} text={online ? payText(locale).tip_with : t.tip_text} t={t} locale={locale} onChoose={onTip} />
       ) : null}
+      {pay?.available ? <PayPanel base={base} options={pay} tip={stay.tip_offer} back="/my-stay" locale={locale} /> : null}
       {stay.check_out_requested_at ? (
         <>
           <p role="status" className="rounded-lg bg-good-bg px-4 py-3 text-good">{t.check_out_asked}</p>

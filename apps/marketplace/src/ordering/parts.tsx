@@ -40,7 +40,7 @@ export function Row({ label, value, strong }: { label: string; value: string; st
   );
 }
 
-const decimals = (currency: string) => new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+export const decimals = (currency: string) => new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
 
 /** A tip of the guest's choice. The suggestions are worked out from `base`; the server and the
  * person taking the payment decide nothing for the guest: no choice is preselected. */
