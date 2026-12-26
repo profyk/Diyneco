@@ -19,10 +19,9 @@
 - The load test has not been run: it needs a staging deployment.
 - Stitch has not been tried with a real test account. The return address on its payment link and
   its webhook signature format still need confirming there.
-- Supabase is at 0054 (2026-12-26). Migration 0055 waits until this work is on `main`.
-- If the database cannot be reached, a request can wait 60 seconds (the driver default) before it
-  fails. An unexpected server error reaches the browser without CORS headers, so the apps say
-  "Failed to fetch" instead of a readable message.
+- Supabase is at 0055 (2026-12-26), but the API on Railway is still the November build: it needs a
+  paid plan. `api.diyneco.com` has no DNS record yet.
+- The audit accepts Pillow's CVE-2026-137940 (D125): remove the exception once a fix is released.
 
 ## 2026-12-24: Restaurants, guest phones, tips and table ordering (D116 to D120)
 

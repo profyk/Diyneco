@@ -7,6 +7,8 @@ import asyncio
 import gzip
 import time
 
+import pytest
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from starlette.responses import PlainTextResponse
 from starlette.websockets import WebSocketDisconnect, WebSocketState
 
@@ -117,3 +119,29 @@ async def test_a_page_that_left_before_the_answer_is_no_error():
             raise WebSocketDisconnect(1006)
 
     await gateway.serve(Gone(), None, None)
+
+
+@pytest.mark.parametrize(
+    ("problem", "status", "code"),
+    [
+        (RuntimeError("secret detail"), 500, "INTERNAL_ERROR"),
+        (TimeoutError(), 503, "SERVICE_UNAVAILABLE"),  # opening a database connection took too long
+        (ConnectionRefusedError(), 503, "SERVICE_UNAVAILABLE"),
+        (PoolTimeoutError(), 503, "SERVICE_UNAVAILABLE"),  # every connection is in use
+    ],
+)
+async def test_the_app_can_read_an_unexpected_error(client, app_state, monkeypatch, problem, status, code):
+    async def broken(*_args: object, **_kwargs: object) -> None:
+        raise problem
+
+    monkeypatch.setattr(app_state.limiter, "hit", broken)
+    r = await client.post(
+        "/auth/login",
+        json={"email": "someone@example.com", "password": "a long password"},
+        headers={"Origin": "http://localhost:3001"},
+    )
+    assert r.status_code == status
+    assert r.headers["access-control-allow-origin"] == "http://localhost:3001"
+    assert r.json()["error"]["code"] == code
+    assert r.json()["error"]["request_id"] == r.headers["x-request-id"]
+    assert "secret detail" not in r.text
