@@ -19,7 +19,7 @@
 - The load test has not been run: it needs a staging deployment.
 - Stitch has not been tried with a real test account. The return address on its payment link and
   its webhook signature format still need confirming there.
-- Migrations 0049 to 0055 are not applied to Supabase.
+- Supabase is at 0054 (2026-12-26). Migration 0055 waits until this work is on `main`.
 - If the database cannot be reached, a request can wait 60 seconds (the driver default) before it
   fails. An unexpected server error reaches the browser without CORS headers, so the apps say
   "Failed to fetch" instead of a readable message.
