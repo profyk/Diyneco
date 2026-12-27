@@ -112,6 +112,8 @@ async def test_platform_roles(owner_engine):
         "platform.verification.read",  # D99
         "platform.verification.decide",
         "platform.listings.moderate",
+        "platform.billing.read",  # D127
+        "platform.audit.read",
     }
     assert roles["platform_website_editor"] == {"platform.website.manage", "platform.leads.read"}
     # Marketplace verification desk (D99): least privilege per role.
@@ -125,7 +127,34 @@ async def test_platform_roles(owner_engine):
         "platform.metrics",
         "platform.tenants.read",
         "platform.verification.read",
+        "platform.billing.read",
+        "platform.audit.read",
     }
+    # Narrower roles and read-only billing (D127).
+    assert roles["platform_finance_admin"] == {
+        "platform.metrics",
+        "platform.tenants.read",
+        "platform.billing.read",
+    }
+    assert roles["platform_billing_manager"] == roles["platform_finance_admin"] | {"platform.billing.manage"}
+    assert roles["platform_customer_success"] == {
+        "platform.metrics",
+        "platform.tenants.read",
+        "platform.tenants.manage",
+        "platform.support",
+    }
+    assert roles["platform_sales"] == {"platform.metrics", "platform.tenants.read", "platform.leads.read"}
+    assert roles["platform_country_manager"] == {
+        "platform.metrics",
+        "platform.tenants.read",
+        "platform.countries.manage",
+    }
+    assert roles["platform_legal_officer"] == {"platform.legal.manage"}
+    assert roles["platform_technical_operator"] == {"platform.metrics", "platform.flags.manage"}
+    # Staff accounts and company details stay with the owner.
+    for role, perms in roles.items():
+        if role != "platform_super_admin":
+            assert not perms & {"platform.staff.manage", "platform.company.manage"}, role
     assert "platform.verification.decide" not in roles["platform_compliance_officer"]
     assert "platform.verification.decide" not in roles["platform_finance_admin"]
     # Neither platform role holds any hotel permission.

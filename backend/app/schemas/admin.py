@@ -209,3 +209,24 @@ class ActivityEvent(BaseModel):
 class ActivityList(BaseModel):
     data: list[ActivityEvent]
     next_cursor: str | None = None
+
+
+class StaffAuditEntry(BaseModel):
+    """Something a Diyneco staff member did (D127)."""
+
+    id: int
+    created_at: datetime
+    actor_id: uuid.UUID | None
+    actor_label: str
+    action: str
+    entity_type: str | None
+    entity_id: uuid.UUID | None
+    hotel_id: uuid.UUID | None
+    hotel_name: str | None
+    reason: str | None
+    details: dict[str, Any] | None
+
+
+class StaffAuditList(BaseModel):
+    data: list[StaffAuditEntry]
+    next_cursor: str | None = None

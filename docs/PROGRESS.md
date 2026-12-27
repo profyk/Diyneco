@@ -7,6 +7,8 @@
 - The API and worker on Railway run `main` again (paid plan); the marketplace may call the API.
 - One owner: migration 0056 lets a single account hold the Super Admin role, the API refuses to
   give it or to change the owner's account, and the Admin panel shows it as Owner.
+- Six narrower staff roles, read-only billing, an audit trail of Diyneco staff and a test that calls
+  every API route as people it is not assigned to (migration 0057, D127).
 
 ## 2026-12-26: Online payments into the property's own account (D121)
 

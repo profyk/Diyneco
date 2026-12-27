@@ -30,6 +30,7 @@ admin_router = APIRouter(prefix="/admin/hotels/{hotel_id}/invoices", tags=["admi
 router = APIRouter(prefix="/subscription/invoices", tags=["subscription"])
 
 BillingManage = Annotated[Principal, Depends(require_permission("platform.billing.manage"))]
+BillingRead = Annotated[Principal, Depends(require_permission("platform.billing.read"))]
 SubscriptionRead = Annotated[Principal, Depends(require_permission("subscription.read"))]
 
 
@@ -42,7 +43,7 @@ def _out(data: dict[str, Any]) -> dict[str, Any]:
 
 @admin_router.get("", response_model=SubscriptionInvoiceList)
 async def admin_list(
-    hotel_id: uuid.UUID, request: Request, uow: Uow, principal: BillingManage
+    hotel_id: uuid.UUID, request: Request, uow: Uow, principal: BillingRead
 ) -> dict[str, Any]:
     ctx = principal.for_hotel(request, hotel_id)
     await _enter(uow, ctx)
@@ -148,7 +149,7 @@ async def resend(
 
 @admin_router.get("/{invoice_id}/pdf", response_model=PdfLink)
 async def admin_pdf(
-    hotel_id: uuid.UUID, invoice_id: uuid.UUID, request: Request, uow: Uow, principal: BillingManage
+    hotel_id: uuid.UUID, invoice_id: uuid.UUID, request: Request, uow: Uow, principal: BillingRead
 ) -> dict[str, str]:
     ctx = principal.for_hotel(request, hotel_id)
     await _enter(uow, ctx)

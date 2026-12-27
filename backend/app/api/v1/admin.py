@@ -20,6 +20,7 @@ from app.schemas.admin import (
     Health,
     HotelStatusOut,
     Metrics,
+    StaffAuditList,
     SubscriptionOut,
     SubscriptionPut,
     SupportAccessOut,
@@ -42,6 +43,7 @@ TenantsManage = Annotated[Principal, Depends(require_permission("platform.tenant
 BillingManage = Annotated[Principal, Depends(require_permission("platform.billing.manage"))]
 FlagsManage = Annotated[Principal, Depends(require_permission("platform.flags.manage"))]
 Support = Annotated[Principal, Depends(require_permission("platform.support"))]
+AuditTrailRead = Annotated[Principal, Depends(require_permission("platform.audit.read"))]
 AuditRead = Annotated[Principal, Depends(require_permission("audit.read"))]
 HotelUpdate = Annotated[Principal, Depends(require_permission("hotel.update"))]
 
@@ -92,6 +94,19 @@ async def activity(
     uow: Uow, principal: PlatformMetrics, hours: Annotated[int, Query(ge=1, le=24)] = 24
 ) -> dict[str, Any]:
     return {"data": await svc.activity(uow, hours), "next_cursor": None}
+
+
+@router.get("/audit", response_model=StaffAuditList)
+async def staff_audit(
+    uow: Uow,
+    principal: AuditTrailRead,
+    action: Annotated[str | None, Query(pattern=r"^[a-z][a-z_.]{0,60}$")] = None,
+    actor_id: uuid.UUID | None = None,
+    before: Annotated[int | None, Query(ge=1)] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> dict[str, Any]:
+    """What Diyneco staff did, newest first; `action` matches the start of the action's name."""
+    return await svc.staff_audit(uow, action, actor_id, before, limit)
 
 
 async def _status(

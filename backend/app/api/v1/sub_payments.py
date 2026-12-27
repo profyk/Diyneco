@@ -51,6 +51,7 @@ admin_router = APIRouter(prefix="/admin", tags=["admin"])
 SubscriptionRead = Annotated[Principal, Depends(require_permission("subscription.read"))]
 SubscriptionManage = Annotated[Principal, Depends(require_permission("subscription.manage"))]
 BillingManage = Annotated[Principal, Depends(require_permission("platform.billing.manage"))]
+BillingRead = Annotated[Principal, Depends(require_permission("platform.billing.read"))]
 
 
 def _dump(model: Any, data: dict[str, Any]) -> dict[str, Any]:
@@ -161,7 +162,7 @@ async def stitch_webhook(request: Request, uow: Uow) -> dict[str, str]:
 
 @admin_router.get("/hotels/{hotel_id}/payments", response_model=PaymentList)
 async def hotel_payments(
-    hotel_id: uuid.UUID, request: Request, uow: Uow, principal: BillingManage
+    hotel_id: uuid.UUID, request: Request, uow: Uow, principal: BillingRead
 ) -> dict[str, Any]:
     ctx = principal.for_hotel(request, hotel_id)
     await _enter(uow, ctx)
@@ -254,7 +255,7 @@ async def _range(uow: Uow, start: date | None, end: date | None) -> tuple[date, 
 @admin_router.get("/billing/summary", response_model=BillingSummary)
 async def billing_summary(
     uow: Uow,
-    principal: BillingManage,
+    principal: BillingRead,
     start: Annotated[date | None, Query(alias="from")] = None,
     end: Annotated[date | None, Query(alias="to")] = None,
 ) -> Response:
@@ -269,7 +270,7 @@ Format = Literal["json", "csv"]
 @admin_router.get("/billing/invoices", response_model=AdminInvoiceList)
 async def billing_invoices(
     uow: Uow,
-    principal: BillingManage,
+    principal: BillingRead,
     q: Annotated[str | None, Query(max_length=100)] = None,
     status: Literal["issued", "partially_paid", "paid", "overdue", "void", "credited"] | None = None,
     start: Annotated[date | None, Query(alias="from")] = None,
@@ -305,7 +306,7 @@ async def billing_invoices(
 @admin_router.get("/billing/payments", response_model=AdminPaymentList)
 async def billing_payments(
     uow: Uow,
-    principal: BillingManage,
+    principal: BillingRead,
     q: Annotated[str | None, Query(max_length=100)] = None,
     reconciliation: Literal["unreconciled", "matched", "disputed"] | None = None,
     start: Annotated[date | None, Query(alias="from")] = None,
@@ -336,12 +337,12 @@ async def billing_payments(
 
 @admin_router.get("/billing/webhooks", response_model=WebhookEventList)
 async def billing_webhooks(
-    uow: Uow, principal: BillingManage, limit: Annotated[int, Query(ge=1, le=500)] = 50
+    uow: Uow, principal: BillingRead, limit: Annotated[int, Query(ge=1, le=500)] = 50
 ) -> dict[str, Any]:
     return {"data": await billing_admin.webhooks(uow, limit)}
 
 
 @admin_router.get("/billing/provider", response_model=ProviderStatusOut)
-async def billing_provider(request: Request, uow: Uow, principal: BillingManage) -> dict[str, Any]:
+async def billing_provider(request: Request, uow: Uow, principal: BillingRead) -> dict[str, Any]:
     """Which payment provider is selected and whether it is ready here; never a secret."""
     return await billing_admin.provider_status(uow, state_of(request).settings)
