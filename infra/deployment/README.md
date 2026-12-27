@@ -133,8 +133,9 @@ exists, runs `alembic upgrade head` and the migration check as the owner role, p
 the five web apps on Vercel, then runs `infra/deployment/smoke.sh`. Once staging is checked,
 run it again with `production` and the same commit.
 
-**First Super Admin** (once per environment, from a trusted machine, never in CI logs, since
-the script prints a one-time link to choose a password):
+**The owner, the one Super Admin** (D126; once per environment, and the script refuses a
+second; from a trusted machine, never in CI logs, since the script prints a one-time link to
+choose a password):
 
 ```
 docker run --rm --env-file prod.env ghcr.io/<owner>/<repo>/backend:production \
@@ -247,7 +248,7 @@ uv run python scripts/restore_drill.py --source-url "$RESTORED_FROM" --target-ur
 - [ ] External penetration test of the staging environment, findings fixed.
 - [ ] Load test on staging meets the targets in `infra/loadtest/locustfile.py`.
 - [ ] Restore drill run against a real backup.
-- [ ] First Super Admin created with `uv run python scripts/create_platform_admin.py --email ...
+- [ ] The owner (the one Super Admin, D126) created with `uv run python scripts/create_platform_admin.py --email ...
       --name ...` (prints a one-time link to choose a password), then further Diyneco staff
       invited from Admin > Diyneco staff (D71);
       break-glass procedure documented. Do not run `scripts/seed_dev.py` or

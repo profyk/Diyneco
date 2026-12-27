@@ -62,7 +62,7 @@ const NAV: { title?: string; items: Entry[] }[] = [
 ];
 
 const ROLE_NAMES: Record<string, string> = {
-  platform_super_admin: "Super Admin",
+  platform_super_admin: "Owner",
   platform_support: "Support",
   platform_website_editor: "Website editor",
   platform_operations_admin: "Operations admin",
