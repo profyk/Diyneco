@@ -1,7 +1,7 @@
 "use client";
 
 import { connectRealtime, type RealtimeStatus } from "@diyneco/api-client";
-import { AppShell, Badge, Button, cn, Icon, type NavGroup, Spinner } from "@diyneco/shared-ui";
+import { AppShell, Badge, Button, cn, EmptyState, Icon, type NavGroup, Spinner } from "@diyneco/shared-ui";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -67,6 +67,9 @@ function Shell({ children }: { children: ReactNode }) {
   const { state, can, signOut } = useSession();
   const live = useLive();
   if (state.status !== "signed-in") return null;
+  // An address typed by hand gets a plain answer, not an empty screen; the API refuses it too.
+  const entry = NAV.flatMap((g) => g.items).find((n) => n.href !== "/" && (pathname === n.href || pathname.startsWith(`${n.href}/`)));
+  const blocked = entry !== undefined && entry.perm !== undefined && !can(entry.perm);
   const groups: NavGroup[] = NAV.map((g) => ({
     title: g.title,
     items: g.items.filter((n) => !n.perm || can(n.perm)).map(({ href, label, icon }) => ({ href, label, icon })),
@@ -93,7 +96,7 @@ function Shell({ children }: { children: ReactNode }) {
         </Badge>
       }
     >
-      {children}
+      {blocked ? <EmptyState title="This page isn't part of your role" body="Ask the Diyneco owner if you need it." /> : children}
     </AppShell>
   );
 }

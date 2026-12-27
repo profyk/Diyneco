@@ -1,7 +1,7 @@
 "use client";
 
 import { connectRealtime, ok, type RealtimeStatus } from "@diyneco/api-client";
-import { AppShell, Badge, cn, type IconName, type NavGroup, Spinner, useToast } from "@diyneco/shared-ui";
+import { AppShell, Badge, cn, EmptyState, type IconName, type NavGroup, Spinner, useToast } from "@diyneco/shared-ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -181,6 +181,9 @@ function Shell({ children }: { children: ReactNode }) {
   const portfolio = me.roles.some((r) => PORTFOLIO.includes(r)) || hotels.some((h) => h.roles.some((r) => PORTFOLIO.includes(r)));
   const owner = me.roles.includes("hotel_owner") || hotels.some((h) => h.roles.includes("hotel_owner"));
   const allowed = (n: Entry) => (n.owner ? portfolio : n.perm ? can(n.perm) : n.any ? n.any.some(can) : true);
+  // An address typed by hand gets a plain answer, not an empty screen; the API refuses it too.
+  const entry = NAV.flatMap((g) => g.items).find((n) => n.href !== "/" && (pathname === n.href || pathname.startsWith(`${n.href}/`)));
+  const blocked = entry !== undefined && !entry.owner && !allowed(entry);
   const waiting = requests.data?.summary.open ?? 0;
   const groups: NavGroup[] = NAV.map((g) => ({
     title: g.title,
@@ -245,7 +248,7 @@ function Shell({ children }: { children: ReactNode }) {
         ) : null
       }
     >
-      {children}
+      {blocked ? <EmptyState title="This page isn't part of your role" body="Ask your manager if you need it." /> : children}
     </AppShell>
   );
 }

@@ -49,7 +49,7 @@ export function Dashboard() {
       />
       <div className="flex flex-col gap-6">
         <Today />
-        {can("hotel.read") ? <Setup /> : null}
+        {can("hotel.update") ? <Setup /> : null}
         {can("reports.read") || can("reports.finance") ? <Trends /> : null}
         {can("orders.read") ? <LiveOrders /> : null}
       </div>
