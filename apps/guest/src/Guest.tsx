@@ -237,7 +237,7 @@ function Room({ onUnpaired }: { onUnpaired: () => void }) {
               window.scrollTo({ top: 0 });
             }}
             className={cn(
-              "flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl px-1 text-sm font-medium transition active:scale-[0.97] lg:min-h-20 lg:flex-none",
+              "flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl text-[11px] font-medium sm:px-1 sm:text-sm transition active:scale-[0.97] lg:min-h-20 lg:flex-none",
               tab === t.key ? "bg-tint font-semibold text-blue" : "text-muted",
             )}
           >
@@ -246,7 +246,7 @@ function Room({ onUnpaired }: { onUnpaired: () => void }) {
           </button>
         ))}
       </nav>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="mx-auto flex w-full min-w-0 max-w-7xl flex-1 flex-col">
         <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 lg:px-10 lg:pt-7">
           <div>
             <p className="font-display text-xl font-semibold text-ink">{hotel.name}</p>
@@ -288,7 +288,7 @@ function HomeTab({ go }: { go: (t: Tab) => void }) {
     { tab: "info", title: "About the hotel", text: "Wi-Fi, checkout, facilities and contacts", icon: "book" },
   ];
   return (
-    <section className="mx-auto flex max-w-5xl flex-col gap-6">
+    <section className="flex flex-col gap-6">
       <div>
         <h1 className="font-display text-4xl font-semibold tracking-tight text-ink lg:text-5xl">Good {hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}</h1>
         <p className="mt-2 text-xl text-muted">What can we do for you?</p>
@@ -310,15 +310,15 @@ function HomeTab({ go }: { go: (t: Tab) => void }) {
             type="button"
             onClick={() => go(d.tab)}
             className={cn(
-              "flex min-h-44 flex-col justify-between rounded-3xl p-6 text-left transition active:scale-[0.99]",
+              "flex min-h-24 items-center gap-4 rounded-3xl p-5 text-left transition active:scale-[0.99] sm:min-h-44 sm:flex-col sm:items-start sm:justify-between sm:p-6",
               i === 0 ? "bg-brand text-on-brand" : "border border-line bg-surface text-ink shadow-card",
             )}
           >
-            <span className={cn("flex size-14 items-center justify-center rounded-2xl", i === 0 ? "bg-white/15" : "bg-tint text-blue")}>
+            <span className={cn("flex size-14 shrink-0 items-center justify-center rounded-2xl", i === 0 ? "bg-white/15" : "bg-tint text-blue")}>
               <Icon name={d.icon} className="size-7" />
             </span>
             <span>
-              <span className="block font-display text-2xl font-semibold">{d.title}</span>
+              <span className="block font-display text-xl font-semibold sm:text-2xl">{d.title}</span>
               <span className={cn("mt-1 block text-base", i === 0 ? "text-on-brand/80" : "text-muted")}>{d.text}</span>
             </span>
           </button>
@@ -358,7 +358,7 @@ function MenuTab({ cart, setCart, enabled, onOrdered }: { cart: CartLine[]; setC
   const current = cats.find((c) => c.id === category) ?? cats[0];
   const count = cart.reduce((n, l) => n + l.quantity, 0);
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <div className="sticky top-0 z-10 -mx-5 mb-5 flex flex-col gap-3 bg-bg px-5 py-3 lg:-mx-10 lg:px-10">
         {sections.length > 1 ? (
           <div className="flex w-full max-w-sm gap-1 rounded-full border border-line bg-surface p-1" role="tablist" aria-label="Food or drinks">
@@ -752,7 +752,7 @@ function OrdersTab() {
   const orders = useQuery({ queryKey: ["orders"], queryFn: () => ok(api.GET("/api/v1/guest/orders")), refetchInterval: 30_000 });
   const list = orders.data?.data ?? [];
   return (
-    <section className="mx-auto flex max-w-3xl flex-col gap-4">
+    <section className="flex max-w-3xl flex-col gap-4">
       <h1 className="font-display text-3xl font-semibold text-ink">Your orders</h1>
       {orders.isLoading ? <Spinner className="mx-auto size-8 text-muted" /> : null}
       {!orders.isLoading && list.length === 0 ? <p className="rounded-[var(--radius-card)] border border-line bg-surface p-10 text-center text-lg text-muted">No orders yet. Anything you order appears here with its progress.</p> : null}
@@ -829,7 +829,7 @@ function RequestsTab() {
   });
   const rows = list.data?.data ?? [];
   return (
-    <section className="mx-auto flex max-w-5xl flex-col gap-6">
+    <section className="flex flex-col gap-6">
       <div>
         <h1 className="font-display text-3xl font-semibold text-ink">How can we help?</h1>
         <p className="mt-1 text-lg text-muted">Tap what you need and the team is told straight away.</p>
@@ -952,7 +952,7 @@ function BillTab() {
     ["Paid", "paid"],
   ];
   return (
-    <section className="mx-auto max-w-2xl">
+    <section className="max-w-2xl">
       <h1 className="mb-4 font-display text-3xl font-semibold text-ink">Your bill</h1>
       <div className="rounded-[var(--radius-card)] border border-line bg-surface p-6">
         <dl className="space-y-3 text-lg">
@@ -985,7 +985,7 @@ function InfoTab() {
   const i = info.data;
   if (!i) return <Spinner className="m-10 size-8 text-muted" />;
   return (
-    <section className="mx-auto max-w-2xl">
+    <section className="max-w-2xl">
       <div className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-line bg-surface p-6 text-lg">
         <h2 className="font-display text-2xl font-semibold">{i.hotel_name}</h2>
         <p>Checkout by {i.checkout_time.slice(0, 5)}</p>
