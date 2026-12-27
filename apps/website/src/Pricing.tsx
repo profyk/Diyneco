@@ -64,7 +64,7 @@ export function PricingTable({ plans, signupUrl }: { plans: Plans | null; signup
           </div>
         </div>
       ) : null}
-      <div className={cn("grid gap-6", plans.data.length >= 3 ? "lg:grid-cols-3" : plans.data.length === 2 ? "md:grid-cols-2" : "")}>
+      <div className={cn("grid gap-6", plans.data.length >= 3 ? "lg:grid-cols-3" : plans.data.length === 2 ? "md:grid-cols-2" : "max-w-md")}>
         {plans.data.map((p) => {
           const price = p.prices.find((x) => x.interval === interval) ?? p.prices[0];
           const limits = Object.entries(p.limits).filter(([k]) => LIMIT_LABELS[k]);

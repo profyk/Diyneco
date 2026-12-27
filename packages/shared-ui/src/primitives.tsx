@@ -9,6 +9,8 @@ import {
   useId,
 } from "react";
 
+import { Icon, type IconName } from "./icons";
+
 export function cn(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
 }
@@ -204,20 +206,32 @@ export function StatTile({
   label,
   value,
   hint,
+  icon,
+  trend,
   tone = "neutral",
 }: {
   label: ReactNode;
   value: ReactNode;
   hint?: ReactNode;
+  icon?: IconName;
+  /** A small chart under the number, e.g. a Sparkline. */
+  trend?: ReactNode;
   tone?: "neutral" | "good" | "warn" | "crit";
 }) {
   const accent = { neutral: "", good: "text-good", warn: "text-warn", crit: "text-crit" }[tone];
   return (
-    <Card className="relative overflow-hidden p-5">
-      <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-blue/70 via-teal/60 to-transparent" aria-hidden />
-      <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
-      <p className={cn("mt-1.5 font-display text-[1.7rem] font-semibold leading-tight tabular-nums text-ink", accent)}>{value}</p>
+    <Card className="flex min-w-0 flex-col p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm font-medium text-muted">{label}</p>
+        {icon ? (
+          <span className="hidden size-9 shrink-0 items-center justify-center rounded-xl bg-tint text-blue sm:flex">
+            <Icon name={icon} className="size-[18px]" />
+          </span>
+        ) : null}
+      </div>
+      <p className={cn("mt-1 break-words font-display text-xl font-semibold leading-tight tracking-tight sm:text-[1.7rem] tabular-nums text-ink", accent)}>{value}</p>
       {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
+      {trend ? <div className="mt-auto pt-3">{trend}</div> : null}
     </Card>
   );
 }

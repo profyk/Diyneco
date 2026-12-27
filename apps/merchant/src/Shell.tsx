@@ -159,7 +159,7 @@ function LiveBadge({ live }: { live: RealtimeStatus }) {
 
 function CountBadge({ n }: { n: number }) {
   return n > 0 ? (
-    <span className="min-w-5 rounded-full bg-[#2cc9c0] px-1.5 py-0.5 text-center text-[11px] font-bold leading-none text-[#04293a]">{n > 99 ? "99+" : n}</span>
+    <span className="min-w-5 rounded-full bg-brand px-1.5 py-0.5 text-center text-[11px] font-semibold leading-none text-on-brand">{n > 99 ? "99+" : n}</span>
   ) : null;
 }
 
@@ -202,7 +202,7 @@ function Shell({ children }: { children: ReactNode }) {
         <select
           value={me.hotel?.id}
           onChange={(e) => void switchHotel(e.target.value)}
-          className="w-full truncate rounded-xl border border-white/15 bg-white/[0.07] px-3 py-2 text-sm font-medium text-white focus:border-[#2cc9c0] focus:outline-none [&>option]:text-ink"
+          className="w-full truncate rounded-xl border border-line bg-surface-2 px-3 py-2.5 text-sm font-medium text-ink"
         >
           {hotels.map((h) => (
             <option key={h.id} value={h.id}>
@@ -212,10 +212,10 @@ function Shell({ children }: { children: ReactNode }) {
         </select>
       </label>
     ) : (
-      <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2">
-        <p className="truncate text-sm font-medium text-white">{me.hotel?.name}</p>
+      <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2.5">
+        <p className="truncate text-sm font-medium text-ink">{me.hotel?.name}</p>
         {owner ? (
-          <Link href="/properties/new" className="shrink-0 text-xs font-medium text-[#5fe0d8] hover:underline">
+          <Link href="/properties/new" className="shrink-0 text-xs font-medium text-blue hover:underline">
             + Add
           </Link>
         ) : null}

@@ -9,6 +9,8 @@
   give it or to change the owner's account, and the Admin panel shows it as Owner.
 - Six narrower staff roles, read-only billing, an audit trail of Diyneco staff and a test that calls
   every API route as people it is not assigned to (migration 0057, D127).
+- New design for the website and marketplace landing pages, the Admin panel, the Merchant app and
+  the guest tablet, with shared charts (D128).
 
 ## 2026-12-26: Online payments into the property's own account (D121)
 

@@ -1,4 +1,4 @@
-import { Overview } from "@/screens";
+import { Overview } from "@/Overview";
 
 export const metadata = { title: "Overview" };
 

@@ -21,6 +21,8 @@ import {
   Dialog,
   ErrorNotice,
   Field,
+  Icon,
+  type IconName,
   Input,
   Spinner,
   Textarea,
@@ -38,7 +40,7 @@ type MenuItem = components["schemas"]["GuestMenuItem"];
 type ModifierGroup = components["schemas"]["ModifierGroupOut"];
 type Quote = components["schemas"]["Quote"];
 type CartLine = { key: string; item: MenuItem; quantity: number; options: string[]; note: string };
-type Tab = "menu" | "orders" | "requests" | "bill" | "info";
+type Tab = "home" | "menu" | "orders" | "requests" | "bill" | "info";
 type RequestKind = components["schemas"]["GuestRequestCreate"]["kind"];
 
 const IDLE_MS = 3 * 60_000;
@@ -105,14 +107,14 @@ function PairScreen({ onDone }: { onDone: () => void }) {
 
 function Room({ onUnpaired }: { onUnpaired: () => void }) {
   const qc = useQueryClient();
-  const [tab, setTab] = useState<Tab>("menu");
+  const [tab, setTab] = useState<Tab>("home");
   const [cart, setCart] = useState<CartLine[]>([]);
   const lastTouch = useRef(Date.now());
 
   /** Drops everything about the current guest (checkout, room move, manager reset). */
   const resetGuest = useCallback(() => {
     setCart([]);
-    setTab("menu");
+    setTab("home");
     qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "session" });
     void qc.invalidateQueries({ queryKey: ["session"] });
   }, [qc]);
@@ -170,7 +172,7 @@ function Room({ onUnpaired }: { onUnpaired: () => void }) {
     const t = setInterval(() => {
       if (Date.now() - lastTouch.current > IDLE_MS) {
         setCart([]);
-        setTab("menu");
+        setTab("home");
       }
     }, 15_000);
     return () => clearInterval(t);
@@ -203,45 +205,142 @@ function Room({ onUnpaired }: { onUnpaired: () => void }) {
     );
   }
 
-  const tabs: { key: Tab; label: string }[] = [
-    { key: "menu", label: "Menu" },
-    { key: "orders", label: "My orders" },
-    { key: "requests", label: "Requests" },
-    { key: "bill", label: "My bill" },
-    { key: "info", label: "Hotel info" },
+  const tabs: { key: Tab; label: string; icon: IconName }[] = [
+    { key: "home", label: "Home", icon: "home" },
+    { key: "menu", label: "Menu", icon: "utensils" },
+    { key: "orders", label: "My orders", icon: "receipt" },
+    { key: "requests", label: "Requests", icon: "bell" },
+    { key: "bill", label: "My bill", icon: "card" },
+    { key: "info", label: "Hotel info", icon: "book" },
+  ];
+  // A rail of large targets beside the page; on a small tablet, a bar along the bottom.
+  return (
+    <div className="flex min-h-dvh flex-col-reverse lg:flex-row" onPointerDown={() => (lastTouch.current = Date.now())}>
+      <nav
+        aria-label="Sections"
+        className="sticky bottom-0 z-20 flex shrink-0 justify-around gap-1 border-t border-line bg-surface p-2 lg:top-0 lg:h-dvh lg:w-32 lg:flex-col lg:justify-start lg:gap-2 lg:border-r lg:border-t-0 lg:p-3"
+      >
+        {hotel.logo_url ? (
+          <img src={hotel.logo_url} alt="" className="mx-auto mb-3 hidden max-h-16 w-20 object-contain lg:block" />
+        ) : (
+          <span className="mx-auto mb-3 hidden size-14 items-center justify-center rounded-2xl bg-brand font-display text-2xl font-semibold text-on-brand lg:flex" aria-hidden>
+            {(hotel.name ?? "D").charAt(0)}
+          </span>
+        )}
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            aria-current={tab === t.key ? "page" : undefined}
+            onClick={() => {
+              setTab(t.key);
+              window.scrollTo({ top: 0 });
+            }}
+            className={cn(
+              "flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl px-1 text-sm font-medium transition active:scale-[0.97] lg:min-h-20 lg:flex-none",
+              tab === t.key ? "bg-tint font-semibold text-blue" : "text-muted",
+            )}
+          >
+            <Icon name={t.icon} className="size-6" />
+            <span className="max-w-full truncate">{t.label}</span>
+          </button>
+        ))}
+      </nav>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 lg:px-10 lg:pt-7">
+          <div>
+            <p className="font-display text-xl font-semibold text-ink">{hotel.name}</p>
+            <p className="text-muted">Room {room.number}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <PhoneButton api={api} />
+            <ThemeSwitch />
+          </div>
+        </header>
+        {!s.ordering_enabled && (tab === "menu" || tab === "home") ? (
+          <p className="mx-5 mt-4 rounded-xl bg-warn-bg px-5 py-3 text-warn lg:mx-10">Room charges are paused for this room. Please contact reception.</p>
+        ) : null}
+        <main className="flex-1 px-5 pb-8 pt-6 lg:px-10">
+          {tab === "home" ? <HomeTab go={setTab} /> : null}
+          {tab === "menu" ? (
+            <MenuTab cart={cart} setCart={setCart} enabled={s.ordering_enabled} onOrdered={() => { setCart([]); setTab("orders"); }} />
+          ) : null}
+          {tab === "orders" ? <OrdersTab /> : null}
+          {tab === "requests" ? <RequestsTab /> : null}
+          {tab === "bill" ? <BillTab /> : null}
+          {tab === "info" ? <InfoTab /> : null}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+/** The welcome: what is on its way, then the four things guests come to the tablet for. */
+function HomeTab({ go }: { go: (t: Tab) => void }) {
+  const orders = useQuery({ queryKey: ["orders"], queryFn: () => ok(api.GET("/api/v1/guest/orders")), refetchInterval: 30_000 });
+  const info = useQuery({ queryKey: ["info"], queryFn: () => ok(api.GET("/api/v1/guest/info")) });
+  const onTheWay = (orders.data?.data ?? []).filter((o) => !["DELIVERED", "CLOSED", "DECLINED", "CANCELLED"].includes(o.status));
+  const hour = new Date().getHours();
+  const doors: { tab: Tab; title: string; text: string; icon: IconName }[] = [
+    { tab: "menu", title: "Order food and drinks", text: "Brought to your room and added to your bill", icon: "utensils" },
+    { tab: "requests", title: "Ask for something", text: "Towels, cleaning, a wake-up call or a repair", icon: "bell" },
+    { tab: "bill", title: "See your bill", text: "What you have spent so far", icon: "card" },
+    { tab: "info", title: "About the hotel", text: "Wi-Fi, checkout, facilities and contacts", icon: "book" },
   ];
   return (
-    <div className="flex min-h-dvh flex-col" onPointerDown={() => (lastTouch.current = Date.now())}>
-      <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 lg:px-8">
-        <div>
-          <p className="font-display text-xl font-semibold text-ink">{hotel.name}</p>
-          <p className="text-sm text-muted">Room {room.number}</p>
-        </div>
-        <div className="order-last flex gap-2 lg:order-none">
-          <PhoneButton api={api} />
-          <ThemeSwitch />
-        </div>
-        <nav className="flex gap-2 overflow-x-auto" aria-label="Sections">
-          {tabs.map((t) => (
-            <Button key={t.key} size="lg" variant={tab === t.key ? "primary" : "secondary"} aria-current={tab === t.key ? "page" : undefined} onClick={() => setTab(t.key)}>
-              {t.label}
-            </Button>
-          ))}
-        </nav>
-      </header>
-      {!s.ordering_enabled && tab === "menu" ? (
-        <p className="bg-warn-bg px-6 py-3 text-warn">Room charges are paused for this room. Please contact reception.</p>
+    <section className="mx-auto flex max-w-5xl flex-col gap-6">
+      <div>
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-ink lg:text-5xl">Good {hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}</h1>
+        <p className="mt-2 text-xl text-muted">What can we do for you?</p>
+      </div>
+      {onTheWay.map((o) => (
+        <button key={o.id} type="button" onClick={() => go("orders")} className="flex min-h-20 w-full items-center gap-4 rounded-[var(--radius-card)] bg-tint px-6 py-4 text-left">
+          <Icon name="truck" className="size-7 shrink-0 text-blue" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg font-semibold text-ink">{STEP_LABEL[o.status] ?? o.status}</span>
+            <span className="block truncate text-muted">{o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}</span>
+          </span>
+          <Icon name="chevronRight" className="size-6 shrink-0 text-muted" />
+        </button>
+      ))}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {doors.map((d, i) => (
+          <button
+            key={d.tab}
+            type="button"
+            onClick={() => go(d.tab)}
+            className={cn(
+              "flex min-h-44 flex-col justify-between rounded-3xl p-6 text-left transition active:scale-[0.99]",
+              i === 0 ? "bg-brand text-on-brand" : "border border-line bg-surface text-ink shadow-card",
+            )}
+          >
+            <span className={cn("flex size-14 items-center justify-center rounded-2xl", i === 0 ? "bg-white/15" : "bg-tint text-blue")}>
+              <Icon name={d.icon} className="size-7" />
+            </span>
+            <span>
+              <span className="block font-display text-2xl font-semibold">{d.title}</span>
+              <span className={cn("mt-1 block text-base", i === 0 ? "text-on-brand/80" : "text-muted")}>{d.text}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      {info.data ? (
+        <dl className="flex flex-wrap gap-x-10 gap-y-4 rounded-[var(--radius-card)] border border-line bg-surface px-6 py-5">
+          {[
+            ["Checkout by", info.data.checkout_time.slice(0, 5)],
+            ["Wi-Fi", info.data.wifi_name],
+            ["Reception", info.data.phone],
+          ].map(([k, v]) =>
+            v ? (
+              <div key={k}>
+                <dt className="text-sm text-muted">{k}</dt>
+                <dd className="text-lg font-semibold text-ink">{v}</dd>
+              </div>
+            ) : null,
+          )}
+        </dl>
       ) : null}
-      <main className="flex-1">
-        {tab === "menu" ? (
-          <MenuTab cart={cart} setCart={setCart} enabled={s.ordering_enabled} onOrdered={() => { setCart([]); setTab("orders"); }} />
-        ) : null}
-        {tab === "orders" ? <OrdersTab /> : null}
-        {tab === "requests" ? <RequestsTab /> : null}
-        {tab === "bill" ? <BillTab /> : null}
-        {tab === "info" ? <InfoTab /> : null}
-      </main>
-    </div>
+    </section>
   );
 }
 
@@ -259,10 +358,10 @@ function MenuTab({ cart, setCart, enabled, onOrdered }: { cart: CartLine[]; setC
   const current = cats.find((c) => c.id === category) ?? cats[0];
   const count = cart.reduce((n, l) => n + l.quantity, 0);
   return (
-    <div className="flex flex-col md:flex-row">
-      <nav className="flex gap-2 overflow-x-auto border-b border-line p-3 md:w-56 md:flex-col md:border-b-0 md:border-r" aria-label="Categories">
+    <div className="mx-auto max-w-6xl">
+      <div className="sticky top-0 z-10 -mx-5 mb-5 flex flex-col gap-3 bg-bg px-5 py-3 lg:-mx-10 lg:px-10">
         {sections.length > 1 ? (
-          <div className="flex shrink-0 gap-1 rounded-full bg-surface-2 p-1 md:mb-2" role="tablist" aria-label="Food or drinks">
+          <div className="flex w-full max-w-sm gap-1 rounded-full border border-line bg-surface p-1" role="tablist" aria-label="Food or drinks">
             {sections.map((x) => (
               <button
                 key={x}
@@ -272,49 +371,64 @@ function MenuTab({ cart, setCart, enabled, onOrdered }: { cart: CartLine[]; setC
                   setSection(x);
                   setCategory(null);
                 }}
-                className={`min-h-12 flex-1 rounded-full px-5 text-lg font-semibold ${activeSection === x ? "bg-brand text-on-brand" : "text-ink"}`}
+                className={cn("min-h-12 flex-1 rounded-full px-5 text-lg font-semibold", activeSection === x ? "bg-brand text-on-brand" : "text-ink")}
               >
                 {x === "food" ? "Food" : "Drinks"}
               </button>
             ))}
           </div>
         ) : null}
-        {cats.map((c) => (
-          <Button key={c.id} size="lg" variant={current?.id === c.id ? "primary" : "ghost"} className="shrink-0 justify-start" onClick={() => setCategory(c.id)}>
-            {c.name}
-          </Button>
-        ))}
-      </nav>
-      <section className="grid flex-1 grid-cols-1 gap-4 p-4 pb-32 sm:grid-cols-2 xl:grid-cols-3">
-        {menu.data?.service ? <ServiceNote rule={menu.data.service} className="col-span-full" /> : null}
-        {menu.isLoading ? <Spinner className="m-10 size-8 text-muted" /> : null}
+        <nav className="flex gap-2 overflow-x-auto pb-1" aria-label="Categories">
+          {cats.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              aria-current={current?.id === c.id ? "true" : undefined}
+              onClick={() => setCategory(c.id)}
+              className={cn(
+                "min-h-12 shrink-0 rounded-full border px-5 text-base font-medium transition",
+                current?.id === c.id ? "border-blue bg-tint font-semibold text-blue" : "border-line bg-surface text-ink",
+              )}
+            >
+              {c.name}
+            </button>
+          ))}
+        </nav>
+      </div>
+      {menu.data?.service ? <ServiceNote rule={menu.data.service} className="mb-4" /> : null}
+      {menu.isLoading ? <Spinner className="m-10 size-8 text-muted" /> : null}
+      <section className={cn("grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3", count > 0 && "pb-24")}>
         {current?.items.map((item) => (
           <button
             key={item.id}
             type="button"
             disabled={!item.available_now || !enabled}
             onClick={() => setPicking(item)}
-            className="flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface text-left transition active:scale-[0.99] disabled:opacity-50"
+            className="flex flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-card transition active:scale-[0.99] disabled:opacity-50"
           >
-            {item.image_url ? <img src={item.image_url} alt="" loading="lazy" className="h-44 w-full object-cover" /> : null}
-            <div className="flex flex-1 flex-col gap-1 p-4">
-              <p className="text-lg font-semibold text-ink">{item.name}</p>
-              {item.description ? <p className="line-clamp-2 text-sm text-muted">{item.description}</p> : null}
-              {item.dietary_tags.length ? <p className="text-xs text-teal">{item.dietary_tags.join(" · ").replace(/_/g, " ")}</p> : null}
-              {(item.modifier_groups as ModifierGroup[]).some((g) => g.min_select > 0) ? (
-                <p className="text-xs text-muted">Choose your options</p>
-              ) : null}
-              <div className="mt-auto flex items-center justify-between pt-2">
-                <span className="text-lg font-semibold tabular-nums text-ink">{formatMoney(item.price)}</span>
-                {!item.available_now ? <Badge>{item.next_available_at ? `From ${formatTime(item.next_available_at)}` : "Not available"}</Badge> : null}
+            {item.image_url ? <img src={item.image_url} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover" /> : null}
+            <div className="flex w-full flex-1 flex-col gap-1.5 p-5">
+              <p className="font-display text-xl font-semibold text-ink">{item.name}</p>
+              {item.description ? <p className="line-clamp-2 text-muted">{item.description}</p> : null}
+              {item.dietary_tags.length ? <p className="text-sm font-medium text-teal">{item.dietary_tags.join(" · ").replace(/_/g, " ")}</p> : null}
+              {(item.modifier_groups as ModifierGroup[]).some((g) => g.min_select > 0) ? <p className="text-sm text-muted">Choose your options</p> : null}
+              <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+                <span className="text-xl font-semibold tabular-nums text-ink">{formatMoney(item.price)}</span>
+                {item.available_now ? (
+                  <span className="flex size-11 items-center justify-center rounded-full bg-tint text-blue" aria-hidden>
+                    <Icon name="plus" className="size-6" />
+                  </span>
+                ) : (
+                  <Badge>{item.next_available_at ? `From ${formatTime(item.next_available_at)}` : "Not available"}</Badge>
+                )}
               </div>
             </div>
           </button>
         ))}
       </section>
       {count ? (
-        <div className="fixed inset-x-4 bottom-4 z-20 md:left-64">
-          <Button size="xl" className="w-full shadow-xl" onClick={() => setReview(true)}>
+        <div className="fixed inset-x-5 bottom-24 z-20 mx-auto max-w-2xl lg:bottom-6 lg:left-40">
+          <Button size="xl" className="w-full rounded-2xl shadow-float" onClick={() => setReview(true)}>
             Review order · {count} item{count === 1 ? "" : "s"}
           </Button>
         </div>
@@ -638,9 +752,10 @@ function OrdersTab() {
   const orders = useQuery({ queryKey: ["orders"], queryFn: () => ok(api.GET("/api/v1/guest/orders")), refetchInterval: 30_000 });
   const list = orders.data?.data ?? [];
   return (
-    <section className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
+    <section className="mx-auto flex max-w-3xl flex-col gap-4">
+      <h1 className="font-display text-3xl font-semibold text-ink">Your orders</h1>
       {orders.isLoading ? <Spinner className="mx-auto size-8 text-muted" /> : null}
-      {!orders.isLoading && list.length === 0 ? <p className="p-6 text-center text-muted">No orders yet.</p> : null}
+      {!orders.isLoading && list.length === 0 ? <p className="rounded-[var(--radius-card)] border border-line bg-surface p-10 text-center text-lg text-muted">No orders yet. Anything you order appears here with its progress.</p> : null}
       {list.map((o) => {
         const at = Math.max(0, STEPS.indexOf(o.status === "ASSIGNED" ? "READY" : o.status === "CLOSED" ? "DELIVERED" : o.status));
         const stopped = ["DECLINED", "CANCELLED"].includes(o.status);
@@ -672,17 +787,17 @@ function OrdersTab() {
 }
 
 // Service requests (D93): towels, cleaning, a repair or a wake-up call, sent to the team.
-const REQUESTS: { kind: RequestKind; label: string; hint: string; time?: "wake" | "checkout" }[] = [
-  { kind: "towels", label: "Fresh towels", hint: "How many, bath or hand towels?" },
-  { kind: "toiletries", label: "Toiletries", hint: "Soap, shampoo, toothbrush…" },
-  { kind: "pillows", label: "Pillows or blankets", hint: "What would you like?" },
-  { kind: "cleaning", label: "Clean my room", hint: "A good time, or anything to skip?" },
-  { kind: "turndown", label: "Turndown", hint: "Anything we should know?" },
-  { kind: "maintenance", label: "Something is broken", hint: "What isn't working?" },
-  { kind: "wake_up", label: "Wake-up call", hint: "Anything else?", time: "wake" },
-  { kind: "late_checkout", label: "Late checkout", hint: "Reception will confirm availability.", time: "checkout" },
-  { kind: "luggage", label: "Help with luggage", hint: "When should we come?" },
-  { kind: "other", label: "Something else", hint: "Tell us what you need." },
+const REQUESTS: { kind: RequestKind; icon: IconName; label: string; hint: string; time?: "wake" | "checkout" }[] = [
+  { kind: "towels", icon: "layers", label: "Fresh towels", hint: "How many, bath or hand towels?" },
+  { kind: "toiletries", icon: "sparkle", label: "Toiletries", hint: "Soap, shampoo, toothbrush…" },
+  { kind: "pillows", icon: "bed", label: "Pillows or blankets", hint: "What would you like?" },
+  { kind: "cleaning", icon: "check", label: "Clean my room", hint: "A good time, or anything to skip?" },
+  { kind: "turndown", icon: "moon", label: "Turndown", hint: "Anything we should know?" },
+  { kind: "maintenance", icon: "settings", label: "Something is broken", hint: "What isn't working?" },
+  { kind: "wake_up", icon: "sun", label: "Wake-up call", hint: "Anything else?", time: "wake" },
+  { kind: "late_checkout", icon: "calendar", label: "Late checkout", hint: "Reception will confirm availability.", time: "checkout" },
+  { kind: "luggage", icon: "briefcase", label: "Help with luggage", hint: "When should we come?" },
+  { kind: "other", icon: "plus", label: "Something else", hint: "Tell us what you need." },
 ];
 const REQUEST_LABEL = Object.fromEntries(REQUESTS.map((r) => [r.kind, r.label])) as Record<string, string>;
 const REQUEST_STATUS: Record<string, { label: string; tone: "info" | "warn" | "good" | "crit" | "neutral" }> = {
@@ -714,10 +829,10 @@ function RequestsTab() {
   });
   const rows = list.data?.data ?? [];
   return (
-    <section className="mx-auto flex max-w-4xl flex-col gap-6 p-4">
+    <section className="mx-auto flex max-w-5xl flex-col gap-6">
       <div>
-        <h2 className="font-display text-2xl font-semibold text-ink">How can we help?</h2>
-        <p className="mt-1 text-muted">Tap what you need and the team is told straight away.</p>
+        <h1 className="font-display text-3xl font-semibold text-ink">How can we help?</h1>
+        <p className="mt-1 text-lg text-muted">Tap what you need and the team is told straight away.</p>
       </div>
       {sent ? (
         <p role="status" className="rounded-lg bg-good-bg px-4 py-3 text-good">
@@ -730,8 +845,11 @@ function RequestsTab() {
             key={r.kind}
             type="button"
             onClick={() => { setSent(null); setAsking(r); }}
-            className="min-h-24 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-left text-lg font-semibold text-ink transition hover:border-blue active:scale-[0.98]"
+            className="flex min-h-32 flex-col justify-between gap-3 rounded-3xl border border-line bg-surface p-5 text-left text-lg font-semibold text-ink shadow-card transition hover:border-blue active:scale-[0.98]"
           >
+            <span className="flex size-11 items-center justify-center rounded-xl bg-tint text-blue">
+              <Icon name={r.icon} className="size-6" />
+            </span>
             {r.label}
           </button>
         ))}
@@ -834,7 +952,8 @@ function BillTab() {
     ["Paid", "paid"],
   ];
   return (
-    <section className="mx-auto max-w-xl p-4">
+    <section className="mx-auto max-w-2xl">
+      <h1 className="mb-4 font-display text-3xl font-semibold text-ink">Your bill</h1>
       <div className="rounded-[var(--radius-card)] border border-line bg-surface p-6">
         <dl className="space-y-3 text-lg">
           {rows.map(([label, key]) =>
@@ -866,7 +985,7 @@ function InfoTab() {
   const i = info.data;
   if (!i) return <Spinner className="m-10 size-8 text-muted" />;
   return (
-    <section className="mx-auto max-w-xl p-4">
+    <section className="mx-auto max-w-2xl">
       <div className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-line bg-surface p-6 text-lg">
         <h2 className="font-display text-2xl font-semibold">{i.hotel_name}</h2>
         <p>Checkout by {i.checkout_time.slice(0, 5)}</p>
