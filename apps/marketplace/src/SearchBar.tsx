@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { Icon } from "@diyneco/shared-ui";
+
 import { API_URL } from "./config";
 import { useSession } from "./Session";
 
@@ -93,17 +95,17 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: Record<
     setOpen(false);
   };
 
-  const field = "w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-ink outline-none focus:border-blue";
+  const field = "h-12 w-full rounded-xl border border-line bg-surface px-3 text-ink outline-none focus:border-blue";
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         go();
       }}
-      className={`grid gap-2 rounded-2xl bg-surface p-3 shadow-float ${compact ? "md:grid-cols-[2fr_1fr_1fr_0.7fr_0.7fr_auto]" : "md:grid-cols-[2.2fr_1fr_1fr_0.7fr_0.7fr_auto]"}`}
+      className={`grid grid-cols-2 gap-3 rounded-3xl border border-line bg-surface p-4 shadow-float ${compact ? "md:grid-cols-[2fr_1fr_1fr_0.7fr_0.7fr_auto]" : "md:grid-cols-[2.2fr_1fr_1fr_0.7fr_0.7fr_auto]"}`}
       role="search"
     >
-      <div className="relative">
+      <div className="relative max-md:col-span-2">
         <label className="mb-1 block text-xs font-medium text-muted" htmlFor="where">
           {t.where}
         </label>
@@ -129,7 +131,7 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: Record<
             {places.map((pl) => (
               <li key={`${pl.kind}-${pl.label}`}>
                 <button type="button" role="option" aria-selected="false" className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-surface-2" onMouseDown={() => pick(pl)}>
-                  <span aria-hidden>📍</span>
+                  <Icon name="pin" className="size-4 shrink-0 text-muted" />
                   <span>{pl.label}</span>
                 </button>
               </li>
@@ -137,7 +139,7 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: Record<
             {hits.map((h) => (
               <li key={h.slug}>
                 <button type="button" role="option" aria-selected="false" className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-surface-2" onMouseDown={() => router.push(`/stay/${h.slug}`)}>
-                  <span aria-hidden>🏨</span>
+                  <Icon name="building" className="size-4 shrink-0 text-muted" />
                   <span>
                     {h.name}
                     <span className="text-muted"> · {h.city ?? h.country}</span>
@@ -172,16 +174,16 @@ export function SearchBar({ initial = {}, compact = false }: { initial?: Record<
         </label>
         <input id="children" type="number" min={0} max={20} className={field} value={children} onChange={(e) => setChildren(e.target.value)} />
       </div>
-      <div className="flex items-end gap-2">
-        <button type="submit" className="h-11 flex-1 rounded-lg bg-blue px-5 font-semibold text-white hover:opacity-90">
+      <div className="flex items-end gap-2 max-md:col-span-2">
+        <button type="submit" className="h-12 flex-1 rounded-xl bg-brand px-6 font-semibold text-on-brand hover:opacity-90">
           {t.search}
         </button>
-        <button type="button" onClick={nearMe} className="h-11 rounded-lg border border-line px-3 text-sm text-ink hover:bg-surface-2" title={t.near_me}>
-          {locating ? "…" : "📍"}
+        <button type="button" onClick={nearMe} className="h-12 rounded-xl border border-line px-3 text-sm text-ink hover:bg-surface-2" title={t.near_me}>
+          {locating ? "…" : <Icon name="pin" className="size-5" />}
           <span className="sr-only">{t.near_me}</span>
         </button>
       </div>
-      {problem ? <p className="md:col-span-6 text-sm text-crit" role="alert">{problem}</p> : null}
+      {problem ? <p className="col-span-2 md:col-span-6 text-sm text-crit" role="alert">{problem}</p> : null}
     </form>
   );
 }

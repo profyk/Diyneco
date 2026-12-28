@@ -45,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     ? footer.columns
     : [
         { heading: "Product", links: [{ label: "Features", href: "/" }, { label: "Pricing", href: "/pricing" }, { label: "Book a demo", href: "/demo" }] },
-        { heading: "Company", links: [{ label: "Blog", href: "/blog" }, { label: "Contact", href: "/contact" }] },
+        { heading: "Company", links: [{ label: "About", href: "/about" }, { label: "Blog", href: "/blog" }, { label: "Contact", href: "/contact" }] },
       ];
   return (
     <html lang={s.default_locale} suppressHydrationWarning>

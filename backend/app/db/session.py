@@ -35,18 +35,20 @@ class TenantContext:
     request_id: str | None = None
 
 
-def make_engine(url: str, application_name: str) -> AsyncEngine:
+def make_engine(url: str, application_name: str, *, pool_size: int = 5, max_overflow: int = 5) -> AsyncEngine:
     return create_async_engine(
         url,
-        pool_size=5,
-        max_overflow=5,
+        pool_size=pool_size,
+        max_overflow=max_overflow,
+        pool_timeout=10,  # a full pool answers with an error soon, instead of a pile-up
         pool_pre_ping=True,
         pool_recycle=1800,
         connect_args={
+            "timeout": 10,  # seconds to open a connection; the driver's default is 60
             "server_settings": {
                 "search_path": "app, extensions",
                 "application_name": application_name,
-            }
+            },
         },
     )
 
@@ -92,8 +94,8 @@ class UnitOfWork:
 
 
 class Database:
-    def __init__(self, url: str, application_name: str) -> None:
-        self.engine = make_engine(url, application_name)
+    def __init__(self, url: str, application_name: str, *, pool_size: int = 5, max_overflow: int = 5) -> None:
+        self.engine = make_engine(url, application_name, pool_size=pool_size, max_overflow=max_overflow)
         self.sessionmaker = async_sessionmaker(self.engine, expire_on_commit=False, autoflush=False)
 
     async def dispose(self) -> None:

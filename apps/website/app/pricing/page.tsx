@@ -18,15 +18,15 @@ export default async function Page() {
   const data = await plans();
   return (
     <>
-      <section className="bg-gradient-to-b from-tint to-bg">
-        <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6">
-          <h1 className="font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">Simple pricing for every property</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">
+      <section className="bg-night text-on-night">
+        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 lg:py-20">
+          <h1 className="max-w-2xl text-balance font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Simple pricing for every property</h1>
+          <p className="mt-5 max-w-2xl text-lg text-on-night/75">
             Choose by the size of your property. Every plan includes guest tablets, the kitchen display, room service and billing.
           </p>
         </div>
       </section>
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+      <section className="mx-auto max-w-6xl px-5 pt-12 pb-4 sm:px-6">
         <PricingTable plans={data} signupUrl={`${MERCHANT_URL}/signup`} />
       </section>
       <Blocks

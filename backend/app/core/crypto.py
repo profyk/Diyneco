@@ -7,6 +7,7 @@ already high-entropy or protected by expiry and lockout.
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import contextlib
 import hashlib
@@ -14,6 +15,7 @@ import hmac
 import os
 import re
 import secrets
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Protocol
 
 import boto3
@@ -70,6 +72,19 @@ def verify_secret(stored_hash: str | None, secret: str) -> bool:
         return _hasher.verify(stored_hash, secret)
     except (VerifyMismatchError, VerificationError, InvalidHashError):
         return False
+
+
+# Argon2 is slow and takes 64 MiB on purpose. Off the event loop, one sign-in does not hold up
+# every other request of the process; few threads, so a rush of sign-ins cannot exhaust memory.
+_hash_threads = ThreadPoolExecutor(max_workers=2, thread_name_prefix="argon2")
+
+
+async def hash_secret_async(secret: str) -> str:
+    return await asyncio.get_running_loop().run_in_executor(_hash_threads, hash_secret, secret)
+
+
+async def verify_secret_async(stored_hash: str | None, secret: str) -> bool:
+    return await asyncio.get_running_loop().run_in_executor(_hash_threads, verify_secret, stored_hash, secret)
 
 
 def needs_rehash(stored_hash: str) -> bool:

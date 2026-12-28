@@ -593,6 +593,25 @@ async def hotel_detail(uow: UnitOfWork, ctx: TenantContext) -> dict[str, Any]:
     }
 
 
+async def staff_audit(
+    uow: UnitOfWork, action: str | None, actor_id: uuid.UUID | None, before: int | None, limit: int
+) -> dict[str, Any]:
+    """What Diyneco staff did, newest first. `next_cursor` is the `before` of the next page."""
+    rows = [
+        dict(r)
+        for r in (
+            await uow.session.execute(
+                text(
+                    "SELECT * FROM app.admin_staff_audit("
+                    "CAST(:before AS bigint), CAST(:action AS text), CAST(:actor AS uuid), :n)"
+                ),
+                {"before": before, "action": action, "actor": actor_id, "n": limit},
+            )
+        ).mappings()
+    ]
+    return {"data": rows, "next_cursor": str(rows[-1]["id"]) if len(rows) == limit else None}
+
+
 async def activity(uow: UnitOfWork, hours: int) -> list[dict[str, Any]]:
     """Platform events (signups, approvals, plan requests, suspensions), newest first."""
     names = {h["id"]: h["name"] for h in await hotels(uow)}

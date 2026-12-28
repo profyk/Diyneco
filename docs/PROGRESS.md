@@ -1,5 +1,39 @@
 # Progress
 
+## 2026-12-27: Live on Railway, and one owner (D126)
+
+### Done
+
+- The API and worker on Railway run `main` again (paid plan); the marketplace may call the API.
+- One owner: migration 0056 lets a single account hold the Super Admin role, the API refuses to
+  give it or to change the owner's account, and the Admin panel shows it as Owner.
+- Six narrower staff roles, read-only billing, an audit trail of Diyneco staff and a test that calls
+  every API route as people it is not assigned to (migration 0057, D127).
+- New design for the website and marketplace landing pages, the Admin panel, the Merchant app and
+  the guest tablet, with shared charts (D128).
+
+## 2026-12-26: Online payments into the property's own account (D121)
+
+### Done
+
+- Migration 0055 and payment plug-ins: Stitch, and a labelled test provider outside production.
+- Merchant app: connect an account (Settings, Online payments), payments received, refunds asked
+  for by one person and approved by another. Diyneco Admin: connections, and pausing a provider.
+- Guests pay a stay, a restaurant bill (whole or in part, with a tip) or a booking from their
+  phone, on the provider's page. The worker settles payments when a guest does not come back.
+
+- Speed, load balancing and security under load (D124): sign-in off the event loop, body limit,
+  compression, rate limits that survive a Redis outage, pool settings, a scaling guide in
+  `infra/deployment/README.md`.
+
+### Known gaps
+
+- The load test has not been run: it needs a staging deployment.
+- Stitch has not been tried with a real test account. The return address on its payment link and
+  its webhook signature format still need confirming there.
+- `api.diyneco.com` has no DNS record yet. Railway only logs emails (`EMAIL_PROVIDER=console`).
+- The audit accepts Pillow's CVE-2026-137940 (D125): remove the exception once a fix is released.
+
 ## 2026-12-24: Restaurants, guest phones, tips and table ordering (D116 to D120)
 
 ### Done
@@ -14,8 +48,7 @@
 
 ### Known gaps
 
-- Guests cannot pay online yet: bills are settled at reception or with the waiter. It needs the
-  owner's choice of payment provider.
+- Paying online was added after this entry (D121).
 - Included service on room-service orders is on the folio as `service_charge`; sharing it among
   the room-service team is done outside Diyneco for now.
 - Menu videos are not re-encoded, so a large file uses the guest's data. The Supabase bucket must

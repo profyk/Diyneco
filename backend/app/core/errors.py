@@ -14,6 +14,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.logging import request_id_var, security_event
@@ -73,6 +74,7 @@ DEFAULT_MESSAGES: dict[str, str] = {
     "NOT_FOUND": "Not found.",
     "RATE_LIMITED": "Too many requests. Try again shortly.",
     "INTERNAL_ERROR": "Something went wrong. Please try again.",
+    "SERVICE_UNAVAILABLE": "Diyneco is busy or cannot be reached right now. Please try again in a minute.",
     "INVALID_TRANSITION": "That change is not allowed from the current state.",
     "PRECONDITION_FAILED": "This record changed since you loaded it. Reload and try again.",
     "CARD_DATA_REJECTED": "Card details must never be entered here.",
@@ -156,6 +158,20 @@ def _validation_details(exc: RequestValidationError) -> dict[str, Any]:
     return {"fields": fields}
 
 
+def too_large_response() -> JSONResponse:
+    """The catalogue has no code of its own for size: VALIDATION_FAILED with HTTP 413."""
+    response = error_response(AppError("VALIDATION_FAILED", "The request is too large."))
+    response.status_code = 413
+    return response
+
+
+def unexpected_response(exc: Exception) -> JSONResponse:
+    """The database could not be reached, or no connection was free, is 503; anything else 500."""
+    log.error("unhandled error", exc_info=exc)
+    unreachable = isinstance(exc, PoolTimeoutError | TimeoutError | ConnectionError)
+    return error_response(AppError("SERVICE_UNAVAILABLE" if unreachable else "INTERNAL_ERROR"))
+
+
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(_: Request, exc: AppError) -> JSONResponse:
@@ -171,6 +187,8 @@ def install_error_handlers(app: FastAPI) -> None:
             return error_response(AppError("NOT_FOUND"))
         if exc.status_code == 405:
             return error_response(AppError("NOT_FOUND"))
+        if exc.status_code == 413:
+            return too_large_response()
         log.warning("unexpected http exception", extra={"status": exc.status_code})
         return error_response(AppError("INTERNAL_ERROR"))
 
@@ -180,5 +198,4 @@ def install_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def _unexpected(_: Request, exc: Exception) -> JSONResponse:
-        log.exception("unhandled error", exc_info=exc)
-        return error_response(AppError("INTERNAL_ERROR"))
+        return unexpected_response(exc)

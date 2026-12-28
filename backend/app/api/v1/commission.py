@@ -29,6 +29,7 @@ admin_router = APIRouter(prefix="/admin", tags=["admin-commission"])
 ReportsRead = Annotated[Principal, Depends(require_permission("reports.read"))]
 ReportsFinance = Annotated[Principal, Depends(require_permission("reports.finance"))]
 Billing = Annotated[Principal, Depends(require_permission("platform.billing.manage"))]
+BillingRead = Annotated[Principal, Depends(require_permission("platform.billing.read"))]
 Metrics = Annotated[Principal, Depends(require_permission("platform.metrics"))]
 From = Annotated[date, Query(alias="from")]
 To = Annotated[date, Query(alias="to")]
@@ -51,7 +52,7 @@ async def accommodation(
 
 
 @admin_router.get("/commission/rules", response_model=RuleList)
-async def rules(uow: Uow, principal: Billing) -> dict[str, Any]:
+async def rules(uow: Uow, principal: BillingRead) -> dict[str, Any]:
     return {"data": await svc.rules(uow)}
 
 
@@ -63,7 +64,7 @@ async def add_rule(
 
 
 @admin_router.get("/promotions", response_model=PromotionList)
-async def promotions(uow: Uow, principal: Billing) -> dict[str, Any]:
+async def promotions(uow: Uow, principal: BillingRead) -> dict[str, Any]:
     return {"data": await svc.promotions(uow)}
 
 

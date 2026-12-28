@@ -8,7 +8,7 @@ export default async function Sitemap(): Promise<MetadataRoute.Sitemap> {
   const s = await settings();
   const base = s.base_url.replace(/\/$/, "");
   const published = await sitemap();
-  const fixed = ["/", "/pricing", "/blog", "/contact", "/demo", "/legal"].filter((p) => !published.some((e) => e.path === p));
+  const fixed = ["/", "/pricing", "/about", "/blog", "/contact", "/demo", "/legal"].filter((p) => !published.some((e) => e.path === p));
   return [
     ...fixed.map((p) => ({ url: `${base}${p}` })),
     ...published.map((e) => ({

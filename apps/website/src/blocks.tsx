@@ -2,6 +2,7 @@
  * Renders the typed blocks of a page (D83). The API validates every block, so only these
  * types with bounded text ever arrive. Images come from the API's media store.
  */
+import { cn, Icon, type IconName } from "@diyneco/shared-ui";
 import type { ReactNode } from "react";
 
 import { type Entry, MERCHANT_URL, plans } from "./api";
@@ -9,6 +10,7 @@ import { GalleryGrid } from "./Gallery";
 import { LeadForm } from "./LeadForm";
 import { Markdown } from "./markdown";
 import { PricingTable } from "./Pricing";
+import { ProductScene } from "./ProductScene";
 
 type Media = Record<string, { url: string; src?: Record<string, string>; alt: string; width: number; height: number }>;
 type Cta = { label: string; href: string };
@@ -35,16 +37,21 @@ function href(h: string): string {
   return h;
 }
 
-function Button({ cta, primary }: { cta?: Cta | null; primary?: boolean }) {
+function Button({ cta, primary, night }: { cta?: Cta | null; primary?: boolean; night?: boolean }) {
   if (!cta) return null;
   return (
     <a
       href={href(cta.href)}
-      className={
-        primary
-          ? "inline-flex h-12 items-center rounded-[10px] bg-brand px-6 font-medium text-on-brand hover:opacity-90"
-          : "inline-flex h-12 items-center rounded-[10px] border border-line bg-surface px-6 font-medium text-ink hover:bg-surface-2"
-      }
+      className={cn(
+        "inline-flex h-12 items-center rounded-full px-6 font-medium transition",
+        night
+          ? primary
+            ? "bg-white text-night-ink hover:bg-white/90"
+            : "border border-on-night/30 text-on-night hover:bg-on-night/10"
+          : primary
+            ? "bg-brand text-on-brand hover:opacity-90"
+            : "border border-line bg-surface text-ink hover:bg-surface-2",
+      )}
     >
       {cta.label}
     </a>
@@ -53,8 +60,8 @@ function Button({ cta, primary }: { cta?: Cta | null; primary?: boolean }) {
 
 function Section({ children, tint = false }: { children: ReactNode; tint?: boolean }) {
   return (
-    <section className={tint ? "bg-surface-2" : ""}>
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">{children}</div>
+    <section className={tint ? "border-y border-line bg-surface" : ""}>
+      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-24">{children}</div>
     </section>
   );
 }
@@ -62,9 +69,9 @@ function Section({ children, tint = false }: { children: ReactNode; tint?: boole
 function Heading({ text, intro }: { text?: unknown; intro?: unknown }) {
   if (!text && !intro) return null;
   return (
-    <div className="mx-auto mb-10 max-w-2xl text-center">
-      {text ? <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">{String(text)}</h2> : null}
-      {intro ? <p className="mt-3 text-lg text-muted">{String(intro)}</p> : null}
+    <div className="mb-10 max-w-2xl sm:mb-14">
+      {text ? <h2 className="text-balance font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{String(text)}</h2> : null}
+      {intro ? <p className="mt-4 text-lg leading-relaxed text-muted">{String(intro)}</p> : null}
     </div>
   );
 }
@@ -73,37 +80,58 @@ async function render(b: Block, i: number, ctx: BlockContext): Promise<ReactNode
   switch (b.type) {
     case "hero":
       return (
-        <section key={i} className="bg-gradient-to-b from-tint to-bg">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
-            <div>
-              {b.eyebrow ? <p className="text-sm font-semibold uppercase tracking-wide text-blue">{String(b.eyebrow)}</p> : null}
-              <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{String(b.heading)}</h1>
-              {b.subheading ? <p className="mt-5 text-lg text-muted">{String(b.subheading)}</p> : null}
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Button cta={b.primary as Cta} primary />
-                <Button cta={b.secondary as Cta} />
+        <section key={i} className="bg-night text-on-night">
+          <div className={cn("mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-6 lg:py-24", b.image_id ? "lg:grid-cols-[1.05fr_1fr]" : "")}>
+            <div className="max-w-xl">
+              {b.eyebrow ? <p className="font-medium text-glow">{String(b.eyebrow)}</p> : null}
+              <h1 className="mt-4 text-balance font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">{String(b.heading)}</h1>
+              {b.subheading ? <p className="mt-6 text-lg leading-relaxed text-on-night/75">{String(b.subheading)}</p> : null}
+              <div className="mt-9 flex flex-wrap gap-3">
+                <Button cta={b.primary as Cta} primary night />
+                <Button cta={b.secondary as Cta} night />
               </div>
             </div>
-            <Img id={b.image_id} media={ctx.media} sizes="(min-width: 1024px) 50vw, 100vw" className="w-full rounded-2xl shadow-xl" />
+            {b.image_id === "builtin-devices" ? (
+              <ProductScene alt={ctx.media["builtin-devices"]?.alt ?? ""} />
+            ) : (
+              <Img id={b.image_id} media={ctx.media} sizes="(min-width: 1024px) 50vw, 100vw" className="w-full rounded-3xl shadow-float" />
+            )}
           </div>
         </section>
       );
     case "features": {
-      const items = (b.items as { title: string; body: string; image_id?: string }[]) ?? [];
+      const items = (b.items as { title: string; body: string; image_id?: string; icon?: IconName }[]) ?? [];
+      const pictured = items.filter((it) => it.image_id);
+      const plain = items.filter((it) => !it.image_id);
       return (
         <Section key={i}>
           <Heading text={b.heading} intro={b.intro} />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((it) => (
-              <div key={it.title} className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
-                <Img id={it.image_id} media={ctx.media} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="aspect-[16/10] w-full object-cover" />
-                <div className="p-6">
-                  <h3 className="font-display text-lg font-semibold text-ink">{it.title}</h3>
-                  <p className="mt-2 text-muted">{it.body}</p>
+          {pictured.length ? (
+            <div className={cn("grid gap-6", pictured.length > 1 && "sm:grid-cols-2", pictured.length === 3 && "lg:grid-cols-3")}>
+              {pictured.map((it) => (
+                <div key={it.title} className="overflow-hidden rounded-3xl border border-line bg-surface">
+                  <Img id={it.image_id} media={ctx.media} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="aspect-[16/10] w-full object-cover" />
+                  <div className="p-6">
+                    <h3 className="font-display text-lg font-semibold text-ink">{it.title}</h3>
+                    <p className="mt-2 leading-relaxed text-muted">{it.body}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : null}
+          {plain.length ? (
+            <dl className={cn("grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3", pictured.length > 0 && "mt-14")}>
+              {plain.map((it) => (
+                <div key={it.title} className="border-t border-line pt-5">
+                  <dt className="flex items-center gap-3 font-display text-lg font-semibold text-ink">
+                    {it.icon ? <Icon name={it.icon} className="size-5 shrink-0 text-blue" /> : null}
+                    {it.title}
+                  </dt>
+                  <dd className="mt-2 leading-relaxed text-muted">{it.body}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
         </Section>
       );
     }
@@ -112,12 +140,15 @@ async function render(b: Block, i: number, ctx: BlockContext): Promise<ReactNode
       return (
         <Section key={i} tint>
           <Heading text={b.heading} />
-          <ol className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {items.map((it, n) => (
-              <li key={it.title} className="rounded-[var(--radius-card)] bg-surface p-6">
-                <span className="flex size-9 items-center justify-center rounded-full bg-brand font-semibold text-on-brand">{n + 1}</span>
-                <h3 className="mt-4 font-semibold text-ink">{it.title}</h3>
-                <p className="mt-1 text-sm text-muted">{it.body}</p>
+              <li key={it.title} className="relative">
+                <span className="flex items-center gap-4">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tint font-display font-semibold text-blue">{n + 1}</span>
+                  {n < items.length - 1 ? <span className="hidden h-px flex-1 bg-line lg:block" aria-hidden /> : null}
+                </span>
+                <h3 className="mt-5 font-display text-lg font-semibold text-ink">{it.title}</h3>
+                <p className="mt-1.5 leading-relaxed text-muted">{it.body}</p>
               </li>
             ))}
           </ol>
@@ -135,7 +166,7 @@ async function render(b: Block, i: number, ctx: BlockContext): Promise<ReactNode
                 <Button cta={b.cta as Cta} primary />
               </div>
             </div>
-            <Img id={b.image_id} media={ctx.media} sizes="(min-width: 1024px) 50vw, 100vw" className="w-full rounded-2xl" />
+            <Img id={b.image_id} media={ctx.media} sizes="(min-width: 1024px) 50vw, 100vw" className="w-full rounded-3xl" />
           </div>
         </Section>
       );
@@ -178,36 +209,34 @@ async function render(b: Block, i: number, ctx: BlockContext): Promise<ReactNode
       const items = (b.items as { question: string; answer: string }[]) ?? [];
       return (
         <Section key={i}>
+          <div className="grid gap-x-12 lg:grid-cols-[1fr_2fr]">
           <Heading text={b.heading ?? "Questions"} />
-          <div className="mx-auto max-w-3xl divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface">
+          <div className="divide-y divide-line border-y border-line">
             {items.map((q) => (
-              <details key={q.question} className="group p-5">
-                <summary className="cursor-pointer list-none font-medium text-ink">
-                  <span className="mr-2 inline-block transition group-open:rotate-90">›</span>
+              <details key={q.question} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-medium text-ink [&::-webkit-details-marker]:hidden">
                   {q.question}
+                  <Icon name="plus" className="size-5 shrink-0 text-muted transition group-open:rotate-45" />
                 </summary>
-                <Markdown source={q.answer} className="mt-2 pl-5 text-muted" />
+                <Markdown source={q.answer} className="mt-2 max-w-2xl text-muted" />
               </details>
             ))}
+          </div>
           </div>
         </Section>
       );
     }
     case "cta":
       return (
-        <section key={i} className="bg-brand">
-          <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
-            <h2 className="font-display text-3xl font-semibold text-on-brand">{String(b.heading)}</h2>
-            {b.body ? <p className="mt-3 text-lg text-on-brand/80">{String(b.body)}</p> : null}
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <a href={href((b.primary as Cta).href)} className="inline-flex h-12 items-center rounded-[10px] bg-white px-6 font-medium text-brand hover:opacity-90">
-                {(b.primary as Cta).label}
-              </a>
-              {b.secondary ? (
-                <a href={href((b.secondary as Cta).href)} className="inline-flex h-12 items-center rounded-[10px] border border-white/40 px-6 font-medium text-on-brand hover:bg-white/10">
-                  {(b.secondary as Cta).label}
-                </a>
-              ) : null}
+        <section key={i} className="mx-auto max-w-6xl px-5 pb-16 sm:px-6 sm:pb-24">
+          <div className="flex flex-col gap-8 rounded-3xl bg-night px-6 py-12 text-on-night sm:px-12 sm:py-16 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-xl">
+              <h2 className="text-balance font-display text-3xl font-semibold tracking-tight sm:text-4xl">{String(b.heading)}</h2>
+              {b.body ? <p className="mt-3 text-lg text-on-night/75">{String(b.body)}</p> : null}
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <Button cta={b.primary as Cta} primary night />
+              <Button cta={b.secondary as Cta} night />
             </div>
           </div>
         </section>

@@ -175,7 +175,7 @@ export function HotelDetail({ id }: { id: string }) {
           )}
         </Card>
       </div>
-      {can("platform.billing.manage") ? (
+      {can("platform.billing.read") ? (
         <HotelBilling hotelId={h.id} currency={(sub?.plan as { currency?: string } | null)?.currency ?? d.currency} />
       ) : null}
       <Card className="mt-6">

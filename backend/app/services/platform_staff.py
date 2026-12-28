@@ -4,9 +4,11 @@ roles, and deactivate or reactivate them from the admin panel.
 A platform account is never a hotel account: its email must not already be in use. A new
 account starts as 'invited' without a password; the invitation link sets the password, and
 two-step sign-in is set up at the first sign-in like for every platform account. Roles change
-only through app.admin_set_platform_roles (platform roles, platform accounts), and the
-database refuses to commit a change that leaves no active Super Admin; the service checks the
-same rule first under the same lock to answer with a clear error.
+only through app.admin_set_platform_roles (platform roles, platform accounts).
+
+The Super Admin is the platform's owner, one person (D126): the role is never given from here,
+and the owner's account is never changed from here. The database holds both rules as well: at
+most one holder (unique index) and at least one active one (deferred trigger).
 """
 
 from __future__ import annotations
@@ -28,7 +30,6 @@ from app.services.auth import ClientInfo, _consume_token, create_one_time_token,
 
 INVITE_TTL = timedelta(hours=72)
 SUPER_ADMIN = "platform_super_admin"
-LOCK_SQL = text("SELECT pg_advisory_xact_lock(hashtext('app.platform_super_admins'))")
 ROLES_SQL = text(
     "SELECT r.code, r.name, coalesce(array_agg(rp.permission_code ORDER BY rp.permission_code) "
     "FILTER (WHERE rp.permission_code IS NOT NULL), '{}') AS permissions "
@@ -44,12 +45,6 @@ STAFF_SQL = text(
     "LEFT JOIN app.roles r ON r.id = pur.role_id "
     "WHERE u.is_platform AND (CAST(:id AS uuid) IS NULL OR u.id = CAST(:id AS uuid)) "
     "GROUP BY u.id ORDER BY u.name, u.email"
-)
-OTHER_SUPER_ADMINS_SQL = text(
-    "SELECT count(DISTINCT u.id) FROM app.users u "
-    "JOIN app.platform_user_roles pur ON pur.user_id = u.id JOIN app.roles r ON r.id = pur.role_id "
-    "WHERE u.is_platform AND u.status = 'active' AND r.hotel_id IS NULL "
-    "AND r.code = 'platform_super_admin' AND u.id <> :u"
 )
 
 
@@ -82,21 +77,19 @@ async def _locked_account(uow: UnitOfWork, user_id: uuid.UUID) -> User:
     return user
 
 
-def _not_self(actor: dict[str, Any], user_id: uuid.UUID, what: str) -> None:
-    if actor["actor_id"] == user_id:
-        raise AppError("PERMISSION_DENIED", f"Another Super Admin must {what} your own account.")
-
-
-async def _keeps_a_super_admin(uow: UnitOfWork, user_id: uuid.UUID) -> None:
-    """Refuses a change that would remove the last active Super Admin (the database checks
-    again at commit; this answers with a clear error)."""
-    await uow.session.execute(LOCK_SQL)
-    left = (await uow.session.execute(OTHER_SUPER_ADMINS_SQL, {"u": user_id})).scalar_one()
-    if left == 0:
-        raise AppError("INVALID_TRANSITION", "The platform must keep at least one active Super Admin.")
+def _not_the_owner(actor: dict[str, Any], account: dict[str, Any]) -> None:
+    """Nobody changes the owner's account from the panel, nor their own."""
+    if SUPER_ADMIN in account["roles"]:
+        raise AppError("PERMISSION_DENIED", "The owner's account cannot be changed here.")
+    if actor["actor_id"] == account["id"]:
+        raise AppError("PERMISSION_DENIED", "You cannot change your own account.")
 
 
 async def _set_roles(uow: UnitOfWork, user_id: uuid.UUID, codes: list[str]) -> None:
+    if SUPER_ADMIN in codes:
+        raise AppError(
+            "PERMISSION_DENIED", "Diyneco has one owner; this role cannot be given to anyone else."
+        )
     known = {r["code"] for r in await roles(uow)}
     unknown = sorted(set(codes) - known)
     if unknown:
@@ -192,11 +185,9 @@ async def resend_invite(
 async def change_roles(
     uow: UnitOfWork, actor: dict[str, Any], user_id: uuid.UUID, role_codes: list[str]
 ) -> dict[str, Any]:
-    _not_self(actor, user_id, "change the roles of")
     before = await _one(uow, user_id)
+    _not_the_owner(actor, before)
     await _locked_account(uow, user_id)
-    if SUPER_ADMIN in before["roles"] and SUPER_ADMIN not in role_codes:
-        await _keeps_a_super_admin(uow, user_id)
     await _set_roles(uow, user_id, role_codes)
     after = await _one(uow, user_id)
     await write_platform_audit(
@@ -211,12 +202,10 @@ async def change_roles(
 
 
 async def deactivate(uow: UnitOfWork, actor: dict[str, Any], user_id: uuid.UUID) -> dict[str, Any]:
-    _not_self(actor, user_id, "deactivate")
+    _not_the_owner(actor, await _one(uow, user_id))
     account = await _locked_account(uow, user_id)
     if account.status == "deactivated":
         raise AppError("INVALID_TRANSITION", "This account is already deactivated.")
-    if account.status == "active":
-        await _keeps_a_super_admin(uow, user_id)
     before = account.status
     account.status = "deactivated"
     await revoke_all_sessions(uow.session, user_id, "deactivated")
@@ -269,7 +258,7 @@ async def accept_invite(uow: UnitOfWork, token: str, password: str, client: Clie
             details={"fields": [{"field": "token", "problem": "Invalid or expired.", "type": "token"}]},
         )
     check_password(password, email=user.email)
-    user.password_hash = crypto.hash_secret(password)
+    user.password_hash = await crypto.hash_secret_async(password)
     user.status = "active"
     user.email_verified_at = datetime.now(UTC)
     await write_platform_audit(

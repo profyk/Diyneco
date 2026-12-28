@@ -33,7 +33,7 @@ from app.core.state import Keyring, keyring_for
 from app.db.session import Database
 from app.models import tenancy as t
 from app.services import mfa
-from scripts.seed_dev import DEMO_PASSWORD, DEMO_PIN, HOTELS
+from scripts.seed_dev import DEMO_PASSWORD, DEMO_PIN, HOTELS, take_owner_seat
 
 
 async def main() -> int:
@@ -61,12 +61,7 @@ async def main() -> int:
                 .returning(t.User.id)
             )
         ).scalar_one()
-        role_id = (
-            await s.execute(
-                select(t.Role.id).where(t.Role.hotel_id.is_(None), t.Role.code == "platform_super_admin")
-            )
-        ).scalar_one()
-        await s.execute(insert(t.PlatformUserRole).values(user_id=user_id, role_id=role_id))
+        await take_owner_seat(s, user_id)
         await s.execute(
             insert(t.MfaFactor).values(
                 user_id=user_id,

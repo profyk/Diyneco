@@ -8,6 +8,7 @@
 import { formatDate, formatMoney, formatTime, ok } from "@diyneco/api-client";
 import {
   Badge,
+  BarList,
   Button,
   Card,
   CardHeader,
@@ -20,13 +21,14 @@ import {
   PageHeader,
   Select,
   Skeleton,
+  StatTile,
   Table,
   Td,
   Th,
 } from "@diyneco/shared-ui";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 
 import { isoDay, label, useAction } from "./common";
 import { useSession } from "./session";
@@ -51,6 +53,8 @@ function download(name: string, body: string) {
 }
 
 export function Billing() {
+  const { can } = useSession();
+  const manage = can("platform.billing.manage");
   const [tab, setTab] = useState<Tab>("overview");
   const tabs: [Tab, string][] = [
     ["overview", "Overview"],
@@ -82,18 +86,13 @@ export function Billing() {
       {tab === "invoices" ? <Invoices /> : null}
       {tab === "payments" ? <Payments /> : null}
       {tab === "webhooks" ? <Webhooks /> : null}
-      {tab === "settings" ? <Collections /> : null}
+      {tab === "settings" ? (
+        <fieldset disabled={!manage} className="min-w-0">
+          {manage ? null : <p className="mb-4 text-sm text-muted">You can read these settings. A billing manager can change them.</p>}
+          <Collections />
+        </fieldset>
+      ) : null}
     </>
-  );
-}
-
-function Stat({ title, value, hint }: { title: string; value: ReactNode; hint?: string }) {
-  return (
-    <Card className="p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted">{title}</p>
-      <p className="mt-1 font-display text-2xl font-semibold tabular-nums">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
-    </Card>
   );
 }
 
@@ -117,10 +116,10 @@ function Overview() {
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat title="Active subscriptions" value={q.data.active_subscriptions} hint={`${q.data.trials} on trial`} />
-            <Stat title="New in period" value={q.data.new_subscriptions} hint={`${q.data.cancelled_subscriptions} ended in period`} />
-            <Stat title="Past due / suspended" value={`${q.data.past_due} / ${q.data.suspended}`} />
-            <Stat title="Failed payments in period" value={q.data.failed_payments} />
+            <StatTile label="Active subscriptions" value={q.data.active_subscriptions} hint={`${q.data.trials} on trial`} />
+            <StatTile label="New in period" value={q.data.new_subscriptions} hint={`${q.data.cancelled_subscriptions} ended in period`} />
+            <StatTile label="Past due / suspended" value={`${q.data.past_due} / ${q.data.suspended}`} />
+            <StatTile label="Failed payments in period" value={q.data.failed_payments} />
           </div>
           {q.data.currencies.length ? (
             q.data.currencies.map((c) => (
@@ -130,10 +129,10 @@ function Overview() {
                   description="Collected is money received (less refunds). Invoiced is issued invoices less credit notes. Outstanding is what open invoices still owe. MRR and ARR are projections from agreed prices."
                 />
                 <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
-                  <Stat title="Collected (net)" value={formatMoney(c.net_collected)} hint={`${formatMoney(c.collected)} received, ${formatMoney(c.refunded)} refunded`} />
-                  <Stat title="Invoiced (net)" value={formatMoney({ ...c.invoiced, amount_minor: c.invoiced.amount_minor - c.credited.amount_minor })} hint={`${formatMoney(c.credited)} credited`} />
-                  <Stat title="Outstanding now" value={formatMoney(c.outstanding)} hint={`${formatMoney(c.overdue)} overdue on ${c.overdue_invoices} invoice${c.overdue_invoices === 1 ? "" : "s"}`} />
-                  <Stat title="Projected MRR" value={formatMoney(c.mrr)} hint={`ARR ${formatMoney(c.arr)}`} />
+                  <StatTile label="Collected (net)" value={formatMoney(c.net_collected)} hint={`${formatMoney(c.collected)} received, ${formatMoney(c.refunded)} refunded`} />
+                  <StatTile label="Invoiced (net)" value={formatMoney({ ...c.invoiced, amount_minor: c.invoiced.amount_minor - c.credited.amount_minor })} hint={`${formatMoney(c.credited)} credited`} />
+                  <StatTile label="Outstanding now" value={formatMoney(c.outstanding)} hint={`${formatMoney(c.overdue)} overdue on ${c.overdue_invoices} invoice${c.overdue_invoices === 1 ? "" : "s"}`} />
+                  <StatTile label="Projected MRR" value={formatMoney(c.mrr)} hint={`ARR ${formatMoney(c.arr)}`} />
                 </div>
                 {c.test_collected.amount_minor ? (
                   <p className="px-5 pb-4 text-xs text-muted">
@@ -145,7 +144,17 @@ function Overview() {
           ) : (
             <EmptyState title="No billing yet" body="Figures appear once hotels subscribe." />
           )}
-          <Card className="mt-6">
+          <div className="mt-6 grid gap-6 lg:grid-cols-3">
+            <Card>
+              <CardHeader title="Subscriptions by plan" description="Current subscriptions, trials included." />
+              <div className="p-5">
+                <BarList
+                  empty="No subscriptions yet."
+                  rows={q.data.by_plan.filter((p) => p.subscriptions).map((p) => ({ key: p.plan_code, label: p.plan_name, value: p.subscriptions, display: p.subscriptions }))}
+                />
+              </div>
+            </Card>
+          <Card className="lg:col-span-2">
             <CardHeader title="Revenue by plan" description="Current subscriptions and money collected in the period." />
             <Table>
               <thead>
@@ -168,6 +177,7 @@ function Overview() {
               </tbody>
             </Table>
           </Card>
+          </div>
         </>
       )}
     </>
@@ -325,7 +335,8 @@ function Pager({ page, total, onPage }: { page: number; total: number; onPage: (
 const METHODS: Record<string, string> = { eft: "Bank transfer", pay_by_bank: "Pay by bank", sandbox: "Sandbox", card: "Card", other: "Other" };
 
 function Payments() {
-  const { api } = useSession();
+  const { api, can } = useSession();
+  const manage = can("platform.billing.manage");
   const [q, setQ] = useState("");
   const [rec, setRec] = useState("unreconciled");
   const [page, setPage] = useState(0);
@@ -408,12 +419,12 @@ function Payments() {
                     {p.reconciliation_note ? <span className="block text-xs text-muted">{p.reconciliation_note}</span> : null}
                   </Td>
                   <Td className="flex justify-end gap-2">
-                    {p.reconciliation_status !== "matched" ? (
+                    {manage && p.reconciliation_status !== "matched" ? (
                       <Button size="sm" variant="secondary" onClick={() => setMarking({ id: p.id, hotel_id: p.hotel_id, status: "matched" })}>
                         Matched
                       </Button>
                     ) : null}
-                    {p.reconciliation_status !== "disputed" ? (
+                    {manage && p.reconciliation_status !== "disputed" ? (
                       <Button size="sm" variant="ghost" onClick={() => setMarking({ id: p.id, hotel_id: p.hotel_id, status: "disputed" })}>
                         Dispute
                       </Button>

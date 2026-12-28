@@ -9,8 +9,9 @@ import { useAction } from "./common";
 import { useMe, useSession } from "./session";
 
 // Diyneco staff accounts (DECISIONS D71). Every change is confirmed with a password step-up
-// and audited; nobody changes or deactivates their own account, and the database keeps at
-// least one active Super Admin.
+// and audited. The owner (Super Admin) is one person: the role is never offered here and the
+// owner's account cannot be changed here; the API and the database refuse both too (D126).
+const OWNER = "platform_super_admin";
 
 interface Member {
   id: string;
@@ -54,7 +55,7 @@ export function Staff() {
   });
   const rows = (staff.data?.data ?? []) as Member[];
   const roleList = (roles.data?.data ?? []) as PlatformRole[];
-  const roleName = (code: string) => roleList.find((r) => r.code === code)?.name ?? code;
+  const roleName = (code: string) => code === OWNER ? "Owner" : (roleList.find((r) => r.code === code)?.name ?? code);
   const error = resend.error ?? deactivate.error ?? reactivate.error;
 
   return (
@@ -84,6 +85,7 @@ export function Staff() {
             <tbody>
               {rows.map((m) => {
                 const self = m.id === me.user?.id;
+                const fixed = self || m.roles.includes(OWNER);
                 return (
                   <tr key={m.id}>
                     <Td>
@@ -101,7 +103,7 @@ export function Staff() {
                     </Td>
                     <Td>{m.last_login_at ? formatDate(m.last_login_at) : "Never"}</Td>
                     <Td className="text-right">
-                      {self ? null : (
+                      {fixed ? null : (
                         <div className="flex justify-end gap-2">
                           {m.status === "invited" ? (
                             <Button size="sm" variant="secondary" loading={resend.isPending} onClick={() => resend.mutate(m.id)}>
@@ -135,7 +137,7 @@ export function Staff() {
         )}
       </Card>
       {editing ? (
-        <StaffDialog member={editing === "new" ? null : editing} roles={roleList} onClose={() => setEditing(null)} />
+        <StaffDialog member={editing === "new" ? null : editing} roles={roleList.filter((r) => r.code !== OWNER)} onClose={() => setEditing(null)} />
       ) : null}
     </>
   );
