@@ -1,6 +1,7 @@
 "use client";
 
 import type { components } from "@diyneco/api-client";
+import { PasswordInput } from "@diyneco/shared-ui";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
@@ -71,10 +72,10 @@ export function SignIn() {
           {t.email}
           <input className={field} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        <label className="grid gap-1 text-sm">
-          {t.password}
-          <input className={field} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        </label>
+        <div className="grid gap-1 text-sm">
+          <label htmlFor="password">{t.password}</label>
+          <PasswordInput id="password" className="h-auto rounded-lg py-2.5" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
         <Problem text={problem} />
         <button disabled={busy} className="rounded-lg bg-blue px-4 py-2.5 font-semibold text-white disabled:opacity-60">
           {t.sign_in}
@@ -132,11 +133,11 @@ export function SignUp() {
           {t.email}
           <input className={field} type="email" autoComplete="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
         </label>
-        <label className="grid gap-1 text-sm">
-          {t.password}
-          <input className={field} type="password" autoComplete="new-password" required minLength={12} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+        <div className="grid gap-1 text-sm">
+          <label htmlFor="password">{t.password}</label>
+          <PasswordInput id="password" className="h-auto rounded-lg py-2.5" autoComplete="new-password" required minLength={12} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
           <span className="text-xs text-muted">At least 12 characters.</span>
-        </label>
+        </div>
         <label className="grid gap-1 text-sm">
           {t.phone}
           <input className={field} type="tel" autoComplete="tel" placeholder="+27821234567" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
@@ -243,10 +244,10 @@ export function Forgot() {
             {t.code}
             <input className={field} inputMode="numeric" pattern="[0-9]{6}" required value={code} onChange={(e) => setCode(e.target.value)} />
           </label>
-          <label className="grid gap-1 text-sm">
-            {t.password}
-            <input className={field} type="password" autoComplete="new-password" minLength={12} required value={password} onChange={(e) => setPassword(e.target.value)} />
-          </label>
+          <div className="grid gap-1 text-sm">
+            <label htmlFor="password">{t.password}</label>
+            <PasswordInput id="password" className="h-auto rounded-lg py-2.5" autoComplete="new-password" minLength={12} required value={password} onChange={(e) => setPassword(e.target.value)} />
+          </div>
           <Problem text={problem} />
           <button className="rounded-lg bg-blue px-4 py-2.5 font-semibold text-white">{t.verify}</button>
         </form>

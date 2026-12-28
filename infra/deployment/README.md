@@ -72,6 +72,7 @@ Variables on both services (Railway's sealed variables, never the repository):
 | `REDIS_URL` | `${{Redis.REDIS_URL}}` |
 | `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` | optional, 5 and 5; see Scaling |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | from the Supabase project |
+| `SUPABASE_PUBLISHABLE_KEY`, `TRAVELLER_GOOGLE_ENABLED`, `TRAVELLER_APPLE_ENABLED` | optional; setting the key moves travellers to Supabase Auth and closes the built-in sign-in (D122) |
 | `JWT_SIGNING_KEYS_JSON`, `JWT_ACTIVE_KID`, `PAIRING_CODE_PEPPER` | new per environment (`uv run python scripts/gen_dev_keys.py` prints a fresh set; use only these three lines) |
 | `KMS_PROVIDER`, `KMS_MASTER_KEY_ID`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | AWS KMS, above |
 | `EMAIL_PROVIDER=smtp`, `EMAIL_SMTP_URL`, `EMAIL_PROVIDER_KEY`, `EMAIL_FROM` | the email provider |

@@ -37,6 +37,9 @@ REVIEWED = re.compile(
     r"|GET /legal/(documents(/\{document_id\})?|pending)|POST /legal/accept"
     r"|GET /marketplace/.+|POST /marketplace/(feedback|properties/\{slug\}/reviews/\{review_id\}/report)"
     r"|POST /customer/auth/(register|resend|verify|login|refresh|forgot|reset)"
+    # What the sign-in screens offer (public by design), and trading a Supabase token, which the
+    # service checks with Supabase, for a traveller session (D122).
+    r"|GET /customer/auth/options|POST /customer/auth/supabase"
     r"|POST /online-payments/webhooks/\{connection_id\}|POST /billing/webhooks/stitch"
     r"|GET /site/(settings|entry|preview|posts|sitemap|redirects|media/\{media_id\}/\{width\}\.webp)"
     r"|POST /site/(leads|views)"

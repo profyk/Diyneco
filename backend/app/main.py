@@ -50,6 +50,7 @@ from app.api.v1 import (
     sub_invoices,
     sub_payments,
     table_orders,
+    traveller_push,
 )
 from app.core.config import Settings, get_settings
 from app.core.errors import install_error_handlers
@@ -173,6 +174,7 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
         marketplace.public_router,
         marketplace.auth_router,
         marketplace.customer_router,
+        traveller_push.router,
         guest_phones.router,
         gratuity.router,
         table_orders.router,

@@ -41,6 +41,10 @@ class Customer(Base):
     updated_at: Mapped[datetime] = _updated()
     notify_reminders: Mapped[bool] = mapped_column(server_default=text("true"))  # D109
     notify_review_requests: Mapped[bool] = mapped_column(server_default=text("true"))
+    auth_user_id: Mapped[uuid.UUID | None]  # the Supabase Auth user, D122
+    language: Mapped[str | None]
+    profile_completed_at: Mapped[datetime | None]
+    notify_push: Mapped[bool] = mapped_column(server_default=text("true"))  # D123
 
 
 class CustomerSession(Base):

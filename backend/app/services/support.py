@@ -17,6 +17,7 @@ from app.db.session import UnitOfWork
 from app.models.care import PlatformFeedback, SupportMessage, SupportTicket
 from app.models.customers import Customer
 from app.models.tenancy import User
+from app.services.traveller_push.inbox import notify
 
 OPEN = ("open", "waiting_on_requester", "waiting_on_property")
 
@@ -224,16 +225,20 @@ async def staff_reply(
     t = (await s.execute(select(SupportTicket).where(SupportTicket.id == ticket_id))).scalar_one_or_none()
     if t is None:
         raise AppError("NOT_FOUND")
-    await s.execute(
-        insert(SupportMessage).values(
-            ticket_id=t.id,
-            author_kind="staff",
-            author_id=actor["actor_id"],
-            author_name="Diyneco support",
-            body=message.strip(),
-            internal=internal,
+    message_id = (
+        await s.execute(
+            insert(SupportMessage)
+            .values(
+                ticket_id=t.id,
+                author_kind="staff",
+                author_id=actor["actor_id"],
+                author_name="Diyneco support",
+                body=message.strip(),
+                internal=internal,
+            )
+            .returning(SupportMessage.id)
         )
-    )
+    ).scalar_one()
     if not internal:
         t = (
             await s.execute(
@@ -245,6 +250,7 @@ async def staff_reply(
         ).scalar_one()
         to = None
         if t.customer_id:
+            await notify(s, t.customer_id, "support_reply", key=f"support:{message_id}", link="/account")
             to = (
                 await s.execute(select(Customer.email).where(Customer.id == t.customer_id))
             ).scalar_one_or_none()
