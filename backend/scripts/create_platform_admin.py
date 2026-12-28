@@ -1,4 +1,4 @@
-"""Creates the first Diyneco Super Admin in a new environment (DECISIONS D71, D75).
+"""Creates the owner, the one Diyneco Super Admin, in a new environment (DECISIONS D71, D75, D126).
 
     uv run python scripts/create_platform_admin.py --email ops@diyneco.co.za --name "Ops Lead"
 
@@ -6,7 +6,8 @@ Run once per environment by whoever operates the database. The account starts as
 with no password: the script prints a one-time link (72 hours) to the Admin panel's
 /accept-invite page, where the person chooses their password; two-step sign-in is set up at
 their first sign-in. Further staff are invited from Admin > Diyneco staff. Refuses an email
-that already has an account, so it can never turn a hotel account into a platform one.
+that already has an account, so it can never turn a hotel account into a platform one, and
+refuses to run once there is an owner: only one account can hold the role (database index).
 """
 
 from __future__ import annotations
@@ -41,16 +42,21 @@ async def main(email: str, name: str) -> int:
             print("That email already has an account; use another address.", file=sys.stderr)
             await engine.dispose()
             return 1
+        role_id = (
+            await s.execute(
+                select(t.Role.id).where(t.Role.hotel_id.is_(None), t.Role.code == "platform_super_admin")
+            )
+        ).scalar_one()
+        held = select(t.PlatformUserRole.user_id).where(t.PlatformUserRole.role_id == role_id)
+        if (await s.execute(held)).first() is not None:
+            print("This environment already has its owner; there can only be one.", file=sys.stderr)
+            await engine.dispose()
+            return 1
         user_id = (
             await s.execute(
                 insert(t.User)
                 .values(email=email, name=name, is_platform=True, status="invited")
                 .returning(t.User.id)
-            )
-        ).scalar_one()
-        role_id = (
-            await s.execute(
-                select(t.Role.id).where(t.Role.hotel_id.is_(None), t.Role.code == "platform_super_admin")
             )
         ).scalar_one()
         await s.execute(insert(t.PlatformUserRole).values(user_id=user_id, role_id=role_id))

@@ -1,12 +1,25 @@
 "use client";
 
 import { type components, formatMoney, ok } from "@diyneco/api-client";
-import { Card, CardHeader, cn, ErrorNotice, PageHeader, propertyTypeLabel, Skeleton, StatTile, Table, Td, Th } from "@diyneco/shared-ui";
+import {
+  Card,
+  CardHeader,
+  cn,
+  ColumnChart,
+  ErrorNotice,
+  FunnelBars,
+  PageHeader,
+  propertyTypeLabel,
+  Skeleton,
+  StatTile,
+  Table,
+  Td,
+  Th,
+} from "@diyneco/shared-ui";
 import { Flag } from "@diyneco/shared-ui/countries";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { ColumnChart, FunnelBars } from "./charts";
 import { useSession } from "./session";
 
 // Platform insights (DECISIONS D87): adoption, activation, conversion, churn, cohorts and where

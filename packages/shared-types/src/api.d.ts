@@ -87,6 +87,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Staff Audit
+         * @description What Diyneco staff did, newest first; `action` matches the start of the action's name.
+         */
+        get: operations["staff_audit_api_v1_admin_audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/billing-settings": {
         parameters: {
             query?: never;
@@ -18624,6 +18644,46 @@ export interface components {
             type: "split";
         };
         /**
+         * StaffAuditEntry
+         * @description Something a Diyneco staff member did (D127).
+         */
+        StaffAuditEntry: {
+            /** Action */
+            action: string;
+            /** Actor Id */
+            actor_id: string | null;
+            /** Actor Label */
+            actor_label: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Details */
+            details: {
+                [key: string]: unknown;
+            } | null;
+            /** Entity Id */
+            entity_id: string | null;
+            /** Entity Type */
+            entity_type: string | null;
+            /** Hotel Id */
+            hotel_id: string | null;
+            /** Hotel Name */
+            hotel_name: string | null;
+            /** Id */
+            id: number;
+            /** Reason */
+            reason: string | null;
+        };
+        /** StaffAuditList */
+        StaffAuditList: {
+            /** Data */
+            data: components["schemas"]["StaffAuditEntry"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /**
          * StaffCodeLoginRequest
          * @description Room-service sign-in (D82): Hotel ID, the member's 8-digit staff code and their PIN.
          */
@@ -21266,6 +21326,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Analytics-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_audit_api_v1_admin_audit_get: {
+        parameters: {
+            query?: {
+                action?: string | null;
+                actor_id?: string | null;
+                before?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAuditList"];
                 };
             };
             /** @description Validation Error */

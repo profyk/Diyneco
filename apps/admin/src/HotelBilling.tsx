@@ -40,7 +40,8 @@ type Open =
   | null;
 
 export function HotelBilling({ hotelId, currency }: { hotelId: string; currency: string }) {
-  const { api } = useSession();
+  const { api, can } = useSession();
+  const manage = can("platform.billing.manage");
   const path = { params: { path: { hotel_id: hotelId } } };
   const invoices = useQuery({ queryKey: ["admin-hotel-invoices", hotelId], queryFn: () => ok(api.GET("/api/v1/admin/hotels/{hotel_id}/invoices", path)) });
   const payments = useQuery({ queryKey: ["admin-hotel-payments", hotelId], queryFn: () => ok(api.GET("/api/v1/admin/hotels/{hotel_id}/payments", path)) });
@@ -72,7 +73,7 @@ export function HotelBilling({ hotelId, currency }: { hotelId: string; currency:
         <CardHeader
           title="Invoices and credit notes"
           description="Issued documents are permanent. Tax invoices are corrected with credit notes."
-          actions={
+          actions={!manage ? undefined :
             <div className="flex gap-2">
               <Button size="sm" variant="secondary" onClick={() => setOpen({ kind: "payment" })} disabled={!openInvoices.length}>
                 Record bank transfer
@@ -115,7 +116,7 @@ export function HotelBilling({ hotelId, currency }: { hotelId: string; currency:
                   </Td>
                   <Td>
                     <div className="flex flex-wrap justify-end gap-1">
-                      {i.status === "draft" ? (
+                      {manage && i.status === "draft" ? (
                         <>
                           <Button size="sm" loading={issue.isPending} onClick={() => issue.mutate(i.id)}>
                             Issue
@@ -125,26 +126,28 @@ export function HotelBilling({ hotelId, currency }: { hotelId: string; currency:
                           </Button>
                         </>
                       ) : null}
-                      {i.kind === "invoice" && ["issued", "partially_paid", "overdue"].includes(i.status) && i.balance.amount_minor > 0 ? (
+                      {manage && i.kind === "invoice" && ["issued", "partially_paid", "overdue"].includes(i.status) && i.balance.amount_minor > 0 ? (
                         <Button size="sm" variant="secondary" onClick={() => setOpen({ kind: "payment", inv: i })}>
                           Record payment
                         </Button>
                       ) : null}
-                      {i.kind === "invoice" && i.number && i.status !== "void" && i.status !== "credited" ? (
+                      {manage && i.kind === "invoice" && i.number && i.status !== "void" && i.status !== "credited" ? (
                         <Button size="sm" variant="secondary" onClick={() => setOpen({ kind: "credit", inv: i })}>
                           Credit
                         </Button>
                       ) : null}
-                      {i.kind === "invoice" && !i.is_tax_invoice && ["issued", "overdue"].includes(i.status) && i.paid.amount_minor === 0 ? (
+                      {manage && i.kind === "invoice" && !i.is_tax_invoice && ["issued", "overdue"].includes(i.status) && i.paid.amount_minor === 0 ? (
                         <Button size="sm" variant="ghost" onClick={() => setOpen({ kind: "void", inv: i })}>
                           Void
                         </Button>
                       ) : null}
                       {i.number ? (
                         <>
-                          <Button size="sm" variant="ghost" loading={send.isPending} onClick={() => send.mutate(i.id)}>
-                            Resend
-                          </Button>
+                          {manage ? (
+                            <Button size="sm" variant="ghost" loading={send.isPending} onClick={() => send.mutate(i.id)}>
+                              Resend
+                            </Button>
+                          ) : null}
                           <Button size="sm" variant="ghost" disabled={!i.has_pdf} onClick={() => void pdf(i.id)}>
                             PDF
                           </Button>
@@ -191,7 +194,7 @@ export function HotelBilling({ hotelId, currency }: { hotelId: string; currency:
                   </Td>
                   <Td>{p.reconciliation_status ? <Badge tone={tone(p.reconciliation_status)}>{label(p.reconciliation_status)}</Badge> : null}</Td>
                   <Td className="text-right">
-                    {p.refunded.amount_minor < p.amount.amount_minor ? (
+                    {manage && p.refunded.amount_minor < p.amount.amount_minor ? (
                       <Button size="sm" variant="ghost" onClick={() => setOpen({ kind: "refund", pay: p })}>
                         Refund
                       </Button>

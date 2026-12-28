@@ -1,14 +1,14 @@
 /** How travellers browse: friendly groups over the property categories (D85, D105). */
 export const CATEGORIES = [
-  { key: "hotels", types: ["hotel", "boutique_hotel", "motel", "inn"], icon: "🏨" },
-  { key: "guest_houses", types: ["guest_house", "country_house"], icon: "🏡" },
-  { key: "bnb", types: ["bed_and_breakfast"], icon: "☕" },
-  { key: "self_catering", types: ["self_catering", "holiday_home", "serviced_apartments", "aparthotel"], icon: "🔑" },
-  { key: "safari", types: ["safari_lodge", "tented_camp"], icon: "🦁" },
-  { key: "lodges", types: ["lodge"], icon: "🌿" },
-  { key: "resorts", types: ["resort"], icon: "🌴" },
-  { key: "farm_stays", types: ["farm_stay"], icon: "🌾" },
-  { key: "budget", types: ["hostel", "camp"], icon: "🎒" },
+  { key: "hotels", types: ["hotel", "boutique_hotel", "motel", "inn"], icon: "building" },
+  { key: "guest_houses", types: ["guest_house", "country_house"], icon: "home" },
+  { key: "bnb", types: ["bed_and_breakfast"], icon: "coffee" },
+  { key: "self_catering", types: ["self_catering", "holiday_home", "serviced_apartments", "aparthotel"], icon: "key" },
+  { key: "safari", types: ["safari_lodge", "tented_camp"], icon: "tent" },
+  { key: "lodges", types: ["lodge"], icon: "tree" },
+  { key: "resorts", types: ["resort"], icon: "waves" },
+  { key: "farm_stays", types: ["farm_stay"], icon: "sun" },
+  { key: "budget", types: ["hostel", "camp"], icon: "backpack" },
 ] as const;
 
 export type CategoryKey = (typeof CATEGORIES)[number]["key"];

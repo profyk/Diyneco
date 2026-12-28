@@ -99,8 +99,9 @@ export function planPriceLabel(plan: { prices: Partial<Record<string, { amount: 
 }
 
 export function Plans() {
-  const { api } = useSession();
+  const { api, can } = useSession();
   const plans = useQuery({ queryKey: ["plans"], queryFn: () => ok(api.GET("/api/v1/admin/plans")) });
+  const manage = can("platform.billing.manage");
   const [editing, setEditing] = useState<Plan | "new" | null>(null);
   const [pricing, setPricing] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -113,7 +114,7 @@ export function Plans() {
       <PageHeader
         title="Plans & Pricing"
         description="Plans are drafts until you publish them. Prices are set per billing interval and never change once in force."
-        actions={<Button onClick={() => setEditing("new")}>New plan</Button>}
+        actions={manage ? <Button onClick={() => setEditing("new")}>New plan</Button> : undefined}
       />
       <Card>
         {plans.isLoading ? (
@@ -166,7 +167,7 @@ export function Plans() {
                   </Td>
                   <Td className="text-right">
                     <div className="flex flex-wrap justify-end gap-2">
-                      {p.status !== "archived" ? (
+                      {manage && p.status !== "archived" ? (
                         <>
                           <Button size="sm" variant="secondary" onClick={() => setEditing(p)}>
                             Details
@@ -179,12 +180,12 @@ export function Plans() {
                       <Button size="sm" variant="secondary" onClick={() => setPreview(p.id)}>
                         Preview
                       </Button>
-                      {p.status === "draft" ? (
+                      {manage && p.status === "draft" ? (
                         <Button size="sm" onClick={() => setChanging({ plan: p, action: "publish" })}>
                           Publish
                         </Button>
                       ) : null}
-                      {p.status !== "archived" ? (
+                      {!manage ? null : p.status !== "archived" ? (
                         <Button size="sm" variant="secondary" onClick={() => setChanging({ plan: p, action: "archive" })}>
                           Archive
                         </Button>
@@ -203,7 +204,9 @@ export function Plans() {
           <EmptyState title="No plans yet" body="Create a plan, price it, preview it, then publish it." />
         )}
       </Card>
-      <NoticeSettings />
+      <fieldset disabled={!manage} className="min-w-0">
+        <NoticeSettings />
+      </fieldset>
       {editing ? <PlanDialog plan={editing === "new" ? null : editing} onClose={() => setEditing(null)} /> : null}
       {byId(pricing) ? <PricesDialog plan={byId(pricing) as Plan} onClose={() => setPricing(null)} /> : null}
       {preview ? <PreviewDialog planId={preview} onClose={() => setPreview(null)} /> : null}

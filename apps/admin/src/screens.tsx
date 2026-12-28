@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   CardHeader,
+  ColumnChart,
   Dialog,
   EmptyState,
   ErrorNotice,
@@ -28,7 +29,6 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 
-import { ColumnChart } from "./charts";
 import { label, useAction } from "./common";
 import { planPriceLabel } from "./Plans";
 import { useSession } from "./session";
@@ -36,67 +36,6 @@ import { useSession } from "./session";
 export function useCurrencies() {
   const { api } = useSession();
   return useQuery({ queryKey: ["currencies"], queryFn: () => ok(api.GET("/api/v1/currencies")), staleTime: Infinity });
-}
-
-// --- Overview ------------------------------------------------------------------------------
-
-export function Overview() {
-  const { api } = useSession();
-  const metrics = useQuery({ queryKey: ["metrics"], queryFn: () => ok(api.GET("/api/v1/admin/metrics")), refetchInterval: 60_000 });
-  const analytics = useQuery({
-    queryKey: ["analytics"],
-    queryFn: () => ok(api.GET("/api/v1/admin/analytics", { params: { query: { days: 30 } } })),
-  });
-  const m = metrics.data;
-  const days = analytics.data?.days ?? [];
-  return (
-    <>
-      <PageHeader title="Overview" description={m ? `As of ${new Date(m.as_of).toLocaleTimeString("en-ZA")}` : undefined} />
-      {!m ? (
-        <Skeleton className="h-32" />
-      ) : (
-        <>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <StatTile label="Hotels" value={m.hotels} hint={`${m.active_hotels} active · ${m.pending_hotels} waiting · ${m.suspended_hotels} suspended`} />
-            <StatTile label="Rooms" value={m.rooms.toLocaleString()} hint={`${m.active_stays} guests in house`} />
-            <StatTile label="Devices online" value={m.connected_devices} />
-            <StatTile label="Orders" value={m.orders_today} hint={`${m.orders_this_month} this month`} />
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {m.mrr.length ? (
-              m.mrr.map((x) => <StatTile key={x.currency} label={`MRR · ${x.currency}`} value={formatMoney(x)} />)
-            ) : (
-              <StatTile label="MRR" value="–" hint="No paying hotels yet" />
-            )}
-            <StatTile label="Active subscriptions" value={m.active_subscriptions} />
-            <StatTile
-              label="Churn this month"
-              value={`${(m.churn_bp / 100).toFixed(1)}%`}
-              hint={`${m.cancelled_this_month} cancelled`}
-              tone={m.churn_bp > 300 ? "warn" : "neutral"}
-            />
-          </div>
-        </>
-      )}
-      <Activity />
-      <Card className="mt-6">
-        <CardHeader title="Orders per day" description="Last 30 days, all hotels" />
-        <div className="p-5">
-          <ColumnChart
-            title="Orders per day for the last 30 days"
-            points={days.map((d) => {
-              const day = new Date(`${d.day}T12:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-              return {
-                label: day,
-                value: d.orders,
-                tooltip: `${day}: ${d.orders} orders, ${d.checkins} check-ins, ${d.new_hotels} new hotels`,
-              };
-            })}
-          />
-        </div>
-      </Card>
-    </>
-  );
 }
 
 // --- Hotels --------------------------------------------------------------------------------
@@ -550,57 +489,5 @@ export function Health() {
   );
 }
 
-const EVENT_TEXT: Record<string, string> = {
-  TENANT_CREATED: "signed up",
-  TENANT_APPROVED: "was approved",
-  TENANT_SUSPENDED: "was suspended",
-  TENANT_REACTIVATED: "was reactivated",
-  SUBSCRIPTION_CHANGE_REQUESTED: "asked to change plan",
-  HEALTH_DEGRADED: "Platform health degraded",
-  HEALTH_RECOVERED: "Platform health recovered",
-};
 
 /** The platform's last 24 hours: signups, approvals, plan requests and suspensions. */
-function Activity() {
-  const { api, can } = useSession();
-  const feed = useQuery({
-    queryKey: ["activity"],
-    queryFn: () => ok(api.GET("/api/v1/admin/activity", { params: { query: { hours: 24 } } })),
-    refetchInterval: 30_000,
-    enabled: can("platform.metrics"),
-  });
-  const events = feed.data?.data ?? [];
-  return (
-    <Card className="mt-6">
-      <CardHeader title="Activity" description="Last 24 hours across all hotels" />
-      {feed.isLoading ? (
-        <Skeleton className="m-5 h-10" />
-      ) : events.length ? (
-        <ul className="max-h-80 divide-y divide-line overflow-auto text-sm">
-          {events.slice(0, 50).map((e) => (
-            <li key={e.id} className="flex flex-wrap justify-between gap-2 px-5 py-2">
-              {e.hotel_id ? (
-                <span>
-                  <Link className="font-medium text-blue hover:underline" href={`/hotels/${e.hotel_id}`}>
-                    {e.hotel_name ?? "A hotel"}
-                  </Link>{" "}
-                  {EVENT_TEXT[e.type] ?? label(e.type.toLowerCase())}
-                </span>
-              ) : (
-                <span className={e.type === "HEALTH_DEGRADED" ? "font-medium text-crit" : "font-medium text-good"}>
-                  {EVENT_TEXT[e.type] ?? label(e.type.toLowerCase())}
-                  {Array.isArray(e.payload.problems)
-                    ? `: ${(e.payload.problems as { detail: string }[]).map((x) => x.detail).join("; ")}`
-                    : ""}
-                </span>
-              )}
-              <span className="text-muted">{new Date(e.created_at).toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" })}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <EmptyState title="Quiet day" body="No signups, approvals or plan requests in the last 24 hours." />
-      )}
-    </Card>
-  );
-}

@@ -1,5 +1,17 @@
 # Progress
 
+## 2026-12-27: Live on Railway, and one owner (D126)
+
+### Done
+
+- The API and worker on Railway run `main` again (paid plan); the marketplace may call the API.
+- One owner: migration 0056 lets a single account hold the Super Admin role, the API refuses to
+  give it or to change the owner's account, and the Admin panel shows it as Owner.
+- Six narrower staff roles, read-only billing, an audit trail of Diyneco staff and a test that calls
+  every API route as people it is not assigned to (migration 0057, D127).
+- New design for the website and marketplace landing pages, the Admin panel, the Merchant app and
+  the guest tablet, with shared charts (D128).
+
 ## 2026-12-26: Online payments into the property's own account (D121)
 
 ### Done
@@ -19,8 +31,7 @@
 - The load test has not been run: it needs a staging deployment.
 - Stitch has not been tried with a real test account. The return address on its payment link and
   its webhook signature format still need confirming there.
-- Supabase is at 0055 (2026-12-26), but the API on Railway is still the November build: it needs a
-  paid plan. `api.diyneco.com` has no DNS record yet.
+- `api.diyneco.com` has no DNS record yet. Railway only logs emails (`EMAIL_PROVIDER=console`).
 - The audit accepts Pillow's CVE-2026-137940 (D125): remove the exception once a fix is released.
 
 ## 2026-12-24: Restaurants, guest phones, tips and table ordering (D116 to D120)

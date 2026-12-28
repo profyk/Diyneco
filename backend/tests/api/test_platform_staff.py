@@ -1,6 +1,6 @@
 """Diyneco staff accounts (DECISIONS D71): invited from the admin panel, set their password
-from the link, change roles, are deactivated and reactivated, and the platform never loses
-its last active Super Admin."""
+from the link, change roles, are deactivated and reactivated, and the platform has exactly one
+owner, the Super Admin (D126)."""
 
 from __future__ import annotations
 
@@ -122,19 +122,10 @@ async def test_roles_change_at_once_and_deactivation_signs_out(client, factory):
 
     url = f"/admin/staff/{member_user.user_id}"
     promoted = await client.put(
-        f"{url}/roles", json={"roles": ["platform_super_admin"]}, headers=step_up(factory, admin)
+        f"{url}/roles", json={"roles": ["platform_finance_admin"]}, headers=step_up(factory, admin)
     )
     assert promoted.status_code == 200, promoted.text
-    assert promoted.json()["roles"] == ["platform_super_admin"]
-    assert (await client.get("/admin/staff", headers=member)).status_code == 200
-
-    # Nobody changes or deactivates their own account.
-    own = await client.put(
-        f"/admin/staff/{member_user.user_id}/roles",
-        json={"roles": ["platform_support"]},
-        headers=step_up(factory, member),
-    )
-    assert own.json()["error"]["code"] == "PERMISSION_DENIED"
+    assert promoted.json()["roles"] == ["platform_finance_admin"]
 
     off = await client.post(f"{url}/deactivate", headers={**step_up(factory, admin), **idem()})
     assert off.status_code == 200 and off.json()["status"] == "deactivated"
@@ -145,57 +136,58 @@ async def test_roles_change_at_once_and_deactivation_signs_out(client, factory):
     assert back.json()["status"] == "active"
 
 
-async def test_the_last_super_admin_cannot_be_removed(client, factory, owner_engine):
-    a_user = await factory.platform_user()
-    b_user = await factory.platform_user()
-    a_token, _ = await factory.token(None, a_user)
-    a = {"Authorization": f"Bearer {a_token}"}
-    # Make A and B the only active Super Admins for the length of the test.
-    async with owner_engine.begin() as conn:
-        others = list(
-            (
-                await conn.execute(
-                    text(
-                        "SELECT DISTINCT u.id FROM app.users u "
-                        "JOIN app.platform_user_roles p ON p.user_id = u.id "
-                        "JOIN app.roles r ON r.id = p.role_id WHERE r.code = 'platform_super_admin' "
-                        "AND u.status = 'active' AND u.id <> ALL(:keep)"
-                    ),
-                    {"keep": [a_user.user_id, b_user.user_id]},
-                )
-            )
-            .scalars()
-            .all()
+async def test_nobody_else_becomes_the_owner(client, factory, owner_engine):
+    admin = await platform(factory)
+    member = await factory.platform_user("platform_support")
+    for roles in (["platform_super_admin"], ["platform_support", "platform_super_admin"]):
+        email = f"second.{secrets.token_hex(4)}@diyneco.example"
+        invited = await client.post(
+            "/admin/staff",
+            json={"name": "Second", "email": email, "roles": roles},
+            headers={**step_up(factory, admin), **idem()},
         )
-        await conn.execute(
-            text("UPDATE app.users SET status = 'locked' WHERE id = ANY(:ids)"), {"ids": others}
+        assert invited.json()["error"]["code"] == "PERMISSION_DENIED"
+        promoted = await client.put(
+            f"/admin/staff/{member.user_id}/roles", json={"roles": roles}, headers=step_up(factory, admin)
         )
-    try:
-        out = await client.post(
-            f"/admin/staff/{b_user.user_id}/deactivate", headers={**step_up(factory, a), **idem()}
-        )
-        assert out.status_code == 200, out.text  # A is still there
-        # A is now the last one: the database refuses a commit that removes it, whatever the path.
+        assert promoted.json()["error"]["code"] == "PERMISSION_DENIED"
+        async with owner_engine.begin() as conn:  # nothing is left of the refused invitation
+            found = await conn.execute(text("SELECT 1 FROM app.users WHERE email = :e"), {"e": email})
+            assert found.first() is None
+
+    # The database refuses a second holder whatever the path: its own function, or plain SQL
+    # as the schema's owner, and even for an account that is not active.
+    insert = (
+        "INSERT INTO app.platform_user_roles (user_id, role_id) "
+        "SELECT :u, id FROM app.roles WHERE hotel_id IS NULL AND code = 'platform_super_admin'"
+    )
+    grant = "SELECT app.admin_set_platform_roles(:u, ARRAY['platform_super_admin'])"
+    for sql in (grant, insert, "UPDATE app.users SET status = 'deactivated' WHERE id = :u;" + insert):
+        with pytest.raises(DBAPIError, match="platform_sole_owner"):
+            async with owner_engine.begin() as conn:
+                for statement in sql.split(";"):
+                    await conn.execute(text(statement), {"u": member.user_id})
+
+
+async def test_the_owner_cannot_be_changed_or_removed(client, factory, owner_engine):
+    owner = await factory.platform_user()
+    token, _ = await factory.token(None, owner)
+    headers = {"Authorization": f"Bearer {token}"}
+    url = f"/admin/staff/{owner.user_id}"
+    roles = await client.put(
+        f"{url}/roles", json={"roles": ["platform_support"]}, headers=step_up(factory, headers)
+    )
+    assert roles.json()["error"]["code"] == "PERMISSION_DENIED"
+    off = await client.post(f"{url}/deactivate", headers={**step_up(factory, headers), **idem()})
+    assert off.json()["error"]["code"] == "PERMISSION_DENIED"
+    # The database refuses a commit that leaves the platform without its owner, whatever the path.
+    for sql in (
+        "UPDATE app.users SET status = 'deactivated' WHERE id = :u",
+        "DELETE FROM app.platform_user_roles WHERE user_id = :u",
+    ):
         with pytest.raises(DBAPIError, match="at least one active Super Admin"):
             async with owner_engine.begin() as conn:
-                await conn.execute(
-                    text("UPDATE app.users SET status = 'deactivated' WHERE id = :u"), {"u": a_user.user_id}
-                )
-        with pytest.raises(DBAPIError, match="at least one active Super Admin"):
-            async with owner_engine.begin() as conn:
-                await conn.execute(
-                    text("DELETE FROM app.platform_user_roles WHERE user_id = :u"), {"u": a_user.user_id}
-                )
-        # Reactivating B makes room again.
-        back = await client.post(
-            f"/admin/staff/{b_user.user_id}/reactivate", headers={**step_up(factory, a), **idem()}
-        )
-        assert back.json()["status"] == "active"
-    finally:
-        async with owner_engine.begin() as conn:
-            await conn.execute(
-                text("UPDATE app.users SET status = 'active' WHERE id = ANY(:ids)"), {"ids": others}
-            )
+                await conn.execute(text(sql), {"u": owner.user_id})
 
 
 async def test_a_platform_account_cannot_join_a_hotel(client, factory, owner_engine, mailbox):

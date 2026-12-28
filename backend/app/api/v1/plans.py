@@ -28,6 +28,7 @@ router = APIRouter(prefix="/admin", tags=["admin"])
 public_router = APIRouter(tags=["plans"])
 
 BillingManage = Annotated[Principal, Depends(require_permission("platform.billing.manage"))]
+BillingRead = Annotated[Principal, Depends(require_permission("platform.billing.read"))]
 
 
 def _out(plan: dict[str, Any]) -> dict[str, Any]:
@@ -41,7 +42,7 @@ async def public_plans(uow: Uow) -> dict[str, Any]:
 
 
 @router.get("/plans", response_model=PlanList)
-async def plans(uow: Uow, principal: BillingManage) -> dict[str, Any]:
+async def plans(uow: Uow, principal: BillingRead) -> dict[str, Any]:
     return {"data": await svc.list_plans(uow), "next_cursor": None}
 
 
@@ -66,7 +67,7 @@ async def update_plan(
 
 
 @router.get("/plans/{plan_id}/preview", response_model=PublicPlan)
-async def preview_plan(plan_id: uuid.UUID, uow: Uow, principal: BillingManage) -> dict[str, Any]:
+async def preview_plan(plan_id: uuid.UUID, uow: Uow, principal: BillingRead) -> dict[str, Any]:
     return await svc.preview(uow, plan_id)
 
 
@@ -147,7 +148,7 @@ async def restore_plan(
 
 
 @router.get("/billing-settings", response_model=BillingSettingsOut)
-async def get_billing_settings(uow: Uow, principal: BillingManage) -> dict[str, Any]:
+async def get_billing_settings(uow: Uow, principal: BillingRead) -> dict[str, Any]:
     return await svc.billing_settings(uow)
 
 

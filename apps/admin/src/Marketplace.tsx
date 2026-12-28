@@ -18,7 +18,7 @@ function iso(offset: number): string {
 }
 
 export function MarketplaceAdmin() {
-  const { api } = useSession();
+  const { api, can } = useSession();
   const [from, setFrom] = useState(iso(-29));
   const [to, setTo] = useState(iso(0));
   const metrics = useQuery({ queryKey: ["mp-metrics", from, to], queryFn: () => ok(api.GET("/api/v1/admin/marketplace/metrics", { params: { query: { from, to } } })) });
@@ -48,14 +48,19 @@ export function MarketplaceAdmin() {
           ))}
         </div>
       ) : null}
-      <RulesCard />
-      <PromotionsCard />
+      {can("platform.billing.read") ? (
+        <>
+          <RulesCard />
+          <PromotionsCard />
+        </>
+      ) : null}
     </>
   );
 }
 
 function RulesCard() {
-  const { api } = useSession();
+  const { api, can } = useSession();
+  const manage = can("platform.billing.manage");
   const rules = useQuery({ queryKey: ["commission-rules"], queryFn: () => ok(api.GET("/api/v1/admin/commission/rules")) });
   const [f, setF] = useState({ scope: "default", scope_key: "", rate: "15", starts_on: iso(0), note: "" });
   const add = useAction(
@@ -73,6 +78,7 @@ function RulesCard() {
           ))}
         </tbody>
       </Table>
+      {manage ? (
       <form className="grid gap-3 border-t border-line px-5 py-4 md:grid-cols-5" onSubmit={(e) => { e.preventDefault(); add.mutate(undefined); }}>
         <Field label="Scope">
           {(p) => (
@@ -87,12 +93,14 @@ function RulesCard() {
         <div className="flex items-end"><Button type="submit" disabled={add.isPending}>Add rule</Button></div>
         <ErrorNotice error={add.error} className="md:col-span-5" />
       </form>
+      ) : null}
     </Card>
   );
 }
 
 function PromotionsCard() {
-  const { api } = useSession();
+  const { api, can } = useSession();
+  const manage = can("platform.billing.manage");
   const list = useQuery({ queryKey: ["promotions"], queryFn: () => ok(api.GET("/api/v1/admin/promotions")) });
   const [f, setF] = useState({ property_id: "", starts_on: iso(0), ends_on: iso(30), price: "0", currency: "ZAR" });
   const add = useAction(
@@ -111,11 +119,12 @@ function PromotionsCard() {
               <Td>{p.property_name ?? p.property_id} {p.cancelled ? <Badge>Stopped</Badge> : <Badge tone="info">Sponsored</Badge>}</Td>
               <Td>{p.starts_on} to {p.ends_on}</Td>
               <Td>{formatMoney(p.price)}</Td>
-              <Td>{!p.cancelled ? <Button size="sm" variant="ghost" onClick={() => cancel.mutate(p.id)}>Stop</Button> : null}</Td>
+              <Td>{manage && !p.cancelled ? <Button size="sm" variant="ghost" onClick={() => cancel.mutate(p.id)}>Stop</Button> : null}</Td>
             </tr>
           ))}
         </tbody>
       </Table>
+      {manage ? (
       <form className="grid gap-3 border-t border-line px-5 py-4 md:grid-cols-6" onSubmit={(e) => { e.preventDefault(); add.mutate(undefined); }}>
         <Field label="Property id" className="md:col-span-2">{(p) => <Input {...p} required value={f.property_id} onChange={(e) => setF({ ...f, property_id: e.target.value })} />}</Field>
         <Field label="From">{(p) => <Input {...p} type="date" value={f.starts_on} onChange={(e) => setF({ ...f, starts_on: e.target.value })} />}</Field>
@@ -124,6 +133,7 @@ function PromotionsCard() {
         <div className="flex items-end"><Button type="submit" disabled={add.isPending}>Add</Button></div>
         <ErrorNotice error={add.error ?? cancel.error} className="md:col-span-6" />
       </form>
+      ) : null}
     </Card>
   );
 }

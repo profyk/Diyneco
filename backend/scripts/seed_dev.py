@@ -12,12 +12,13 @@ from __future__ import annotations
 
 import asyncio
 import sys
+import uuid
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from sqlalchemy import insert, select
+from sqlalchemy import delete, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core import crypto
@@ -184,10 +185,21 @@ async def seed_hotel(s: AsyncSession, spec: dict) -> list[str]:  # type: ignore[
 PLATFORM_ADMIN = "admin@diyneco.example"
 
 
+async def take_owner_seat(s: AsyncSession, user_id: uuid.UUID) -> None:
+    """Makes this demo account the one Super Admin, in place of any earlier one (D126)."""
+    role_id = (
+        await s.execute(
+            select(t.Role.id).where(t.Role.hotel_id.is_(None), t.Role.code == "platform_super_admin")
+        )
+    ).scalar_one()
+    await s.execute(delete(t.PlatformUserRole).where(t.PlatformUserRole.role_id == role_id))
+    await s.execute(insert(t.PlatformUserRole).values(user_id=user_id, role_id=role_id))
+
+
 async def seed_platform_admin(s: AsyncSession) -> list[str]:
     """A Diyneco Super Admin for the Admin panel (development only; TOTP at first sign-in)."""
-    found = (await s.execute(select(t.User.id).where(t.User.email == PLATFORM_ADMIN))).first()
-    if found is None:
+    user_id = (await s.execute(select(t.User.id).where(t.User.email == PLATFORM_ADMIN))).scalar_one_or_none()
+    if user_id is None:
         user_id = (
             await s.execute(
                 insert(t.User)
@@ -201,12 +213,7 @@ async def seed_platform_admin(s: AsyncSession) -> list[str]:
                 .returning(t.User.id)
             )
         ).scalar_one()
-        role_id = (
-            await s.execute(
-                select(t.Role.id).where(t.Role.hotel_id.is_(None), t.Role.code == "platform_super_admin")
-            )
-        ).scalar_one()
-        await s.execute(insert(t.PlatformUserRole).values(user_id=user_id, role_id=role_id))
+    await take_owner_seat(s, user_id)
     return ["Diyneco Admin panel", f"  {PLATFORM_ADMIN:<42} Platform Super Admin"]
 
 

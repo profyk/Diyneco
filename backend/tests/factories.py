@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import insert, select, text
+from sqlalchemy import delete, insert, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core import crypto
@@ -217,13 +217,16 @@ class Factory:
         return seeded
 
     async def platform_user(self, role: str = "platform_super_admin") -> SeededUser:
+        """A Diyneco staff account. A new Super Admin takes the role from the one before, since
+        only one account can hold it (D126)."""
         async with self.sessionmaker() as s, s.begin():
             uid, email, password, secret = await self.user(
                 s, name="Platform Admin", is_platform=True, with_totp=True
             )
-            await s.execute(
-                insert(t.PlatformUserRole).values(user_id=uid, role_id=await self._system_role(s, role))
-            )
+            role_id = await self._system_role(s, role)
+            if role == "platform_super_admin":
+                await s.execute(delete(t.PlatformUserRole).where(t.PlatformUserRole.role_id == role_id))
+            await s.execute(insert(t.PlatformUserRole).values(user_id=uid, role_id=role_id))
         return SeededUser(role, email, password, uid, None, "Platform Admin", secret)
 
     async def token(

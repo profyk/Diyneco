@@ -1,7 +1,7 @@
 "use client";
 
 import { connectRealtime, ok, type RealtimeStatus } from "@diyneco/api-client";
-import { AppShell, Badge, cn, type IconName, type NavGroup, Spinner, useToast } from "@diyneco/shared-ui";
+import { AppShell, Badge, cn, EmptyState, type IconName, type NavGroup, Spinner, useToast } from "@diyneco/shared-ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -159,7 +159,7 @@ function LiveBadge({ live }: { live: RealtimeStatus }) {
 
 function CountBadge({ n }: { n: number }) {
   return n > 0 ? (
-    <span className="min-w-5 rounded-full bg-[#2cc9c0] px-1.5 py-0.5 text-center text-[11px] font-bold leading-none text-[#04293a]">{n > 99 ? "99+" : n}</span>
+    <span className="min-w-5 rounded-full bg-brand px-1.5 py-0.5 text-center text-[11px] font-semibold leading-none text-on-brand">{n > 99 ? "99+" : n}</span>
   ) : null;
 }
 
@@ -181,6 +181,9 @@ function Shell({ children }: { children: ReactNode }) {
   const portfolio = me.roles.some((r) => PORTFOLIO.includes(r)) || hotels.some((h) => h.roles.some((r) => PORTFOLIO.includes(r)));
   const owner = me.roles.includes("hotel_owner") || hotels.some((h) => h.roles.includes("hotel_owner"));
   const allowed = (n: Entry) => (n.owner ? portfolio : n.perm ? can(n.perm) : n.any ? n.any.some(can) : true);
+  // An address typed by hand gets a plain answer, not an empty screen; the API refuses it too.
+  const entry = NAV.flatMap((g) => g.items).find((n) => n.href !== "/" && (pathname === n.href || pathname.startsWith(`${n.href}/`)));
+  const blocked = entry !== undefined && !entry.owner && !allowed(entry);
   const waiting = requests.data?.summary.open ?? 0;
   const groups: NavGroup[] = NAV.map((g) => ({
     title: g.title,
@@ -202,7 +205,7 @@ function Shell({ children }: { children: ReactNode }) {
         <select
           value={me.hotel?.id}
           onChange={(e) => void switchHotel(e.target.value)}
-          className="w-full truncate rounded-xl border border-white/15 bg-white/[0.07] px-3 py-2 text-sm font-medium text-white focus:border-[#2cc9c0] focus:outline-none [&>option]:text-ink"
+          className="w-full truncate rounded-xl border border-line bg-surface-2 px-3 py-2.5 text-sm font-medium text-ink"
         >
           {hotels.map((h) => (
             <option key={h.id} value={h.id}>
@@ -212,10 +215,10 @@ function Shell({ children }: { children: ReactNode }) {
         </select>
       </label>
     ) : (
-      <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2">
-        <p className="truncate text-sm font-medium text-white">{me.hotel?.name}</p>
+      <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2.5">
+        <p className="truncate text-sm font-medium text-ink">{me.hotel?.name}</p>
         {owner ? (
-          <Link href="/properties/new" className="shrink-0 text-xs font-medium text-[#5fe0d8] hover:underline">
+          <Link href="/properties/new" className="shrink-0 text-xs font-medium text-blue hover:underline">
             + Add
           </Link>
         ) : null}
@@ -245,7 +248,7 @@ function Shell({ children }: { children: ReactNode }) {
         ) : null
       }
     >
-      {children}
+      {blocked ? <EmptyState title="This page isn't part of your role" body="Ask your manager if you need it." /> : children}
     </AppShell>
   );
 }

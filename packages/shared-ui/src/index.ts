@@ -31,3 +31,5 @@ export type { DeviceSetup } from "./brand";
 export { Dialog, ErrorNotice, StepUpProvider, ToastProvider, useStepUp, useToast } from "./overlays";
 export { type TipRule, type TipRuleInput, TipRules, tipRuleText } from "./tip-rules";
 export { FloorPlanDrawing, type PlanObject, type TableLook } from "./floor-plan";
+export { BarList, ColumnChart, FunnelBars, LineChart, type Point, type Series, Sparkline, StackedColumns, type StackPoint } from "./charts";
+export { CommandSearch, type SearchHit } from "./command-search";

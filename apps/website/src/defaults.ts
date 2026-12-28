@@ -81,7 +81,7 @@ export const DEFAULT_PAGES: Record<string, { title: string; description: string;
       {
         type: "hero",
         eyebrow: "For hotels, lodges and guest houses",
-        heading: "Run every order, room and bill from one place",
+        heading: "Every room, table and bill in one calm place",
         subheading:
           "Guests order from the tablet in their room. The kitchen sees it at once, room service delivers it, and it lands on the guest's bill without anyone re-typing a thing.",
         primary: { label: "Start free trial", href: "/signup" },
@@ -96,23 +96,12 @@ export const DEFAULT_PAGES: Record<string, { title: string; description: string;
           { title: "Guest room tablets", body: "Menus, ordering, requests for towels or cleaning, and hotel information in every room. Each new guest starts fresh: checkout clears the tablet.", image_id: "builtin-rooms" },
           { title: "Kitchen display", body: "Orders arrive the moment they are placed, by station, with a sound, large touch targets and a high-visibility mode.", image_id: "builtin-kitchen" },
           { title: "Reception and room service", body: "Reception checks guests in and out; runners see what is ready, pick it up and confirm delivery from their phone.", image_id: "builtin-reception" },
-          { title: "Bills that add up", body: "Orders post to the room's bill automatically. Payments, tips and invoices reconcile to the cent." },
-          { title: "Roles and approvals", body: "Owners, managers and staff each see what they need. Sensitive actions need a PIN, and adjustments need a second person." },
-          { title: "Reports and daily close", body: "Revenue, payments, occupancy and kitchen times, ready for the end of each day." },
-        ],
-      },
-      {
-        type: "gallery",
-        heading: "Made for every part of your property",
-        intro: "From the rooms to the kitchen, the restaurant and the pool, every team works from the same system.",
-        show_filters: true,
-        items: [
-          { image_id: "builtin-rooms", caption: "Guest rooms: order and ask from the tablet", category: "rooms" },
-          { image_id: "builtin-reception", caption: "Reception: check-in, bills and requests", category: "reception" },
-          { image_id: "builtin-kitchen", caption: "Kitchen: orders on the display, by station", category: "kitchen" },
-          { image_id: "builtin-restaurant", caption: "Restaurant: charge meals to the room", category: "restaurant" },
-          { image_id: "builtin-pool", caption: "Poolside: room service where guests are", category: "pool" },
-          { image_id: "builtin-outside", caption: "Hotels, lodges and guest houses", category: "outside" },
+          { title: "Restaurant tables and bills", icon: "utensils", body: "Draw your floor plan, seat guests, open a bill and split it. Guests can order from the table with their phone." },
+          { title: "Bookings and room rack", icon: "calendar", body: "Reservations, rates and availability, check-in and housekeeping on one calendar." },
+          { title: "Bills that add up", icon: "receipt", body: "Orders post to the room's bill automatically. Payments, tips and invoices reconcile to the cent." },
+          { title: "Stock and cash-up", icon: "clipboard", body: "Count what is behind the bar and in the kitchen, and close each shift's till against what was sold." },
+          { title: "Roles and approvals", icon: "shield", body: "Owners, managers and staff each see only what they need. Sensitive actions need a PIN, and adjustments a second person." },
+          { title: "Reports and daily close", icon: "chart", body: "Revenue, payments, occupancy and kitchen times, ready for the end of each day." },
         ],
       },
       {
@@ -191,6 +180,7 @@ export const DEFAULT_PAGES: Record<string, { title: string; description: string;
 export const DEFAULT_NAV = [
   { label: "Product", href: "/" },
   { label: "Pricing", href: "/pricing" },
+  { label: "About", href: "/about" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
