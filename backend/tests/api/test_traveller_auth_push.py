@@ -210,7 +210,8 @@ async def test_order_news_reaches_the_phone_that_ordered_and_nobody_else(
     client, factory, owner_engine, worker_engine, mailbox
 ):
     sm = async_sessionmaker(worker_engine, expire_on_commit=False)
-    _, gm, tablet, items, _ = await setup(client, factory, owner_engine)
+    hotel, gm, tablet, items, _ = await setup(client, factory, owner_engine)
+    gm = await factory.step_up(hotel, "general_manager", gm)  # cancelling an order asks for it
     me, other = await someone(client, mailbox), await someone(client, mailbox, "Zola Mbeki")
     mine, _ = await join(client, tablet, me)
     to, elsewhere = phone(), phone()
