@@ -1,7 +1,7 @@
 "use client";
 
 import { ApiError, newIdempotencyKey } from "@diyneco/api-client";
-import { BrandLogo, Button, Card, ErrorNotice, Field, Input, PasswordInput } from "@diyneco/shared-ui";
+import { Button, EntryScreen, ErrorNotice, Field, Input, PasswordInput } from "@diyneco/shared-ui";
 import { useSearchParams } from "next/navigation";
 import { type FormEvent, useState } from "react";
 
@@ -39,14 +39,12 @@ export function AcceptInvite() {
   };
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-bg p-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 text-center">
-          <BrandLogo className="w-48" />
-          <h1 className="mt-4 font-display text-2xl font-semibold text-ink">Join the Diyneco admin panel</h1>
-          <p className="mt-1 text-sm text-muted">Choose your password. You set up two-step sign-in when you first sign in.</p>
-        </div>
-        <Card className="p-6">
+    <EntryScreen
+      title="Join the Diyneco admin panel"
+      subtitle="Choose your password. You set up two-step sign-in when you first sign in."
+      portal="Diyneco platform"
+      about="For Diyneco staff. Sensitive actions are recorded."
+    >
           {done ? (
             <p className="text-sm text-ink">
               Your password is set.{" "}
@@ -74,8 +72,6 @@ export function AcceptInvite() {
               </Button>
             </form>
           )}
-        </Card>
-      </div>
-    </main>
+    </EntryScreen>
   );
 }

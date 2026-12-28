@@ -1,7 +1,7 @@
 "use client";
 
 import type { components } from "@diyneco/api-client";
-import { PasswordInput } from "@diyneco/shared-ui";
+import { DuskScene, PasswordInput } from "@diyneco/shared-ui";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
@@ -16,13 +16,18 @@ import { WriteReview } from "./Reviews";
 import { useSession } from "./Session";
 
 type Booking = components["schemas"]["TravellerBooking"];
-const field = "w-full rounded-lg border border-line bg-surface px-3 py-2.5";
+const field = "h-12 w-full rounded-[10px] border border-line bg-surface px-3";
 
 function Shell({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="mb-6 font-display text-2xl font-semibold">{title}</h1>
-      <div className="rounded-2xl border border-line bg-surface p-6 shadow-card">{children}</div>
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-14">
+      <div className="grid overflow-hidden rounded-3xl border border-line bg-surface shadow-card md:grid-cols-2">
+        <DuskScene className="h-40 w-full bg-night md:h-full md:min-h-[34rem]" />
+        <div className="flex flex-col justify-center px-6 py-10 sm:px-12">
+          <h1 className="mb-8 text-balance font-title text-4xl leading-tight">{title}</h1>
+          {children}
+        </div>
+      </div>
     </div>
   );
 }
@@ -74,10 +79,10 @@ export function SignIn() {
         </label>
         <div className="grid gap-1 text-sm">
           <label htmlFor="password">{t.password}</label>
-          <PasswordInput id="password" className="h-auto rounded-lg py-2.5" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput id="password" className="h-12" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         <Problem text={problem} />
-        <button disabled={busy} className="rounded-lg bg-blue px-4 py-2.5 font-semibold text-white disabled:opacity-60">
+        <button disabled={busy} className="h-12 rounded-[10px] bg-brand px-4 font-semibold text-on-brand disabled:opacity-60">
           {t.sign_in}
         </button>
         <div className="flex justify-between text-sm">
@@ -135,7 +140,7 @@ export function SignUp() {
         </label>
         <div className="grid gap-1 text-sm">
           <label htmlFor="password">{t.password}</label>
-          <PasswordInput id="password" className="h-auto rounded-lg py-2.5" autoComplete="new-password" required minLength={12} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+          <PasswordInput id="password" className="h-12" autoComplete="new-password" required minLength={12} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
           <span className="text-xs text-muted">At least 12 characters.</span>
         </div>
         <label className="grid gap-1 text-sm">
@@ -148,7 +153,7 @@ export function SignUp() {
         </label>
         <p className="text-xs text-muted">{t.privacy_note}</p>
         <Problem text={problem} />
-        <button disabled={busy} className="rounded-lg bg-blue px-4 py-2.5 font-semibold text-white disabled:opacity-60">
+        <button disabled={busy} className="h-12 rounded-[10px] bg-brand px-4 font-semibold text-on-brand disabled:opacity-60">
           {t.sign_up}
         </button>
       </form>
@@ -186,7 +191,7 @@ export function Verify() {
           <input className={`${field} text-center font-mono text-2xl tracking-[0.4em]`} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
         </label>
         <Problem text={problem} />
-        <button className="rounded-lg bg-blue px-4 py-2.5 font-semibold text-white">{t.verify}</button>
+        <button className="h-12 rounded-[10px] bg-brand px-4 font-semibold text-on-brand">{t.verify}</button>
         <button
           type="button"
           className="text-sm text-blue"
@@ -224,7 +229,7 @@ export function Forgot() {
             {t.email}
             <input className={field} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
-          <button className="rounded-lg bg-blue px-4 py-2.5 font-semibold text-white">{t.send_new_code}</button>
+          <button className="h-12 rounded-[10px] bg-brand px-4 font-semibold text-on-brand">{t.send_new_code}</button>
         </form>
       ) : stage === "reset" ? (
         <form
@@ -246,10 +251,10 @@ export function Forgot() {
           </label>
           <div className="grid gap-1 text-sm">
             <label htmlFor="password">{t.password}</label>
-            <PasswordInput id="password" className="h-auto rounded-lg py-2.5" autoComplete="new-password" minLength={12} required value={password} onChange={(e) => setPassword(e.target.value)} />
+            <PasswordInput id="password" className="h-12" autoComplete="new-password" minLength={12} required value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
           <Problem text={problem} />
-          <button className="rounded-lg bg-blue px-4 py-2.5 font-semibold text-white">{t.verify}</button>
+          <button className="h-12 rounded-[10px] bg-brand px-4 font-semibold text-on-brand">{t.verify}</button>
         </form>
       ) : (
         <p>

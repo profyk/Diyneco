@@ -27,7 +27,7 @@ export function EntryView({ e, countries: list }: { e: Entry; countries: { code:
             {e.published_at ? new Date(e.published_at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "Draft"}
             {content.author ? ` · ${content.author}` : ""}
           </p>
-          <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink">{content.title}</h1>
+          <h1 className="mt-2 font-title text-5xl leading-tight text-ink">{content.title}</h1>
           {content.excerpt ? <p className="mt-4 text-xl text-muted">{content.excerpt}</p> : null}
           {cover ? <img src={cover.url} alt={cover.alt} width={cover.width} height={cover.height} className="mt-8 w-full rounded-2xl" /> : null}
           <Markdown source={content.body ?? ""} className="mt-8 text-lg text-ink" />

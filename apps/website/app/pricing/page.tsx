@@ -20,7 +20,7 @@ export default async function Page() {
     <>
       <section className="bg-night text-on-night">
         <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 lg:py-20">
-          <h1 className="max-w-2xl text-balance font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Simple pricing for every property</h1>
+          <h1 className="max-w-2xl text-balance font-title text-5xl leading-tight sm:text-6xl">Simple pricing for every property</h1>
           <p className="mt-5 max-w-2xl text-lg text-on-night/75">
             Choose by the size of your property. Every plan includes guest tablets, the kitchen display, room service and billing.
           </p>

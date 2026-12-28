@@ -2,7 +2,7 @@
  * Renders the typed blocks of a page (D83). The API validates every block, so only these
  * types with bounded text ever arrive. Images come from the API's media store.
  */
-import { cn, Icon, type IconName } from "@diyneco/shared-ui";
+import { cn, DuskBackdrop, Icon, type IconName } from "@diyneco/shared-ui";
 import type { ReactNode } from "react";
 
 import { type Entry, MERCHANT_URL, plans } from "./api";
@@ -46,8 +46,8 @@ function Button({ cta, primary, night }: { cta?: Cta | null; primary?: boolean; 
         "inline-flex h-12 items-center rounded-full px-6 font-medium transition",
         night
           ? primary
-            ? "bg-white text-night-ink hover:bg-white/90"
-            : "border border-on-night/30 text-on-night hover:bg-on-night/10"
+            ? "bg-gold text-night-ink hover:opacity-90"
+            : "border border-on-night/45 text-on-night hover:bg-on-night/10"
           : primary
             ? "bg-brand text-on-brand hover:opacity-90"
             : "border border-line bg-surface text-ink hover:bg-surface-2",
@@ -70,7 +70,7 @@ function Heading({ text, intro }: { text?: unknown; intro?: unknown }) {
   if (!text && !intro) return null;
   return (
     <div className="mb-10 max-w-2xl sm:mb-14">
-      {text ? <h2 className="text-balance font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{String(text)}</h2> : null}
+      {text ? <h2 className="text-balance font-title text-4xl leading-tight text-ink sm:text-5xl">{String(text)}</h2> : null}
       {intro ? <p className="mt-4 text-lg leading-relaxed text-muted">{String(intro)}</p> : null}
     </div>
   );
@@ -78,27 +78,35 @@ function Heading({ text, intro }: { text?: unknown; intro?: unknown }) {
 
 async function render(b: Block, i: number, ctx: BlockContext): Promise<ReactNode> {
   switch (b.type) {
-    case "hero":
+    case "hero": {
+      // The home page's picture is the hotel itself; other pages show the picture they name.
+      const dusk = b.image_id === "builtin-devices";
       return (
-        <section key={i} className="bg-night text-on-night">
-          <div className={cn("mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-6 lg:py-24", b.image_id ? "lg:grid-cols-[1.05fr_1fr]" : "")}>
+        <section key={i} className="relative isolate overflow-hidden bg-night text-on-night">
+          {dusk ? (
+            <DuskBackdrop />
+          ) : null}
+          <div
+            className={cn(
+              "mx-auto max-w-6xl px-5 sm:px-6",
+              dusk ? "pb-72 pt-16 sm:pt-20 md:flex md:min-h-[44rem] md:items-center md:py-24" : "grid items-center gap-12 py-16 lg:py-24",
+              !dusk && Boolean(b.image_id) && "lg:grid-cols-[1.05fr_1fr]",
+            )}
+          >
             <div className="max-w-xl">
-              {b.eyebrow ? <p className="font-medium text-glow">{String(b.eyebrow)}</p> : null}
-              <h1 className="mt-4 text-balance font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">{String(b.heading)}</h1>
-              {b.subheading ? <p className="mt-6 text-lg leading-relaxed text-on-night/75">{String(b.subheading)}</p> : null}
+              {b.eyebrow ? <p className="font-medium text-gold">{String(b.eyebrow)}</p> : null}
+              <h1 className="mt-4 text-balance font-title text-5xl leading-[1.08] sm:text-6xl">{String(b.heading)}</h1>
+              {b.subheading ? <p className="mt-6 max-w-md text-lg leading-relaxed text-on-night/90">{String(b.subheading)}</p> : null}
               <div className="mt-9 flex flex-wrap gap-3">
                 <Button cta={b.primary as Cta} primary night />
                 <Button cta={b.secondary as Cta} night />
               </div>
             </div>
-            {b.image_id === "builtin-devices" ? (
-              <ProductScene alt={ctx.media["builtin-devices"]?.alt ?? ""} />
-            ) : (
-              <Img id={b.image_id} media={ctx.media} sizes="(min-width: 1024px) 50vw, 100vw" className="w-full rounded-3xl shadow-float" />
-            )}
+            {dusk ? null : <Img id={b.image_id} media={ctx.media} sizes="(min-width: 1024px) 50vw, 100vw" className="w-full rounded-3xl shadow-float" />}
           </div>
         </section>
       );
+    }
     case "features": {
       const items = (b.items as { title: string; body: string; image_id?: string; icon?: IconName }[]) ?? [];
       const pictured = items.filter((it) => it.image_id);
@@ -107,12 +115,12 @@ async function render(b: Block, i: number, ctx: BlockContext): Promise<ReactNode
         <Section key={i}>
           <Heading text={b.heading} intro={b.intro} />
           {pictured.length ? (
-            <div className={cn("grid gap-6", pictured.length > 1 && "sm:grid-cols-2", pictured.length === 3 && "lg:grid-cols-3")}>
+            <div className={cn("grid gap-x-8 gap-y-12", pictured.length > 1 && "sm:grid-cols-2", pictured.length === 3 && "lg:grid-cols-3")}>
               {pictured.map((it) => (
-                <div key={it.title} className="overflow-hidden rounded-3xl border border-line bg-surface">
-                  <Img id={it.image_id} media={ctx.media} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="aspect-[16/10] w-full object-cover" />
-                  <div className="p-6">
-                    <h3 className="font-display text-lg font-semibold text-ink">{it.title}</h3>
+                <div key={it.title}>
+                  <Img id={it.image_id} media={ctx.media} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3] w-full rounded-3xl object-cover" />
+                  <div className="pt-6">
+                    <h3 className="font-title text-2xl text-ink">{it.title}</h3>
                     <p className="mt-2 leading-relaxed text-muted">{it.body}</p>
                   </div>
                 </div>
@@ -120,7 +128,7 @@ async function render(b: Block, i: number, ctx: BlockContext): Promise<ReactNode
             </div>
           ) : null}
           {plain.length ? (
-            <dl className={cn("grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3", pictured.length > 0 && "mt-14")}>
+            <dl className={cn("grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3", pictured.length > 0 && "mt-20")}>
               {plain.map((it) => (
                 <div key={it.title} className="border-t border-line pt-5">
                   <dt className="flex items-center gap-3 font-display text-lg font-semibold text-ink">
@@ -142,12 +150,11 @@ async function render(b: Block, i: number, ctx: BlockContext): Promise<ReactNode
           <Heading text={b.heading} />
           <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {items.map((it, n) => (
-              <li key={it.title} className="relative">
-                <span className="flex items-center gap-4">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tint font-display font-semibold text-blue">{n + 1}</span>
-                  {n < items.length - 1 ? <span className="hidden h-px flex-1 bg-line lg:block" aria-hidden /> : null}
+              <li key={it.title} className="border-t border-line pt-5">
+                <span className="font-title text-5xl text-blue" aria-hidden>
+                  {n + 1}
                 </span>
-                <h3 className="mt-5 font-display text-lg font-semibold text-ink">{it.title}</h3>
+                <h3 className="mt-4 font-display text-lg font-semibold text-ink">{it.title}</h3>
                 <p className="mt-1.5 leading-relaxed text-muted">{it.body}</p>
               </li>
             ))}
@@ -158,15 +165,19 @@ async function render(b: Block, i: number, ctx: BlockContext): Promise<ReactNode
     case "split":
       return (
         <Section key={i}>
-          <div className={`grid items-center gap-10 lg:grid-cols-2 ${b.image_side === "left" ? "lg:[&>*:first-child]:order-2" : ""}`}>
+          <div className={`grid items-center gap-12 lg:grid-cols-2 lg:gap-20 ${b.image_side === "left" ? "lg:[&>*:first-child]:order-2" : ""}`}>
             <div>
-              <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">{String(b.heading)}</h2>
+              <h2 className="text-balance font-title text-4xl leading-tight text-ink sm:text-5xl">{String(b.heading)}</h2>
               <Markdown source={String(b.body ?? "")} className="mt-2 text-lg text-muted" />
               <div className="mt-6">
                 <Button cta={b.cta as Cta} primary />
               </div>
             </div>
-            <Img id={b.image_id} media={ctx.media} sizes="(min-width: 1024px) 50vw, 100vw" className="w-full rounded-3xl" />
+            {b.image_id === "builtin-devices" ? (
+              <ProductScene alt={ctx.media["builtin-devices"]?.alt ?? ""} />
+            ) : (
+              <Img id={b.image_id} media={ctx.media} sizes="(min-width: 1024px) 50vw, 100vw" className="w-full rounded-3xl" />
+            )}
           </div>
         </Section>
       );
@@ -179,7 +190,7 @@ async function render(b: Block, i: number, ctx: BlockContext): Promise<ReactNode
             {items.map((it) => (
               <div key={it.label}>
                 <dt className="text-sm text-muted">{it.label}</dt>
-                <dd className="mt-1 font-display text-4xl font-semibold text-ink">{it.value}</dd>
+                <dd className="mt-1 font-title text-5xl text-ink">{it.value}</dd>
               </div>
             ))}
           </dl>
@@ -228,15 +239,16 @@ async function render(b: Block, i: number, ctx: BlockContext): Promise<ReactNode
     }
     case "cta":
       return (
-        <section key={i} className="mx-auto max-w-6xl px-5 pb-16 sm:px-6 sm:pb-24">
-          <div className="flex flex-col gap-8 rounded-3xl bg-night px-6 py-12 text-on-night sm:px-12 sm:py-16 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-xl">
-              <h2 className="text-balance font-display text-3xl font-semibold tracking-tight sm:text-4xl">{String(b.heading)}</h2>
-              {b.body ? <p className="mt-3 text-lg text-on-night/75">{String(b.body)}</p> : null}
-            </div>
-            <div className="flex shrink-0 flex-wrap gap-3">
-              <Button cta={b.primary as Cta} primary night />
-              <Button cta={b.secondary as Cta} night />
+        <section key={i} className="relative isolate overflow-hidden bg-night text-on-night">
+          <DuskBackdrop />
+          <div className="mx-auto max-w-6xl px-5 pb-72 pt-16 sm:px-6 md:py-28">
+            <div className="max-w-lg">
+              <h2 className="text-balance font-title text-4xl leading-tight sm:text-5xl">{String(b.heading)}</h2>
+              {b.body ? <p className="mt-4 text-lg text-on-night/90">{String(b.body)}</p> : null}
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button cta={b.primary as Cta} primary night />
+                <Button cta={b.secondary as Cta} night />
+              </div>
             </div>
           </div>
         </section>

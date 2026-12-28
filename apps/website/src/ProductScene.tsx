@@ -1,7 +1,7 @@
 import { cn, Icon, type IconName } from "@diyneco/shared-ui";
 
 /**
- * The picture of the home page: one order on the guest's tablet, on the kitchen display and on
+ * One order on the guest's tablet, on the kitchen display and on
  * the room's bill. Drawn with the product's own colours and type, so it stays sharp and follows
  * the theme. It is an example, not a customer's data, and says so.
  */
@@ -9,7 +9,7 @@ export function ProductScene({ alt, className }: { alt: string; className?: stri
   return (
     <figure className={className}>
       <div role="img" aria-label={alt} className="relative mx-auto max-w-xl select-none pb-32">
-        <div className="rounded-[28px] border border-on-night/15 bg-surface p-5 shadow-float sm:mr-16">
+        <div className="rounded-[28px] border border-line bg-surface p-5 shadow-float sm:mr-16">
           <div className="flex items-center justify-between text-sm">
             <span className="font-display font-semibold text-ink">Room 204</span>
             <span className="text-muted">Dinner menu</span>
@@ -36,7 +36,7 @@ export function ProductScene({ alt, className }: { alt: string; className?: stri
         <Slip className="absolute bottom-0 left-0 w-[47%]" icon="clipboard" title="Kitchen" lines={["1 × Grilled line fish", "Room 204"]} state="Being prepared" tone="bg-warn-bg text-warn" />
         <Slip className="absolute -bottom-6 right-0 w-[47%]" icon="receipt" title="Room bill" lines={["Grilled line fish", "Added to room 204"]} state="On the bill" tone="bg-good-bg text-good" />
       </div>
-      <figcaption className="mt-10 text-center text-xs text-on-night/60">Example order</figcaption>
+      <figcaption className="mt-10 text-center text-xs text-muted">Example order</figcaption>
     </figure>
   );
 }
