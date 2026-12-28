@@ -13,6 +13,7 @@
   --color-night: var(--dy-night);
   --color-on-night: var(--dy-on-night);
   --color-glow: var(--dy-glow);
+  --color-gold: var(--dy-gold);
   --color-night-ink: var(--dy-night-ink);
   --color-blue: var(--dy-blue);
   --color-teal: var(--dy-teal);
@@ -28,6 +29,8 @@
   --color-crit-bg: var(--dy-crit-bg);
   --color-good: var(--dy-good);
   --color-good-bg: var(--dy-good-bg);
+  /* Engraved-sign lettering for the website and signed-out screens only. */
+  --font-title: var(--font-marcellus), "Palatino Linotype", Georgia, serif;
   --font-display: var(--font-sora), "Segoe UI", system-ui, sans-serif;
   --font-sans: var(--font-plex), "Segoe UI", system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
@@ -49,6 +52,7 @@
   --dy-night: #0b2350;
   --dy-on-night: #ffffff;
   --dy-glow: #5fe0d8;
+  --dy-gold: #e9bb6a; /* the logo's gold; only on the navy panel */
   --dy-night-ink: #0b2350; /* text on a white button in that panel */
   --dy-blue: #1e7fd8;
   /* Chart series, in this order; validated together on this surface (dataviz). */

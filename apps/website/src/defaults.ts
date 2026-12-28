@@ -89,6 +89,12 @@ export const DEFAULT_PAGES: Record<string, { title: string; description: string;
         image_id: "builtin-devices",
       },
       {
+        type: "split",
+        heading: "One order, seen by everyone who needs it",
+        body: "A guest in room 204 orders dinner. The kitchen has it before the tablet is back on the bedside table, and the room's bill already shows it.\n\nNobody writes it down, phones it through or types it again.",
+        image_id: "builtin-devices",
+      },
+      {
         type: "features",
         heading: "Everything your team uses, connected",
         intro: "One system behind every screen, so nothing gets lost between reception, the kitchen and the guest.",

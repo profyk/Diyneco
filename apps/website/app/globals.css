@@ -9,3 +9,13 @@ body {
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
 }
+
+/* The public site stands on white; the apps keep their pale working background. */
+:root:not([data-theme="dark"]) {
+  --dy-bg: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --dy-bg: #0a1222;
+  }
+}

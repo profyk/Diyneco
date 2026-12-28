@@ -1,7 +1,7 @@
 "use client";
 
 import { ApiError, formatDate, newIdempotencyKey, ok } from "@diyneco/api-client";
-import { Badge, BrandLogo, Button, Card, CardHeader, ErrorNotice, Field, Input, PageHeader, PasswordInput, Table, Td } from "@diyneco/shared-ui";
+import { Badge, Button, Card, CardHeader, EntryScreen, ErrorNotice, Field, Input, PageHeader, PasswordInput, Table, Td } from "@diyneco/shared-ui";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { type FormEvent, type ReactNode, useState } from "react";
@@ -24,16 +24,9 @@ async function publicPost(path: string, body: unknown): Promise<unknown> {
 
 function Panel({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children: ReactNode }) {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-bg p-4">
-      <div className="w-full max-w-md">
-        <div className="mb-6 text-center">
-          <BrandLogo className="w-48" />
-          <h1 className="mt-4 font-display text-2xl font-semibold text-ink">{title}</h1>
-          {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
-        </div>
-        <Card className="p-6">{children}</Card>
-      </div>
-    </main>
+    <EntryScreen title={title} subtitle={subtitle} portal="Run your property from one place" about="Orders, rooms, bills and reports for your property.">
+      {children}
+    </EntryScreen>
   );
 }
 

@@ -1,23 +1,16 @@
 "use client";
 
 import { ok } from "@diyneco/api-client";
-import { BrandLogo, Button, Card, ErrorNotice, Field, Input, PasswordInput } from "@diyneco/shared-ui";
+import { Button, EntryScreen, ErrorNotice, Field, Input, PasswordInput } from "@diyneco/shared-ui";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 
 import { useSession } from "./session";
 
 function AuthCard({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children: ReactNode }) {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-bg p-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 text-center">
-          <BrandLogo className="w-48" />
-          <h1 className="mt-4 font-display text-2xl font-semibold text-ink">{title}</h1>
-          {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
-        </div>
-        <Card className="p-6">{children}</Card>
-      </div>
-    </main>
+    <EntryScreen title={title} subtitle={subtitle} portal="Run your property from one place" about="Orders, rooms, bills and reports for your property.">
+      {children}
+    </EntryScreen>
   );
 }
 

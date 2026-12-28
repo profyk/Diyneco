@@ -7,7 +7,7 @@
  */
 import { ApiError, newIdempotencyKey, ok } from "@diyneco/api-client";
 import {
-  BrandLogo,
+  EntryScreen,
   Button,
   Card,
   cn,
@@ -410,7 +410,7 @@ export function Signup({ mode = "signup" }: { mode?: "signup" | "add" }) {
     <Frame>
       <Stepper steps={shown} step={step} onJump={(s) => s < step && setStep(s)} />
       <Card className="mt-4 p-6 sm:p-8">
-        <h2 ref={heading} tabIndex={-1} className="font-display text-xl font-semibold text-ink outline-none">
+        <h2 ref={heading} tabIndex={-1} className="font-display text-xl font-semibold text-ink outline-none!">
           {["Tell us about your property", "Where is it?", "Create your account", "Check and confirm"][step]}
         </h2>
         <p className="mt-1 text-sm text-muted">
@@ -680,16 +680,15 @@ function InApp({ children }: { children: ReactNode }) {
 
 function Shell({ children }: { children: ReactNode }) {
   return (
-    <main className="flex min-h-dvh justify-center bg-bg px-4 py-8 sm:py-12">
-      <div className="w-full max-w-2xl">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <BrandLogo className="w-44" />
-          <h1 className="mt-4 font-display text-2xl font-semibold text-ink">Register your property</h1>
-          <p className="mt-1 text-sm text-muted">Guest tablets, kitchen displays, room service and billing in one place.</p>
-        </div>
-        {children}
-      </div>
-    </main>
+    <EntryScreen
+      title="Register your property"
+      subtitle="Guest tablets, kitchen displays, room service and billing in one place."
+      portal="Open your doors with Diyneco"
+      about="Four short steps, then add your rooms and your menu."
+      size="lg"
+    >
+      {children}
+    </EntryScreen>
   );
 }
 

@@ -2,21 +2,10 @@
 
 import { type FormEvent, useEffect, useState } from "react";
 
+import { EntryScreen } from "./entry";
 import { ErrorNotice } from "./overlays";
 import { PasswordInput } from "./password-input";
-import { Button, cn, Field, Input } from "./primitives";
-
-/**
- * The Diyneco logo (brand/logo.png, resized into each app's public/brand/ by
- * brand/build_icons.py). It carries its own navy tile, so it reads on every theme.
- */
-export function BrandLogo({ className }: { className?: string }) {
-  return (
-    <span className={cn("inline-block", className)}>
-      <img src="/brand/diyneco-logo.png" alt="Diyneco" width={640} height={640} className="h-auto w-full" />
-    </span>
-  );
-}
+import { Button, Field, Input } from "./primitives";
 
 const HOTEL_CODE_KEY = "diyneco.hotel_code";
 
@@ -80,14 +69,8 @@ export function DeviceSetupForm({
 
   const ready = looksLikeHotelCode(hotelCode) && code.length === 8 && pin.length >= 4;
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-bg p-6">
-      <div className="w-full max-w-md">
-        <div className="text-center">
-          <BrandLogo className="w-56" />
-          <h1 className="mt-6 font-display text-3xl font-semibold text-ink">{title}</h1>
-          <p className="mt-2 text-muted">{intro}</p>
-        </div>
-        <form onSubmit={submit} className="mt-8 flex flex-col gap-5">
+    <EntryScreen title={title} subtitle={intro} portal="Device setup" about="A manager creates the setup code in the Merchant app, under Devices." size="md">
+        <form onSubmit={submit} className="flex flex-col gap-5">
           <Field label="Hotel ID" hint="Shown in the Merchant app with the setup code, for example DYN-7K3M9QX2FHT4W.">
             {(p) => (
               <Input
@@ -136,7 +119,6 @@ export function DeviceSetupForm({
             {submitLabel}
           </Button>
         </form>
-      </div>
-    </main>
+    </EntryScreen>
   );
 }

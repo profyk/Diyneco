@@ -82,7 +82,7 @@ export function LeadForm({
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   return (
     <div>
-      {heading ? <h2 className="font-display text-2xl font-semibold text-ink sm:text-3xl">{heading}</h2> : null}
+      {heading ? <h2 className="font-title text-4xl text-ink sm:text-5xl">{heading}</h2> : null}
       {intro ? <p className="mt-2 text-muted">{intro}</p> : null}
       <form onSubmit={submit} className="mt-6 grid gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-6 sm:grid-cols-2">
         <Field label="Your name">{(p) => <Input {...p} required autoComplete="name" value={f.name} onChange={set("name")} />}</Field>

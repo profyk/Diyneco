@@ -55,24 +55,24 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="flex min-h-dvh flex-col">
         <SiteHeader siteName={s.site_name} links={nav} merchantUrl={MERCHANT_URL} />
         <main className="flex-1">{children}</main>
-        <footer className="border-t border-line bg-surface">
+        <footer className="bg-night text-on-night">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-4">
             <div>
-              <p className="font-display text-lg font-semibold text-brand">{s.site_name}</p>
-              {footer.note ? <p className="mt-2 text-sm text-muted">{footer.note}</p> : null}
-              <div className="mt-3 flex flex-col gap-1 text-sm text-muted">
-                {contact.email ? <a href={`mailto:${contact.email}`} className="hover:text-blue">{contact.email}</a> : null}
-                {contact.phone ? <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-blue">{contact.phone}</a> : null}
+              <p className="font-title text-2xl text-on-night">{s.site_name}</p>
+              {footer.note ? <p className="mt-2 text-sm text-on-night/75">{footer.note}</p> : null}
+              <div className="mt-3 flex flex-col gap-1 text-sm text-on-night/75">
+                {contact.email ? <a href={`mailto:${contact.email}`} className="hover:text-on-night">{contact.email}</a> : null}
+                {contact.phone ? <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-on-night">{contact.phone}</a> : null}
                 {contact.address ? <span>{contact.address}</span> : null}
               </div>
             </div>
             {columns.map((c) => (
               <div key={c.heading}>
-                <p className="text-sm font-semibold text-ink">{c.heading}</p>
+                <p className="text-sm font-semibold text-on-night">{c.heading}</p>
                 <ul className="mt-3 flex flex-col gap-2 text-sm">
                   {c.links.map((l) => (
                     <li key={l.href}>
-                      <a href={l.href} className="text-muted hover:text-blue">
+                      <a href={l.href} className="text-on-night/75 hover:text-on-night">
                         {l.label}
                       </a>
                     </li>
@@ -81,17 +81,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </div>
             ))}
             <div>
-              <p className="text-sm font-semibold text-ink">Legal</p>
+              <p className="text-sm font-semibold text-on-night">Legal</p>
               <ul className="mt-3 flex flex-col gap-2 text-sm">
-                <li><a href="/legal/terms" className="text-muted hover:text-blue">Terms of service</a></li>
-                <li><a href="/legal/privacy" className="text-muted hover:text-blue">Privacy notice</a></li>
-                <li><a href="/legal" className="text-muted hover:text-blue">All legal documents</a></li>
+                <li><a href="/legal/terms" className="text-on-night/75 hover:text-on-night">Terms of service</a></li>
+                <li><a href="/legal/privacy" className="text-on-night/75 hover:text-on-night">Privacy notice</a></li>
+                <li><a href="/legal" className="text-on-night/75 hover:text-on-night">All legal documents</a></li>
               </ul>
               {social.length ? (
                 <ul className="mt-4 flex flex-wrap gap-3 text-sm">
                   {social.map((x) => (
                     <li key={x.url}>
-                      <a href={x.url} rel="noopener noreferrer" className="capitalize text-muted hover:text-blue">
+                      <a href={x.url} rel="noopener noreferrer" className="capitalize text-on-night/75 hover:text-on-night">
                         {x.network === "x" ? "X" : x.network}
                       </a>
                     </li>
@@ -100,7 +100,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               ) : null}
             </div>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-4 border-t border-line py-4 text-xs text-muted">
+          <div className="flex flex-wrap items-center justify-center gap-4 border-t border-on-night/15 py-4 text-xs text-on-night/75">
             <p>© {new Date().getFullYear()} {s.site_name}. All rights reserved.</p>
             <ThemeSwitch />
           </div>
