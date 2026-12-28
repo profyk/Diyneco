@@ -2942,6 +2942,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/customer/auth/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sign In Options
+         * @description What the sign-in screens offer. The key here is Supabase's publishable one.
+         */
+        get: operations["sign_in_options_api_v1_customer_auth_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customer/auth/refresh": {
         parameters: {
             query?: never;
@@ -3007,6 +3027,26 @@ export interface paths {
         put?: never;
         /** Reset */
         post: operations["reset_api_v1_customer_auth_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/auth/supabase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Supabase Sign In
+         * @description Exchanges a Supabase Auth token for a Diyneco traveller session.
+         */
+        post: operations["supabase_sign_in_api_v1_customer_auth_supabase_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3276,6 +3316,60 @@ export interface paths {
         patch: operations["patch_me_api_v1_customer_me_patch"];
         trace?: never;
     };
+    "/api/v1/customer/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Complete Profile
+         * @description The form after signing up: who I am, how to reach me and what I agree to.
+         */
+        put: operations["complete_profile_api_v1_customer_me_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Notifications */
+        get: operations["notifications_api_v1_customer_notifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read All */
+        post: operations["read_all_api_v1_customer_notifications_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customer/payments/{payment_id}": {
         parameters: {
             query?: never;
@@ -3310,6 +3404,43 @@ export interface paths {
          * @description The test provider's page only (refused in production). No money moves.
          */
         post: operations["simulate_api_v1_customer_payments__payment_id__test_outcome_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/push-devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Register Device
+         * @description Sends this phone notifications until the traveller signs out on it.
+         */
+        put: operations["register_device_api_v1_customer_push_devices_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer/push-devices/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove Device */
+        post: operations["remove_device_api_v1_customer_push_devices_remove_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11274,10 +11405,17 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Language */
+            language?: string | null;
             /** Marketing Opt In */
             marketing_opt_in: boolean;
             /** Name */
             name: string;
+            /**
+             * Notify Push
+             * @default true
+             */
+            notify_push: boolean;
             /**
              * Notify Reminders
              * @default true
@@ -11290,17 +11428,26 @@ export interface components {
             notify_review_requests: boolean;
             /** Phone */
             phone: string | null;
+            /**
+             * Profile Complete
+             * @default true
+             */
+            profile_complete: boolean;
         };
         /** CustomerPatch */
         CustomerPatch: {
             /** Country */
             country?: string | null;
+            /** Language */
+            language?: ("en" | "pt" | "fr") | null;
             /** Marketing Consent Text */
             marketing_consent_text?: string | null;
             /** Marketing Opt In */
             marketing_opt_in?: boolean | null;
             /** Name */
             name?: string | null;
+            /** Notify Push */
+            notify_push?: boolean | null;
             /** Notify Reminders */
             notify_reminders?: boolean | null;
             /** Notify Review Requests */
@@ -11418,6 +11565,16 @@ export interface components {
             /** Data */
             data: components["schemas"]["Destination"][];
         };
+        /** DeviceIn */
+        DeviceIn: {
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "ios" | "android";
+            /** Token */
+            token: string;
+        };
         /** DeviceInfo */
         DeviceInfo: {
             /** App Version */
@@ -11474,6 +11631,11 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "locked" | "disabled" | "reset_required" | "revoked";
+        };
+        /** DeviceRemove */
+        DeviceRemove: {
+            /** Token */
+            token: string;
         };
         /** DeviceTokenRequest */
         DeviceTokenRequest: {
@@ -14811,6 +14973,36 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** NotificationList */
+        NotificationList: {
+            /** Data */
+            data: components["schemas"]["NotificationOut"][];
+            /** Unread */
+            unread: number;
+        };
+        /** NotificationOut */
+        NotificationOut: {
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Link */
+            link: string | null;
+            /** Read At */
+            read_at: string | null;
+            /** Title */
+            title: string;
+        };
         /** OccupancyNight */
         OccupancyNight: {
             /** Available */
@@ -16332,6 +16524,30 @@ export interface components {
              * @enum {string}
              */
             type: "pricing";
+        };
+        /**
+         * ProfileIn
+         * @description The form a new traveller fills in once, whichever way they signed up.
+         */
+        ProfileIn: {
+            /** Country */
+            country: string;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "pt" | "fr";
+            /** Marketing Consent Text */
+            marketing_consent_text?: string | null;
+            /**
+             * Marketing Opt In
+             * @default false
+             */
+            marketing_opt_in: boolean;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
         };
         /** PromotionIn */
         PromotionIn: {
@@ -18452,6 +18668,13 @@ export interface components {
             user: components["schemas"]["Person"];
         };
         /**
+         * SignInOptions
+         * @description How travellers sign in here. `supabase` is null where the API's own sign-in is used.
+         */
+        SignInOptions: {
+            supabase: components["schemas"]["SupabaseOptions"] | null;
+        };
+        /**
          * SignedMoney
          * @description Output only: ledger amounts and balances, which may be negative (reversals, credit).
          */
@@ -19453,6 +19676,27 @@ export interface components {
             overdue_invoices: number;
             refunded: components["schemas"]["SignedMoney"];
             test_collected: components["schemas"]["SignedMoney"];
+        };
+        /** SupabaseOptions */
+        SupabaseOptions: {
+            /** Apple */
+            apple: boolean;
+            /** Google */
+            google: boolean;
+            /** Publishable Key */
+            publishable_key: string;
+            /** Url */
+            url: string;
+        };
+        /** SupabaseSignIn */
+        SupabaseSignIn: {
+            /** Access Token */
+            access_token: string;
+            /**
+             * End Other Sessions
+             * @default false
+             */
+            end_other_sessions: boolean;
         };
         /** Supplier */
         Supplier: {
@@ -27016,6 +27260,26 @@ export interface operations {
             };
         };
     };
+    sign_in_options_api_v1_customer_auth_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInOptions"];
+                };
+            };
+        };
+    };
     refresh_api_v1_customer_auth_refresh_post: {
         parameters: {
             query?: never;
@@ -27134,6 +27398,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supabase_sign_in_api_v1_customer_auth_supabase_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupabaseSignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerTokens"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -27674,6 +27971,77 @@ export interface operations {
             };
         };
     };
+    complete_profile_api_v1_customer_me_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    notifications_api_v1_customer_notifications_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationList"];
+                };
+            };
+        };
+    };
+    read_all_api_v1_customer_notifications_read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     my_payment_api_v1_customer_payments__payment_id__get: {
         parameters: {
             query?: never;
@@ -27728,6 +28096,68 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["GuestPaymentOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    register_device_api_v1_customer_push_devices_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_device_api_v1_customer_push_devices_remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceRemove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

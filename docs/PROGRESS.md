@@ -1,5 +1,16 @@
 # Progress
 
+## 2026-12-28: Traveller sign-in and notifications (D122, D123)
+
+### Done
+
+- Travellers can sign in through Supabase Auth, and get notifications in the app and on their phone
+  (migration 0058). Off until `SUPABASE_PUBLISHABLE_KEY` is set on the API.
+
+### Next
+
+- The phone app (Expo) is on the branch `travellers/sign-in-push`; it has not been compiled yet.
+
 ## 2026-12-27: Live on Railway, and one owner (D126)
 
 ### Done

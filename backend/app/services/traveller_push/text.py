@@ -1,7 +1,6 @@
 """The words of every notification. They show on a locked screen, so they name the property and
 what happened, never a room number, an amount, a booking reference or what was ordered."""
 
-# ruff: noqa: E501  (each notification reads better on one line)
 from __future__ import annotations
 
 WORDS: dict[str, dict[str, tuple[str, str]]] = {

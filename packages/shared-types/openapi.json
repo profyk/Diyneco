@@ -8384,6 +8384,17 @@
             "title": "Id",
             "type": "string"
           },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
           "marketing_opt_in": {
             "title": "Marketing Opt In",
             "type": "boolean"
@@ -8391,6 +8402,11 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "notify_push": {
+            "default": true,
+            "title": "Notify Push",
+            "type": "boolean"
           },
           "notify_reminders": {
             "default": true,
@@ -8412,6 +8428,11 @@
               }
             ],
             "title": "Phone"
+          },
+          "profile_complete": {
+            "default": true,
+            "title": "Profile Complete",
+            "type": "boolean"
           }
         },
         "required": [
@@ -8441,6 +8462,22 @@
               }
             ],
             "title": "Country"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "pt",
+                  "fr"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
           },
           "marketing_consent_text": {
             "anyOf": [
@@ -8477,6 +8514,17 @@
               }
             ],
             "title": "Name"
+          },
+          "notify_push": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notify Push"
           },
           "notify_reminders": {
             "anyOf": [
@@ -8914,6 +8962,32 @@
         "title": "DestinationList",
         "type": "object"
       },
+      "DeviceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "enum": [
+              "ios",
+              "android"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 200,
+            "minLength": 20,
+            "pattern": "^Expo(nent)?PushToken\\[[A-Za-z0-9_-]+\\]$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "platform"
+        ],
+        "title": "DeviceIn",
+        "type": "object"
+      },
       "DeviceInfo": {
         "additionalProperties": false,
         "properties": {
@@ -9107,6 +9181,23 @@
           "created_at"
         ],
         "title": "DeviceOut",
+        "type": "object"
+      },
+      "DeviceRemove": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "maxLength": 200,
+            "minLength": 20,
+            "pattern": "^Expo(nent)?PushToken\\[[A-Za-z0-9_-]+\\]$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "DeviceRemove",
         "type": "object"
       },
       "DeviceTokenRequest": {
@@ -19351,6 +19442,87 @@
         "title": "NavLink",
         "type": "object"
       },
+      "NotificationList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationOut"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "unread": {
+            "title": "Unread",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "data",
+          "unread"
+        ],
+        "title": "NotificationList",
+        "type": "object"
+      },
+      "NotificationOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "body",
+          "link",
+          "created_at",
+          "read_at"
+        ],
+        "title": "NotificationOut",
+        "type": "object"
+      },
       "OccupancyNight": {
         "properties": {
           "available": {
@@ -24127,6 +24299,62 @@
           "type"
         ],
         "title": "Pricing",
+        "type": "object"
+      },
+      "ProfileIn": {
+        "additionalProperties": false,
+        "description": "The form a new traveller fills in once, whichever way they signed up.",
+        "properties": {
+          "country": {
+            "pattern": "^[A-Z]{2}$",
+            "title": "Country",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "pt",
+              "fr"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "marketing_consent_text": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketing Consent Text"
+          },
+          "marketing_opt_in": {
+            "default": false,
+            "title": "Marketing Opt In",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "pattern": "^\\+[0-9]{6,15}$",
+            "title": "Phone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "phone",
+          "country",
+          "language"
+        ],
+        "title": "ProfileIn",
         "type": "object"
       },
       "PromotionIn": {
@@ -30911,6 +31139,26 @@
         "title": "ShiftOut",
         "type": "object"
       },
+      "SignInOptions": {
+        "description": "How travellers sign in here. `supabase` is null where the API's own sign-in is used.",
+        "properties": {
+          "supabase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupabaseOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "supabase"
+        ],
+        "title": "SignInOptions",
+        "type": "object"
+      },
       "SignedMoney": {
         "description": "Output only: ledger amounts and balances, which may be negative (reversals, credit).",
         "properties": {
@@ -33963,6 +34211,55 @@
           "overdue_invoices"
         ],
         "title": "SummaryCurrency",
+        "type": "object"
+      },
+      "SupabaseOptions": {
+        "properties": {
+          "apple": {
+            "title": "Apple",
+            "type": "boolean"
+          },
+          "google": {
+            "title": "Google",
+            "type": "boolean"
+          },
+          "publishable_key": {
+            "title": "Publishable Key",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "publishable_key",
+          "google",
+          "apple"
+        ],
+        "title": "SupabaseOptions",
+        "type": "object"
+      },
+      "SupabaseSignIn": {
+        "additionalProperties": false,
+        "properties": {
+          "access_token": {
+            "maxLength": 8192,
+            "minLength": 20,
+            "title": "Access Token",
+            "type": "string"
+          },
+          "end_other_sessions": {
+            "default": false,
+            "title": "End Other Sessions",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "access_token"
+        ],
+        "title": "SupabaseSignIn",
         "type": "object"
       },
       "Supplier": {
@@ -47864,6 +48161,28 @@
         ]
       }
     },
+    "/api/v1/customer/auth/options": {
+      "get": {
+        "description": "What the sign-in screens offer. The key here is Supabase's publishable one.",
+        "operationId": "sign_in_options_api_v1_customer_auth_options_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sign In Options",
+        "tags": [
+          "customer-auth"
+        ]
+      }
+    },
     "/api/v1/customer/auth/refresh": {
       "post": {
         "operationId": "refresh_api_v1_customer_auth_refresh_post",
@@ -48017,6 +48336,48 @@
           }
         },
         "summary": "Reset",
+        "tags": [
+          "customer-auth"
+        ]
+      }
+    },
+    "/api/v1/customer/auth/supabase": {
+      "post": {
+        "description": "Exchanges a Supabase Auth token for a Diyneco traveller session.",
+        "operationId": "supabase_sign_in_api_v1_customer_auth_supabase_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupabaseSignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerTokens"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Supabase Sign In",
         "tags": [
           "customer-auth"
         ]
@@ -48696,6 +49057,83 @@
         ]
       }
     },
+    "/api/v1/customer/me/profile": {
+      "put": {
+        "description": "The form after signing up: who I am, how to reach me and what I agree to.",
+        "operationId": "complete_profile_api_v1_customer_me_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Complete Profile",
+        "tags": [
+          "customer"
+        ]
+      }
+    },
+    "/api/v1/customer/notifications": {
+      "get": {
+        "operationId": "notifications_api_v1_customer_notifications_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Notifications",
+        "tags": [
+          "customer notifications"
+        ]
+      }
+    },
+    "/api/v1/customer/notifications/read": {
+      "post": {
+        "operationId": "read_all_api_v1_customer_notifications_read_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read All",
+        "tags": [
+          "customer notifications"
+        ]
+      }
+    },
     "/api/v1/customer/payments/{payment_id}": {
       "get": {
         "description": "One of my payments, as the provider sees it now.",
@@ -48791,6 +49229,75 @@
         "summary": "Simulate",
         "tags": [
           "customer payments"
+        ]
+      }
+    },
+    "/api/v1/customer/push-devices": {
+      "put": {
+        "description": "Sends this phone notifications until the traveller signs out on it.",
+        "operationId": "register_device_api_v1_customer_push_devices_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register Device",
+        "tags": [
+          "customer notifications"
+        ]
+      }
+    },
+    "/api/v1/customer/push-devices/remove": {
+      "post": {
+        "operationId": "remove_device_api_v1_customer_push_devices_remove_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceRemove"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Device",
+        "tags": [
+          "customer notifications"
         ]
       }
     },

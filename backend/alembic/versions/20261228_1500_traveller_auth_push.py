@@ -9,17 +9,17 @@
 
 These tables belong to no hotel (like customers) and are reached only through the traveller's id.
 
-Revision ID: 0056
-Revises: 0055
-Create Date: 2026-12-25 09:00
+Revision ID: 0058
+Revises: 0057
+Create Date: 2026-12-28 15:00
 """
 
 from alembic import op
 
 import alembic_helpers as h
 
-revision = "0056"
-down_revision = "0055"
+revision = "0058"
+down_revision = "0057"
 branch_labels = None
 depends_on = None
 

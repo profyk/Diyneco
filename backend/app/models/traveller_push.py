@@ -1,4 +1,4 @@
-"""Traveller notifications and the phones they go to (migration 0056, DECISIONS D123)."""
+"""Traveller notifications and the phones they go to (migration 0058, DECISIONS D123)."""
 
 from __future__ import annotations
 
