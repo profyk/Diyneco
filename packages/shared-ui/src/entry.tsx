@@ -6,7 +6,7 @@ import { cn } from "./primitives";
 /** The Diyneco mark and name, for dark pictures. */
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-3", className)}>
+    <span role="img" aria-label="Diyneco" className={cn("inline-flex items-center gap-3", className)}>
       <img src="/brand/diyneco-icon.png" alt="" width={44} height={44} className="size-11 rounded-xl ring-1 ring-gold/50" />
       <span className="font-title text-2xl text-on-night">Diyneco</span>
     </span>
